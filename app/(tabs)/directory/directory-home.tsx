@@ -170,7 +170,7 @@ export default function DirectoryHome() {
         <Text style={{ fontFamily: "Manrope_800ExtraBold", fontSize: 24, color: t.colors.textPrimary }}>
           Directory
         </Text>
-        <Text style={{ fontSize: 13.5, fontFamily: "Manrope_400Regular", color: t.colors.textSecondary, marginTop: 2 }}>
+        <Text style={{ fontSize: 14, fontFamily: "Manrope_400Regular", color: t.colors.textSecondary, marginTop: 2 }}>
           Services and businesses in your society
         </Text>
       </View>
@@ -235,7 +235,7 @@ export default function DirectoryHome() {
 
 const styles = {
   sectionLabel: (t: ReturnType<typeof useTheme>) => ({
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: "Manrope_700Bold" as const,
     letterSpacing: 0.6,
     color: t.colors.textSecondary,

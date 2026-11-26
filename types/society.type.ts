@@ -12,6 +12,8 @@ export interface Society {
     state?: string;
     locality?: string;
     totalResidents?: number;
+    latitude?: number | null;
+    longitude?: number | null;
 };
 
 export interface SelectedSociety {

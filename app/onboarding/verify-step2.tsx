@@ -4,6 +4,7 @@ import TerraceHeader from "@/components/auth/TerraceHeader";
 import ResidentProofStep, { ResidentProofResult } from "@/components/onboarding/ResidentProofStep";
 import { useToast } from "@/components/common/Toast";
 import { useSocietyStore } from "@/store/useSocietyStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { useUserStore } from "@/store/useUserStore";
 import { getHeight, getWidth } from "@/theme/theme";
 import { TERRACE_COLORS } from "@/assets/constants/auth.constant";
@@ -15,7 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 type OwnerOrTenant = "owner" | "tenant";
 
 function VerifyStep2Screen() {
-  const { fullName, email, towerId, flatNo } = useLocalSearchParams<{
+  const { role, fullName, email, towerId, flatNo } = useLocalSearchParams<{
     role?: string;
     fullName?: string;
     email?: string;
@@ -62,14 +63,20 @@ function VerifyStep2Screen() {
         if (updatedUser) setUser(updatedUser);
         // Replace (not push) so Step 2 is gone from history once submitted;
         // the confirmation screen then exits the whole flow on Back.
-        router.replace("/onboarding/verify-confirmation");
+        // Both: Resident is submitted — continue with the Business form (unless
+        // this account already has a business).
+        if (role === "both" && !useAuthStore.getState().roles?.includes("business")) {
+          router.replace({ pathname: "/onboarding/business", params: { flow: "both" } });
+        } else {
+          router.replace("/onboarding/verify-confirmation");
+        }
       } catch (err: any) {
         showToast(err?.message || "Failed to submit verification. Please try again.", "error");
       } finally {
         setSubmitting(false);
       }
     },
-    [userId, fullName, email, towerId, flatNo, towerList, getTowerById, submitVerification, setUser, showToast, ownerOrTenant],
+    [role, userId, fullName, email, towerId, flatNo, towerList, getTowerById, submitVerification, setUser, showToast, ownerOrTenant],
   );
 
   return (
@@ -122,7 +129,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(20),
   },
   subtitle: {
-    fontSize: getWidth(14),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
     marginTop: getHeight(6),

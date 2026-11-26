@@ -8,6 +8,8 @@ import { useFeedsStore } from "@/store/useFeedsStore";
 import { useSocietyStore } from "@/store/useSocietyStore";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
+import { usePermissions } from "@/hooks/usePermissions";
+import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -30,7 +32,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ImgStatus = "uploading" | "success" | "failed";
 
-const MAX_LEN = 300;
+const MAX_LEN = 1000;
 
 type CreateOption = {
   key: "event" | "poll" | "business" | "service";
@@ -46,6 +48,12 @@ const OPTIONS: CreateOption[] = [
   { key: "service", label: "Service", icon: "construct-outline", color: "#F97316" },
 ];
 
+// Business accounts only create Deals (coming soon) and Services.
+const BUSINESS_OPTIONS: (CreateOption & { disabled?: boolean })[] = [
+  { key: "business", label: "Deals", icon: "pricetag-outline", color: "#0D9488", disabled: true },
+  { key: "service", label: "Service", icon: "construct-outline", color: "#F97316" },
+];
+
 /** Full-screen Create page — reference: preview/craete-option.html.
  * Post is composed + submitted here via the existing feed store/API.
  * Event/Poll/Business hand off to their existing, already-working flows
@@ -58,6 +66,13 @@ export default function CreatePostScreen() {
   const { openImageUploader } = useImageUploader();
 
   const currentUser = useUserStore((s) => s.user);
+  // Role comes from the authenticated user's roles — a business-only account
+  // (no resident/admin role) gets the reduced Create page.
+  const { hasRole } = usePermissions();
+  const isBusinessOnly =
+    hasRole(UserRole.BUSINESS) &&
+    !hasRole([UserRole.RESIDENT, UserRole.ADMIN, UserRole.SUPER_ADMIN]);
+  const options = isBusinessOnly ? BUSINESS_OPTIONS : OPTIONS;
   const societyId = useUserStore((s) => (s.user as any)?.societyId);
   const societyName = useSocietyStore((s) => s.selectedSociety?.name);
   const createFeed = useFeedsStore((s) => s.createFeed);
@@ -70,7 +85,7 @@ export default function CreatePostScreen() {
   const [successVisible, setSuccessVisible] = useState(false);
   const [image, setImage] = useState<{ localUri: string; status: ImgStatus; url?: string } | null>(null);
 
-  // One universal flow: source sheet → crop (1:1 / 4:5 / 16:9) → preview →
+  // One universal flow: source sheet → crop (1:1 / 4:3 / 16:9) → preview →
   // "Upload Image". Permissions, validation, compression and the backend
   // upload all happen inside it, so this screen only receives the final URL.
   const runUpload = useCallback(async (localUri: string) => {
@@ -86,8 +101,8 @@ export default function CreatePostScreen() {
   const handleAddPhoto = useCallback(async () => {
     const res = await openImageUploader({
       title: "Add Photo",
-      aspectRatios: ["1:1", "4:5", "16:9"],
-      defaultAspectRatio: "4:5",
+      aspectRatios: ["1:1", "4:3", "16:9"],
+      defaultAspectRatio: "4:3",
       quality: 0.85,
     });
     if (!res || !("uri" in res)) return; // cancelled / denied — already handled
@@ -201,7 +216,7 @@ export default function CreatePostScreen() {
         <Pressable onPress={goBack} hitSlop={12} style={styles.headerBtn}>
           <Ionicons name="arrow-back" size={22} color={t.colors.textPrimary} />
         </Pressable>
-        <Text style={[styles.headerTitle, { color: t.colors.textPrimary }]}>Create Post</Text>
+        <Text style={[styles.headerTitle, { color: t.colors.textPrimary }]}>{isBusinessOnly ? "Create" : "Create Post"}</Text>
         <View style={styles.headerBtn} />
       </View>
 
@@ -211,6 +226,8 @@ export default function CreatePostScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {!isBusinessOnly && (
+            <>
           <View style={[styles.userRow, { backgroundColor: t.colors.surface }]}>
             {currentUser?.profilePhotoUrl ? (
               <Image source={{ uri: currentUser.profilePhotoUrl }} style={styles.avatar} />
@@ -268,7 +285,7 @@ export default function CreatePostScreen() {
               />
               {lengthError && (
                 <Text style={{ color: t.colors.error, fontSize: 12, marginTop: 4 }}>
-                  You can't add more than 300 characters in a post.
+                  You can't add more than 1000 characters in a post.
                 </Text>
               )}
 
@@ -323,6 +340,9 @@ export default function CreatePostScreen() {
             </TouchableOpacity>
           </View>
 
+            </>
+          )}
+
           <View style={[styles.section, { backgroundColor: t.colors.surface }]}>
             <View style={styles.dividerRow}>
               <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
@@ -331,12 +351,15 @@ export default function CreatePostScreen() {
             </View>
 
             <View style={styles.optionsGrid}>
-              {OPTIONS.map((opt) => {
+              {options.map((opt) => {
+                const disabled = !!(opt as { disabled?: boolean }).disabled;
                 return (
                   <TouchableOpacity
-                    key={opt.key}
-                    onPress={() => handleSelectOption(opt.key)}
-                    style={styles.optionItem}
+                    key={opt.label}
+                    onPress={disabled ? undefined : () => handleSelectOption(opt.key)}
+                    disabled={disabled}
+                    accessibilityState={{ disabled }}
+                    style={[styles.optionItem, disabled && { opacity: 0.5 }]}
                   >
                     <View style={[styles.optionCircle, { backgroundColor: t.colors.surfaceAlt }]}>
                       <Ionicons name={opt.icon} size={24} color={opt.color} />
@@ -350,6 +373,11 @@ export default function CreatePostScreen() {
                     >
                       {opt.label}
                     </Text>
+                    {disabled && (
+                      <Text style={{ color: t.colors.textSecondary, fontSize: 11, marginTop: 2 }}>
+                        Coming Soon
+                      </Text>
+                    )}
                   </TouchableOpacity>
                 );
               })}
@@ -397,7 +425,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   headerBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 17, fontFamily: "Manrope_700Bold" },
+  headerTitle: { fontSize: 18, fontFamily: "Manrope_700Bold" },
   postBtn: { marginTop: 16, alignItems: "center", paddingVertical: 14, borderRadius: 12 },
   postBtnText: { color: "#fff", fontFamily: "Manrope_700Bold", fontSize: 16 },
   userRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16 },
@@ -405,9 +433,9 @@ const styles = StyleSheet.create({
   avatarFallback: { alignItems: "center", justifyContent: "center" },
   userName: { fontSize: 15, fontFamily: "Manrope_700Bold" },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 },
-  locationText: { fontSize: 12, flexShrink: 1 },
+  locationText: { fontFamily: "Manrope_400Regular", fontSize: 12, flexShrink: 1 },
   composer: { borderWidth: 1, borderRadius: 16, padding: 16, minHeight: 220 },
-  textArea: { flex: 1, fontSize: 16, textAlignVertical: "top" },
+  textArea: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: 16, textAlignVertical: "top" },
   imagePreview: {
     marginTop: 12,
     width: "100%",
@@ -437,7 +465,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   chipText: { fontSize: 13, fontFamily: "Manrope_600SemiBold" },
-  counter: { fontSize: 12 },
+  counter: { fontFamily: "Manrope_400Regular", fontSize: 12 },
   section: { paddingVertical: 20, paddingHorizontal: 16 },
   dividerRow: { flexDirection: "row", alignItems: "center", marginBottom: 20 },
   divider: { flex: 1, height: 1 },
@@ -448,5 +476,5 @@ const styles = StyleSheet.create({
   optionLabel: { fontSize: 13, fontFamily: "Manrope_600SemiBold" },
   banner: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: 14, padding: 14 },
   bannerTitle: { fontSize: 13, fontFamily: "Manrope_700Bold" },
-  bannerSubtitle: { fontSize: 11, marginTop: 2 },
+  bannerSubtitle: { fontFamily: "Manrope_400Regular", fontSize: 11, marginTop: 2 },
 });

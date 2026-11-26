@@ -115,17 +115,17 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: getWidth(16),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(16),
     color: TERRACE_COLORS.textDark,
     height: "100%",
   },
   helperText: {
-    fontSize: getWidth(12.5),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     color: TERRACE_COLORS.textMuted,
     marginTop: getHeight(6),
   },
   errorText: {
-    fontSize: getWidth(12.5),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     color: "#DC2626",
     marginTop: getHeight(6),
   },

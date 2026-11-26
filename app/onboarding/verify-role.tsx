@@ -6,7 +6,8 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { getHeight, getWidth } from "@/theme/theme";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { useVerificationStatus } from "@/hooks/useVerificationStatus";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,7 +18,12 @@ function VerifyRoleScreen() {
   const isBusinessUser = hasRole(UserRole.BUSINESS);
   // An existing Business account lands here pre-selected on "Business" —
   // still just a starting selection the user confirms via Continue.
-  const [role, setRole] = useState<UsageRole | null>(isBusinessUser ? "business" : null);
+  // "Create Your Resident Account" passes preselect=resident, which wins.
+  const { preselect } = useLocalSearchParams<{ preselect?: string }>();
+  const { hasSubmittedResident } = useVerificationStatus();
+  const [role, setRole] = useState<UsageRole | null>(
+    preselect === "resident" ? "resident" : isBusinessUser ? "business" : null,
+  );
 
   const goBack = useCallback(() => {
     if (router.canGoBack()) router.back();
@@ -29,8 +35,15 @@ function VerifyRoleScreen() {
       router.replace("/onboarding/business");
       return;
     }
+    // Both: Resident first, then Business. A resident request that is already
+    // submitted (e.g. Business step failed earlier) is never re-created — resume
+    // straight at the Business form.
+    if (role === "both" && hasSubmittedResident) {
+      router.replace({ pathname: "/onboarding/business", params: { flow: "both" } });
+      return;
+    }
     router.push({ pathname: "/onboarding/verify-step1", params: { role } });
-  }, [role]);
+  }, [role, hasSubmittedResident]);
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
@@ -84,7 +97,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(16),
   },
   subtitle: {
-    fontSize: getWidth(15),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(15),
     lineHeight: getHeight(22),
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
@@ -101,7 +114,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(20),
   },
   footerText: {
-    fontSize: getWidth(13),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     color: TERRACE_COLORS.textMuted,
     marginLeft: getWidth(8),
   },

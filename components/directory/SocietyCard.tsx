@@ -64,12 +64,12 @@ const styles = StyleSheet.create({
   pill: { minHeight: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.14)", flexDirection: "row", alignItems: "center", gap: 4 },
   pillText: { fontFamily: dir.font.semi, fontSize: 12, color: "#fff" },
   name: { fontFamily: dir.font.extra, fontSize: 20, color: "#fff", letterSpacing: -0.2 },
-  address: { fontFamily: dir.font.medium, fontSize: 12.5, lineHeight: 18, color: dir.soft },
+  address: { fontFamily: dir.font.medium, fontSize: 13, lineHeight: 18, color: dir.soft },
   stats: { flexDirection: "row", backgroundColor: "rgba(255,255,255,0.09)", borderRadius: 18, paddingVertical: 12 },
   stat: { flex: 1, alignItems: "center", gap: 2, marginVertical: 4 },
   divider: { borderLeftWidth: 1, borderLeftColor: "rgba(255,255,255,0.18)" },
   statValue: { fontFamily: dir.font.extra, fontSize: 20, color: "#fff" },
-  statLabel: { fontFamily: dir.font.medium, fontSize: 11.5, color: dir.soft },
+  statLabel: { fontFamily: dir.font.medium, fontSize: 12, color: dir.soft },
 });
 
 export default SocietyCard;

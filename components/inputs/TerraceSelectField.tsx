@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   value: {
     flex: 1,
-    fontSize: getWidth(16),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(16),
     color: TERRACE_COLORS.textDark,
   },
   overlay: {
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     paddingTop: getHeight(18),
   },
   sheetTitle: {
-    fontSize: getWidth(17),
+    fontSize: getWidth(18),
     fontFamily: "Manrope_500Medium",
     color: TERRACE_COLORS.textDark,
     marginBottom: getHeight(14),

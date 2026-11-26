@@ -107,5 +107,5 @@ const styles = StyleSheet.create({
   // whose text actually wraps.
   title: { fontSize: 14, lineHeight: 18, minHeight: 36, fontFamily: "Manrope_600SemiBold", marginTop: 2 },
   value: { fontSize: 26, lineHeight: 30, fontFamily: "Manrope_800ExtraBold", letterSpacing: -0.5 },
-  caption: { fontSize: 12, lineHeight: 16, minHeight: 32, marginTop: 2 },
+  caption: { fontFamily: "Manrope_400Regular", fontSize: 12, lineHeight: 16, minHeight: 32, marginTop: 2 },
 });

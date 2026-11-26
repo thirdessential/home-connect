@@ -671,7 +671,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   emptySubtitle: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     color: "#6B7280",
     textAlign: "center",
     paddingHorizontal: 20,

@@ -76,11 +76,11 @@ const ApprovedResidentsView: React.FC<ApprovedResidentsViewProps> = ({
                     {user.fullName}
                   </Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 3 }}>
-                    <Text style={{ fontSize: 12.5, color: theme.colors.textSecondary }}>
+                    <Text style={{ fontSize: 13, color: theme.colors.textSecondary }}>
                       Flat {user.flatNo}
                     </Text>
                     {showTower && towerName(user) ? (
-                      <Text style={{ fontSize: 12.5, color: theme.colors.textSecondary }}>
+                      <Text style={{ fontSize: 13, color: theme.colors.textSecondary }}>
                         Tower {towerName(user)}
                       </Text>
                     ) : null}

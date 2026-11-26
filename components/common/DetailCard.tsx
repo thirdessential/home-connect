@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   },
   agoText: {
     marginRight: 16,
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
   },
   statusBadge: {
     backgroundColor: "#DCFCE7",

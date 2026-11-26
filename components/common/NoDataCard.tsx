@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   emptySubtitle: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     textAlign: "center",
     lineHeight: 20,
   },

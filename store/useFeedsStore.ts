@@ -2,6 +2,7 @@ import { CACHE_TTL_MS } from "@/assets/constants/common.constant";
 import { Delete, Get, Patch, Post } from "@/lib/httpMethods";
 import { dedupeFeeds, isFeedCacheFresh } from "@/lib/feedCache";
 import { createInFlightGuard } from "@/lib/inFlightGuard";
+import { createLikeCoordinator, isLikedBy, withLiked } from "@/lib/likeSync";
 import { zustandStorage } from "@/lib/storage";
 import { ReportItem } from "@/types/business.type";
 import { FeedItem, FeedsState, RsvpUser } from "@/types/feeds.type";
@@ -9,10 +10,38 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 // One like request per post at a time: rapid taps on the heart can't fire duplicate toggles.
-const likeGuard = createInFlightGuard();
+// Applies `fn` to the likes of this feed wherever it is held (home feed, profile feeds, detail), so
+// every screen showing it stays in step without a refetch.
+const patchLikes = (feedId: string, fn: (likes: any[]) => any[]) => {
+    const upd = (f: any) => (f && f._id === feedId ? { ...f, likes: fn(f.likes || []) } : f);
+    useFeedsStore.setState((state) => ({
+        feeds: state.feeds.map(upd),
+        feedsByUser: state.feedsByUser.map(upd),
+        feedItem: upd(state.feedItem),
+    }));
+};
+const likeUsers = new Map<string, string>();
+const likeCoordinator = createLikeCoordinator<{ success: boolean; feed?: { likes?: any[] } }>({
+    send: async (feedId, liked) => {
+        const res = await Patch<{ success: boolean; feed?: { likes?: any[] } }>(`/api/feed/${feedId}/like`, { liked });
+        if (!res?.success) throw new Error("Failed to update like");
+        return res;
+    },
+    onConfirmed: (feedId, _liked, res, isLatest) => {
+        // Server list is truth — but only apply it when no newer tap is pending, or it would
+        // briefly undo the user's latest optimistic state.
+        if (isLatest && Array.isArray(res.feed?.likes)) patchLikes(feedId, () => res.feed!.likes!);
+    },
+    onFailed: (feedId, confirmedLiked) => {
+        const uid = likeUsers.get(feedId);
+        if (uid) patchLikes(feedId, (likes) => withLiked(likes, uid, confirmedLiked));
+        useFeedsStore.setState({ error: "Failed to update like" });
+    },
+});
 
 // Persisting the whole feed list on every tap (twice per like: optimistic + server result) blocked
 // the JS thread with a large JSON.stringify + storage write. Coalesce writes: latest state wins.
+const commentSyncGuard = createInFlightGuard();
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPersist: { name: string; value: string } | null = null;
 const flushPersist = () => {
@@ -174,84 +203,21 @@ export const useFeedsStore = create<FeedsState>()(
             addFeedOptimistically: (feed: FeedItem) => {
                 set((state) => ({ feeds: [feed, ...state.feeds] }));
             },
-            toggleLike: (feedId: string, userId: string) => likeGuard.run(feedId, async () => {
-                set((state) => ({
-                    feeds: state.feeds.map((f) => {
-                        if (f._id === feedId) {
-                            const likes = f.likes || [];
-                            const userIndex = likes.findIndex((like: any) =>
-                                typeof like === "string" ? like === userId : like._id === userId,
-                            );
-                            if (userIndex !== -1) {
-                                return { ...f, likes: likes.filter((_, i) => i !== userIndex) };
-                            } else {
-                                return { ...f, likes: [...likes, userId] };
-                            }
-                        }
-                        return f;
-                    }),
-                }));
-                try {
-                    const response = await Patch<{
-                        code: number;
-                        success: boolean;
-                        feed: FeedItem;
-                    }>(`/api/feed/${feedId}/like`, { userId });
-                    if (response?.code === 200 && response.success) {
-                        set((state) => ({
-                            feeds: state.feeds.map((f) =>
-                                f._id === feedId ? { ...f, likes: response.feed.likes } : f,
-                            ),
-                        }));
-                    } else {
-                        set((state) => ({
-                            feeds: state.feeds.map((f) => {
-                                if (f._id === feedId) {
-                                    const likes = f.likes || [];
-                                    const userIndex = likes.findIndex((like: any) =>
-                                        typeof like === "string" ? like === userId : like._id === userId,
-                                    );
-                                    if (userIndex !== -1) {
-                                        return { ...f, likes: [...likes, userId] };
-                                    } else {
-                                        return {
-                                            ...f,
-                                            likes: likes.filter((like: any) =>
-                                                typeof like === "string" ? like !== userId : like._id !== userId,
-                                            ),
-                                        };
-                                    }
-                                }
-                                return f;
-                            }),
-                            error: "Failed to toggle like",
-                        }));
-                    }
-                } catch {
-                    set((state) => ({
-                        feeds: state.feeds.map((f) => {
-                            if (f._id === feedId) {
-                                const likes = f.likes || [];
-                                const userIndex = likes.findIndex((like: any) =>
-                                    typeof like === "string" ? like === userId : like._id === userId,
-                                );
-                                if (userIndex !== -1) {
-                                    return { ...f, likes: [...likes, userId] };
-                                } else {
-                                    return {
-                                        ...f,
-                                        likes: likes.filter((like: any) =>
-                                            typeof like === "string" ? like !== userId : like._id !== userId,
-                                        ),
-                                    };
-                                }
-                            }
-                            return f;
-                        }),
-                        error: "Failed to toggle like",
-                    }));
-                }
-            }),
+            // Optimistic like/unlike: the icon and count flip synchronously; the request runs behind
+            // lib/likeSync's per-item coordinator (one in flight, final state = last tap, rollback to
+            // the last confirmed state on failure). Rejects once after rolling back so the caller can
+            // show feedback.
+            toggleLike: (feedId: string, userId: string) => {
+                const feed =
+                    get().feeds.find((f) => f._id === feedId) ??
+                    get().feedsByUser.find((f) => f._id === feedId) ??
+                    (get().feedItem?._id === feedId ? get().feedItem : undefined);
+                if (!feed) return Promise.resolve();
+                const was = isLikedBy(feed.likes as any, userId);
+                likeUsers.set(feedId, userId);
+                patchLikes(feedId, (likes) => withLiked(likes, userId, !was));
+                return likeCoordinator.request(feedId, !was, was);
+            },
             getFeedById: async (feedId: string) => {
                 set({ loading: true, error: null });
                 try {
@@ -366,6 +332,30 @@ export const useFeedsStore = create<FeedsState>()(
                     set({ error: "Failed to add comment" });
                     throw error;
                 }
+            },
+            // Pulls only this thread's comments (other users' new comments) without rebuilding the feed.
+            // Skipped while one of our own optimistic comments is in flight so it can't be clobbered or
+            // duplicated; the POST response replaces the list when it lands. Returns false on failure.
+            syncComments: async (feedId) => {
+                const r = await commentSyncGuard.run(feedId, async () => {
+                    const current = get().feeds.find((f) => f._id === feedId);
+                    if (!current || (current.comments || []).some((c: any) => c.pending)) return true;
+                    const response = await Get<{ success: boolean; comments: any[] }>(`/api/feed/comment/${feedId}`);
+                    if (!response?.success || !Array.isArray(response.comments)) return false;
+                    set((state) => ({
+                        feeds: state.feeds.map((f) => {
+                            if (f._id !== feedId) return f;
+                            // A comment posted while this request was in flight must survive.
+                            if ((f.comments || []).some((c: any) => c.pending)) return f;
+                            const same =
+                                (f.comments || []).length === response.comments.length &&
+                                (f.comments || []).every((c: any, i: number) => c._id === response.comments[i]._id);
+                            return same ? f : { ...f, comments: response.comments };
+                        }),
+                    }));
+                    return true;
+                });
+                return r ?? true;
             },
             addReply: (feedId, commentId, reply) =>
                 set((state) => ({

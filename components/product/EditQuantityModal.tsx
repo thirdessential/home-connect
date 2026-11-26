@@ -194,7 +194,7 @@ export default function EditQuantityModal({
       padding: 4,
     },
     productName: {
-      fontSize: 15,
+      fontFamily: "Manrope_400Regular", fontSize: 15,
       color: t.colors.textSecondary,
       marginBottom: 20,
     },
@@ -276,7 +276,7 @@ export default function EditQuantityModal({
       marginBottom: 8,
     },
     statusMessage: {
-      fontSize: 15,
+      fontFamily: "Manrope_400Regular", fontSize: 15,
       color: t.colors.textSecondary,
       textAlign: "center",
       marginBottom: 24,
@@ -299,7 +299,7 @@ export default function EditQuantityModal({
     },
     priceLabel: {
       color: t.colors.textSecondary,
-      fontSize: 14,
+      fontFamily: "Manrope_400Regular", fontSize: 14,
     },
     priceValue: {
       color: t.colors.textPrimary,

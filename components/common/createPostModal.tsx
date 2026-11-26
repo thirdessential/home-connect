@@ -1333,7 +1333,7 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_700Bold",
   },
   cardSubtitle: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     color: "#6B7280",
     marginTop: 2,
   },

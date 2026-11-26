@@ -1,5 +1,6 @@
 import { useTheme } from "@/theme/theme";
 import { memo } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type Props = {
@@ -18,9 +19,11 @@ const BulkActionBar = memo(function BulkActionBar({
   isBusy = false,
 }: Props) {
   const t = useTheme();
+  // Fixed footer: sit above the system navigation bar / home indicator.
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingBottom: 16 + insets.bottom }]}>
       <Text
         style={[
           t.typography.body,

@@ -61,7 +61,7 @@ const TowerGrid = memo(function TowerGrid({ towers, countFor, totalResidents, on
 
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24 }}>
-      <Text style={[theme.typography.h5, { color: theme.colors.textPrimary, fontSize: 19, marginBottom: 12 }]}>Towers</Text>
+      <Text style={[theme.typography.h5, { color: theme.colors.textPrimary, fontSize: 20, marginBottom: 12 }]}>Towers</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
         {tile("all", "All", `All towers · ${countLabel(totalResidents)}`, onSelectAll)}
         {towers.map((tower) =>

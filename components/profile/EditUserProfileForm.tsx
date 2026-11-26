@@ -1,6 +1,6 @@
 import ActionButton from "@/components/inputs/ActionButton";
 import TextField from "@/components/inputs/TextField";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
 export type EditUserProfilePayload = { fullName: string; email?: string };
@@ -22,6 +22,16 @@ export default function EditUserProfileForm({
   const [email, setEmail] = useState(initialEmail ?? "");
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
 
+  // The profile can finish loading after this form mounts. Fill the fields once
+  // the real values arrive, but never overwrite anything the user has typed.
+  const touched = useRef({ name: false, email: false });
+  useEffect(() => {
+    if (!touched.current.name && initialName) setName(initialName);
+  }, [initialName]);
+  useEffect(() => {
+    if (!touched.current.email && initialEmail) setEmail(initialEmail);
+  }, [initialEmail]);
+
   const submit = () => {
     if (submitting) return;
     const nextErrors: typeof errors = {};
@@ -42,6 +52,7 @@ export default function EditUserProfileForm({
         placeholder="Enter your name"
         value={name}
         onChangeText={(v) => {
+          touched.current.name = true;
           setName(v);
           setErrors((e) => ({ ...e, name: undefined }));
         }}
@@ -55,6 +66,7 @@ export default function EditUserProfileForm({
         placeholder="Enter your email (optional)"
         value={email}
         onChangeText={(v) => {
+          touched.current.email = true;
           setEmail(v);
           setErrors((e) => ({ ...e, email: undefined }));
         }}

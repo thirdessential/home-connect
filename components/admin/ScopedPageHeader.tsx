@@ -78,10 +78,10 @@ const styles = StyleSheet.create({
   iconBtn: { paddingVertical: 8 },
   text: { flex: 1 },
   title: { fontFamily: "Manrope_600SemiBold", fontSize: 18, color: "#1F2937" },
-  sub: { fontSize: 13.5, marginTop: 2 },
+  sub: { fontFamily: "Manrope_400Regular", fontSize: 14, marginTop: 2 },
   searchBox: {
     flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 8,
     paddingHorizontal: 12, borderRadius: 12, borderWidth: 1,
   },
-  input: { flex: 1, paddingVertical: 10, fontSize: 14.5 },
+  input: { flex: 1, paddingVertical: 10, fontFamily: "Manrope_400Regular", fontSize: 15 },
 });

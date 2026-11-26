@@ -277,7 +277,7 @@ export default function ViewModal({
               borderBottomColor: "#EEF0F2",
             }}
           >
-            <Text style={{ fontSize: 19, fontFamily: "Manrope_700Bold", color: "#111827" }}>Details</Text>
+            <Text style={{ fontSize: 20, fontFamily: "Manrope_700Bold", color: "#111827" }}>Details</Text>
             <TouchableOpacity
               onPress={onClose}
               accessibilityLabel="Close"
@@ -380,7 +380,7 @@ export default function ViewModal({
                         borderTopColor: "#E5E7EB",
                       }}
                     >
-                      <Text style={{ flex: 1, padding: 12, color: "#6B7280", fontSize: 13.5, fontFamily: "Manrope_500Medium" }}>{r.label}</Text>
+                      <Text style={{ flex: 1, padding: 12, color: "#6B7280", fontSize: 14, fontFamily: "Manrope_500Medium" }}>{r.label}</Text>
                       <View style={{ flex: 2, flexDirection: "row", alignItems: "center", paddingRight: 10 }}>
                         <Text
                           style={{
@@ -617,7 +617,7 @@ export default function ViewModal({
               }}
             >
               <View style={{ width: "100%", maxWidth: 380, backgroundColor: "#fff", borderRadius: 18, padding: 20 }}>
-                <Text style={{ fontSize: 17, fontFamily: "Manrope_700Bold", color: "#111827" }}>
+                <Text style={{ fontSize: 18, fontFamily: "Manrope_700Bold", color: "#111827" }}>
                   {confirm === "approve" ? "Approve request" : "Reject request"}
                 </Text>
                 <Text style={{ marginTop: 8, fontSize: 14, color: "#374151", fontFamily: "Manrope_600SemiBold" }} numberOfLines={2}>

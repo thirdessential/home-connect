@@ -988,10 +988,10 @@ const styles = StyleSheet.create({
   cancelOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center", paddingHorizontal: 16 },
   cancelDialog: { width: "100%", borderRadius: 12, paddingHorizontal: 20, paddingVertical: 24 },
   cancelLabel: { fontSize: 13, fontFamily: "Manrope_700Bold", color: "#344054", marginTop: 16, marginBottom: 6 },
-  cancelInput: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  cancelInput: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontFamily: "Manrope_400Regular", fontSize: 14 },
   cancelHintRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 4 },
-  cancelError: { color: "#DC2626", fontSize: 12, flex: 1 },
-  cancelCount: { color: "#667085", fontSize: 12 },
+  cancelError: { color: "#DC2626", fontFamily: "Manrope_400Regular", fontSize: 12, flex: 1 },
+  cancelCount: { color: "#667085", fontFamily: "Manrope_400Regular", fontSize: 12 },
   cancelDialogBtn: { flex: 1, paddingVertical: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   cancelledBadge: { backgroundColor: "#FEF2F2", padding: 10, borderRadius: 10 },
 

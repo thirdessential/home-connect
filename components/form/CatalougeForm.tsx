@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
     borderColor: "#E5E7EB",
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: 15,
+    fontFamily: "Manrope_400Regular", fontSize: 15,
     marginBottom: 14,
     color: "#22223B",
   },
@@ -502,13 +502,13 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     color: "#111827",
-    fontSize: 15,
+    fontFamily: "Manrope_400Regular", fontSize: 15,
   },
   errorText: {
     color: "#EF4444",
     marginBottom: 8,
     marginLeft: 4,
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
   },
   backButton: {
     flex: 1,

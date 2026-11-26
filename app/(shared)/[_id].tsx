@@ -1438,6 +1438,7 @@ function ProductDetail() {
               {
                 backgroundColor: t.colors.white,
                 borderTopColor: t.colors.border,
+                paddingBottom: 16 + insets.bottom,
               },
             ]}
           >
@@ -1652,7 +1653,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   strikethroughPrice: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     textDecorationLine: "line-through",
     marginRight: 6,
   },
@@ -1794,7 +1795,7 @@ const styles = StyleSheet.create({
   },
   joinedText: {
     color: "#888",
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     paddingLeft: 8,
   },
   ordersText: {

@@ -104,7 +104,7 @@ export default function AdminApprovalModal({
       marginBottom: 8,
     },
     dealInfo: {
-      fontSize: 13,
+      fontFamily: "Manrope_400Regular", fontSize: 13,
       color: t.colors.textSecondary,
       marginBottom: 4,
     },
@@ -137,7 +137,7 @@ export default function AdminApprovalModal({
       borderColor: "#EF4444",
     },
     reasonLabel: {
-      fontSize: 14,
+      fontFamily: "Manrope_400Regular", fontSize: 14,
       color: t.colors.textPrimary,
       flex: 1,
       marginLeft: 8,
@@ -149,7 +149,7 @@ export default function AdminApprovalModal({
       padding: 12,
       minHeight: 80,
       color: t.colors.textPrimary,
-      fontSize: 14,
+      fontFamily: "Manrope_400Regular", fontSize: 14,
       textAlignVertical: "top",
     },
     buttonContainer: {

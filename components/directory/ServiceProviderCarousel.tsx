@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     color: "#1F2937",
   },
   providerCategoryText: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     color: "#6B7280",
     marginBottom: 0,
   },
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   },
   ratingCountText: {
     marginLeft: 4,
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     color: "#9CA3AF",
   },
   cardFooter: {

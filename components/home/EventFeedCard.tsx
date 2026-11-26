@@ -1,3 +1,4 @@
+import { buildShareUrl } from "@/lib/links";
 import EventPhaseBadge from "@/components/event/EventPhaseBadge";
 import UserAvatar from "@/components/UI/UserAvatar";
 import { phaseUi } from "@/lib/eventPhase";
@@ -50,7 +51,7 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
   const displayPct = capacity > 0 ? Math.max(pct, MIN_VISIBLE_PROGRESS_PCT) : 0;
   const reg = eventCardCta(item, capacity > 0 ? "Join Event" : "RSVP");
   const closed = reg.disabled;
-  // Ongoing/completed cards stay visible but muted; the card body still opens the
+  // Ongoing cards are muted (completed ones render normally); the card body still opens the
   // read-only details. The status pill and the Like/Comment/Share footer stay at
   // full strength (the footer is not a participation action).
   const phase = phaseUi(item.eventPhase);
@@ -62,12 +63,12 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
     try {
       await Share.share({
         title: item.title || "HomeConnect",
-        message: [item.title, item.description, "Shared via HomeConnect"].filter(Boolean).join("\n\n"),
+        message: [item.title, item.description, buildShareUrl("event", item.mysqlEventId), "Shared via HomeConnect"].filter(Boolean).join("\n\n"),
       });
     } catch {
       showToast("Couldn't open the share sheet. Please try again.", "error");
     }
-  }, [item.title, item.description, showToast]);
+  }, [item.title, item.description, item.mysqlEventId, showToast]);
 
 
   return (

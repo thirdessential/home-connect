@@ -359,12 +359,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Manrope_700Bold", // = typography.screenTitle
     fontSize: 18,
     color: "#1F2937",
   },
   subtitle: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     color: "#6B7280",
     marginTop: 2,
   },
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#F3F4F6",
   },
   optionText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     color: "#374151",
   },
 });

@@ -290,6 +290,9 @@ export default function ServiceProfileScreen() {
     setOptionsModalVisible(false);
   }, []);
 
+  const serviceOwnerId = typeof selectedService?.createdBy === "object" ? selectedService?.createdBy?._id : selectedService?.createdBy;
+  const isOwnService = !!currentUser?._id && !!serviceOwnerId && String(serviceOwnerId) === String(currentUser._id);
+
   const handleReportService = useCallback(() => {
     setReportType("service");
     setReportVisible(true);
@@ -553,6 +556,8 @@ export default function ServiceProfileScreen() {
         subtitle=""
       >
         <View style={styles.optionModalContent}>
+          {!isOwnService && (
+            <>
           <TouchableOpacity
             onPress={handleReportService}
             style={styles.optionItem}
@@ -567,6 +572,8 @@ export default function ServiceProfileScreen() {
             <Ionicons name="person-outline" size={24} color="#374151" />
             <Text style={styles.optionText}>Report User</Text>
           </TouchableOpacity>
+            </>
+          )}
           {isAdmin ? (
             <TouchableOpacity
               onPress={() => {
@@ -808,7 +815,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#F3F4F6",
   },
   optionText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     color: "#374151",
   },
 });

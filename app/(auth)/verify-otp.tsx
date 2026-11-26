@@ -6,6 +6,7 @@ import ActionButton from "@/components/inputs/ActionButton";
 import BoxedOTP from "@/components/inputs/BoxedOTP";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useUserStore } from "@/store/useUserStore";
+import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { manropeFamily } from "@/theme/fonts";
 import { getHeight, getWidth } from "@/theme/theme";
@@ -15,6 +16,7 @@ import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  type HostInstance,
   Animated,
   Easing,
   Keyboard,
@@ -66,19 +68,21 @@ export default function VerifyOtpScreen() {
   const navigatedRef = useRef(false);
 
   const shift = useRef(new Animated.Value(0)).current;
+  const cardRef = useRef<HostInstance>(null);
+  const lift = useKeyboardLift(cardRef, getHeight(30));
   const logoOpacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     const open = keyboardHeight > 0;
     Animated.parallel([
       Animated.timing(shift, {
-        toValue: open ? -(keyboardHeight + getHeight(30)) : 0,
+        toValue: -lift,
         duration: 260,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(logoOpacity, { toValue: open ? 0 : 1, duration: 220, useNativeDriver: true }),
     ]).start();
-  }, [keyboardHeight, shift, logoOpacity]);
+  }, [keyboardHeight, lift, shift, logoOpacity]);
 
   const startTimer = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -184,7 +188,7 @@ export default function VerifyOtpScreen() {
         <HeroImage />
     
 
-        <Animated.View style={[styles.cardWrap, { transform: [{ translateY: shift }] }]}>
+        <Animated.View ref={cardRef} style={[styles.cardWrap, { transform: [{ translateY: shift }] }]}>
           <View style={[styles.card, { paddingBottom: insets.bottom + getHeight(20) }]}>
             <Text style={styles.title}>Verify Your Number</Text>
             <Text style={styles.sentText}>
@@ -289,7 +293,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   sentText: {
-    fontSize: getWidth(10),
+    fontSize: getWidth(11),
     lineHeight: getWidth(15),
     fontFamily: manropeFamily("500"),
     color: TERRACE_COLORS.textMuted,

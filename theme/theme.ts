@@ -67,6 +67,15 @@ export type Typography = {
     label: { fontSize: number; lineHeight: number;  };
     caption: { fontSize: number; lineHeight: number;  };
     iconText: { fontSize: number; lineHeight: number;  };
+    // Role tokens — use these instead of hardcoding sizes/weights.
+    screenTitle: { fontSize: number; lineHeight: number; fontFamily?: string };
+    modalTitle: { fontSize: number; lineHeight: number; fontFamily?: string };
+    sectionTitle: { fontSize: number; lineHeight: number; fontFamily?: string };
+    cardTitle: { fontSize: number; lineHeight: number; fontFamily?: string };
+    input: { fontSize: number; lineHeight: number; fontFamily?: string };
+    error: { fontSize: number; lineHeight: number; fontFamily?: string };
+    tabLabel: { fontSize: number; lineHeight: number; fontFamily?: string };
+    timestamp: { fontSize: number; lineHeight: number; fontFamily?: string };
     fontFamily?: string; // Add font family support
 };
 
@@ -140,7 +149,7 @@ const iconSizes: IconSizes = {
 // fontFamily on each entry resolves to the Manrope weight that matches its
 // fontWeight (custom fonts don't reliably synthesize bold, so each weight
 // needs its own font file/family rather than relying on `fontWeight` alone).
-const typography: Typography = {
+export const typography: Typography = {
     h1: { fontSize: getWidth(24), lineHeight: getWidth(31), fontFamily: manropeFamily('700') } as any,
     h2: { fontSize: getWidth(22), lineHeight: getWidth(29), fontFamily: manropeFamily('800') } as any,
     h3: { fontSize: getWidth(18), lineHeight: getWidth(24), fontFamily: manropeFamily('700') } as any,
@@ -156,6 +165,15 @@ const typography: Typography = {
     caption: { fontSize: getWidth(11), lineHeight: getHeight(15),  fontFamily: manropeFamily('400') } as any,
     small: { fontSize: getWidth(12), lineHeight: getHeight(18),  fontFamily: manropeFamily('400') } as any,
     iconText: { fontSize: getWidth(12), lineHeight: getHeight(16), fontFamily: manropeFamily('600') } as any,
+    // Role tokens (single source of truth; uiTheme.typography derives from this object).
+    screenTitle: { fontSize: getWidth(18), lineHeight: getHeight(24), fontFamily: manropeFamily('700') } as any,
+    modalTitle: { fontSize: getWidth(18), lineHeight: getHeight(24), fontFamily: manropeFamily('700') } as any,
+    sectionTitle: { fontSize: getWidth(16), lineHeight: getHeight(22), fontFamily: manropeFamily('700') } as any,
+    cardTitle: { fontSize: getWidth(15), lineHeight: getHeight(21), fontFamily: manropeFamily('700') } as any,
+    input: { fontSize: getWidth(14), lineHeight: getHeight(20), fontFamily: manropeFamily('400') } as any,
+    error: { fontSize: getWidth(12), lineHeight: getHeight(16), fontFamily: manropeFamily('500') } as any,
+    tabLabel: { fontSize: getWidth(11), lineHeight: getHeight(14), fontFamily: manropeFamily('600') } as any,
+    timestamp: { fontSize: getWidth(11), lineHeight: getHeight(15), fontFamily: manropeFamily('400') } as any,
     fontFamily: manropeFamily('400'), // default/base family (Heading/Label resolve their own per-weight family)
 };
 

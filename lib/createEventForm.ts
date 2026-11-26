@@ -11,6 +11,7 @@ export const EVENT_FORM_LIMITS = {
   DESCRIPTION_MIN: 5,
   DESCRIPTION_MAX: 300,
   RULES_MAX: 250,
+  VENUE_MAX: 200,
   IMAGES_MAX: 5,
   /** Backend rejects a start sooner than this. */
   MIN_START_LEAD_HOURS: 2,
@@ -29,9 +30,9 @@ export const DEFAULT_START_LEAD_MINUTES = 150;
 export const START_TIME_STEP_MINUTES = 5;
 
 /** End dropdown options (the original ones): the end date is N days after the start date, the end time N hours after the start time. */
-export const END_DAY_OPTIONS = [1, 2, 3, 7, 14] as const;
+export const END_DAY_OPTIONS = [0, 1, 2, 3, 7, 14] as const;
 export const END_HOUR_OPTIONS = [1, 2, 3, 6, 12] as const;
-export const DEFAULT_END_DAYS_AFTER = 1;
+export const DEFAULT_END_DAYS_AFTER = 0;
 export const DEFAULT_END_HOURS_AFTER = 1;
 
 // ---- Date/time helpers (device-local, same convention as the rest of the screen) ----------------
@@ -95,10 +96,18 @@ export const computeEnd = (
   startTime: string,
   daysAfter: number = DEFAULT_END_DAYS_AFTER,
   hoursAfter: number = DEFAULT_END_HOURS_AFTER,
-): { endDate: string; endTime: string } => ({
+): { endDate: string; endTime: string } => {
+  // Same-day events (0 days): the end is simply start + hours, rolling the date over midnight so
+  // the end is always after the start.
+  if (daysAfter === 0) {
+    const end = addMinutes({ date: startDate || "2000-01-01", time: startTime }, hoursAfter * 60);
+    return { endDate: startDate ? end?.date ?? "" : "", endTime: end?.time ?? "" };
+  }
+  return {
   endDate: addMinutes({ date: startDate, time: "00:00" }, daysAfter * 24 * 60)?.date ?? "",
   endTime: addMinutes({ date: startDate || "2000-01-01", time: startTime }, hoursAfter * 60)?.time ?? "",
-});
+  };
+};
 
 export const defaultSchedule = (now: Date = new Date()) => {
   const start = defaultStartParts(now);
@@ -195,8 +204,8 @@ export type FieldErrors = Partial<Record<EventFormField, string>>;
 /** Fields in on-screen order per step — used to scroll to the first invalid one. */
 export const STEP_FIELDS: Record<1 | 2 | 3 | 4, EventFormField[]> = {
   1: ["title", "eventType", "description", "images"],
-  2: ["startDate", "startTime", "endDate", "endTime", "venue"],
-  3: ["feeAmount", "minParticipants", "maxParticipants", "closesHours", "rules"],
+  2: ["startDate", "startTime", "endDate", "endTime", "closesHours", "venue"],
+  3: ["feeAmount", "minParticipants", "maxParticipants", "rules"],
   4: ["agree"],
 };
 
@@ -242,7 +251,13 @@ const validateStep2 = (v: EventFormValues, now: Date): FieldErrors => {
     else if (endWall <= startWall) e.endTime = "End time must be after the start time";
   }
 
+  const closes = Number(v.closesHours);
+  if (!isInt(closes) || closes < 0) e.closesHours = "Select when registration closes";
+  else if (start && start.getTime() - closes * 3600_000 <= now.getTime())
+    e.closesHours = "Registration would already be closed — pick a shorter option or a later start";
+
   if (!v.venue.trim()) e.venue = "Venue is required";
+  else if (v.venue.trim().length > EVENT_FORM_LIMITS.VENUE_MAX) e.venue = `Venue must be ${EVENT_FORM_LIMITS.VENUE_MAX} characters or fewer`;
   return e;
 };
 
@@ -263,12 +278,6 @@ const validateStep3 = (v: EventFormValues, now: Date): FieldErrors => {
     e.minParticipants = "Minimum can't exceed maximum participants";
     e.maxParticipants = "Maximum can't be less than minimum participants";
   }
-
-  const closes = Number(v.closesHours);
-  const start = partsToDate(v.startDate, v.startTime);
-  if (!isInt(closes) || closes < 0) e.closesHours = "Select when registration closes";
-  else if (start && start.getTime() - closes * 3600_000 <= now.getTime())
-    e.closesHours = "Registration would already be closed — pick a shorter option or a later start";
 
   if (v.rules.trim().length > EVENT_FORM_LIMITS.RULES_MAX) e.rules = `Rules must be ${EVENT_FORM_LIMITS.RULES_MAX} characters or fewer`;
   return e;

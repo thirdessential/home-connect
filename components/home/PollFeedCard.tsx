@@ -1,3 +1,4 @@
+import { buildShareUrl } from "@/lib/links";
 import { useTheme } from "@/theme/theme";
 import { HomeFeedItem } from "@/types/homeFeed.type";
 import { memo, useRef } from "react";
@@ -148,6 +149,7 @@ function PollFeedCard({ item, onLike, onComment, onVote, onMore }: Props) {
           isLiked={item.isLiked}
           commentCount={item.commentCount}
           shareTitle={item.title}
+          shareUrl={buildShareUrl("poll", item.id)}
           onLike={onLike}
           onComment={onComment}
         />

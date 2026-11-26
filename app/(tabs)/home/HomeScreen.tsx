@@ -491,11 +491,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   lockStripTitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: "Manrope_600SemiBold",
   },
   lockStripSubtitle: {
-    fontSize: 11.5,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     marginTop: 1,
   },
 });

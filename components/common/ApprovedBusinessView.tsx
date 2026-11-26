@@ -81,7 +81,7 @@ const BusinessCardItem = memo(
 
           <View style={styles.actionsRow}>
             <View style={[styles.viewBtn, { borderColor: theme.colors.border }]}>
-              <Text style={{ fontSize: 12.5, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>View details</Text>
+              <Text style={{ fontSize: 13, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>View details</Text>
             </View>
           </View>
         </Pressable>
@@ -180,7 +180,7 @@ const ApprovedBusinessView: React.FC<ApprovedBusinessViewProps> = ({
           style={[styles.filterBtn, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}
         >
           <Ionicons name="options-outline" size={16} color={theme.colors.textPrimary} />
-          <Text style={{ fontSize: 13.5, fontFamily: "Manrope_600SemiBold", color: theme.colors.textPrimary }}>Filter</Text>
+          <Text style={{ fontSize: 14, fontFamily: "Manrope_600SemiBold", color: theme.colors.textPrimary }}>Filter</Text>
           {activeFilterCount > 0 ? (
             <View style={[styles.filterBadge, { backgroundColor: theme.colors.brand }]}>
               <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 40,
   },
-  searchInput: { flex: 1, fontSize: 13.5 },
+  searchInput: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: 14 },
   filterBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -327,13 +327,13 @@ const styles = StyleSheet.create({
   },
   secondaryText: {
     marginTop: 2,
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
   },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
   categoryChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   categoryChipText: { fontSize: 12, fontFamily: "Manrope_600SemiBold" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 8 },
-  metaText: { fontSize: 12.5, flexShrink: 1 },
+  metaText: { fontFamily: "Manrope_400Regular", fontSize: 13, flexShrink: 1 },
   actionsRow: { flexDirection: "row", justifyContent: "flex-end", marginTop: 10 },
   viewBtn: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, borderWidth: 1 },
   approvedBadge: {

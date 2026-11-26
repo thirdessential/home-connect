@@ -37,7 +37,7 @@ export default function ImagePickerField({
     }
     const ratios: CropRatioKey[] = aspectRatios?.length
       ? aspectRatios
-      : ["1:1", "4:5", "16:9"];
+      : ["1:1", "4:3", "16:9"];
     const res = await openImageUploader({
       title: label,
       aspectRatios: ratios,

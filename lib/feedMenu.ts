@@ -33,7 +33,10 @@ export const canDeleteFeedItem = (item: { kind: FeedMenuKind; isOwner?: boolean;
 export const getFeedMenuOptions = (
   item: { kind: FeedMenuKind; isOwner?: boolean; eventPhase?: string } | null | undefined,
   isAdmin: boolean,
-): FeedMenuOption[] =>
-  item && canDeleteFeedItem(item, isAdmin)
-    ? [...REPORT_OPTIONS, { key: "delete", label: DELETE_LABEL[item.kind], icon: "trash-outline", danger: true }]
-    : REPORT_OPTIONS;
+): FeedMenuOption[] => {
+  // Owners can never report their own content (the server rejects it as well).
+  const reportOptions = item?.isOwner ? [] : REPORT_OPTIONS;
+  return item && canDeleteFeedItem(item, isAdmin)
+    ? [...reportOptions, { key: "delete", label: DELETE_LABEL[item.kind], icon: "trash-outline", danger: true }]
+    : reportOptions;
+};

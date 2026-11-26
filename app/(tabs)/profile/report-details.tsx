@@ -165,6 +165,6 @@ const styles = StyleSheet.create({
   card: { padding: 12, borderRadius: 12, borderWidth: 1, gap: 4 },
   rowLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   heading: { fontSize: 15, fontFamily: "Manrope_700Bold", marginBottom: 4 },
-  label: { fontSize: 13 },
+  label: { fontFamily: "Manrope_400Regular", fontSize: 13 },
   actions: { gap: 10, marginTop: 8 },
 });

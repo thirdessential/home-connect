@@ -176,11 +176,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   helpText: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     marginTop: 2,
   },
   errorText: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     marginTop: 2,
   },
 });

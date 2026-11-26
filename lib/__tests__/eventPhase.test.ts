@@ -90,7 +90,7 @@ test("older server (no eventPhase): undefined in, undefined out — nothing is m
 test("phaseUi: label, tone, disabled and muted per phase", () => {
   assert.deepEqual(phaseUi("upcoming"), { label: "UPCOMING", tone: "brand", disabled: false, muted: false });
   assert.deepEqual(phaseUi("ongoing"), { label: "ONGOING", tone: "warning", disabled: true, muted: true });
-  assert.deepEqual(phaseUi("completed"), { label: "COMPLETED", tone: "neutral", disabled: true, muted: true });
+  assert.deepEqual(phaseUi("completed"), { label: "COMPLETED", tone: "neutral", disabled: true, muted: false });
   assert.deepEqual(phaseUi("cancelled"), { label: "CANCELLED", tone: "danger", disabled: false, muted: false });
 });
 

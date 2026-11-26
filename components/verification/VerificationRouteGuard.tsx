@@ -13,9 +13,11 @@ import { ActivityIndicator, View } from "react-native";
  * "Verification Pending" instead. If the refresh fails (offline) the cached
  * state is used. The backend rejects a duplicate submission regardless.
  */
-export default function VerificationRouteGuard({ children, bypass = false }: { children: ReactNode; bypass?: boolean }) {
+export default function VerificationRouteGuard({ children, bypass = false, allowResidentPending = false }: { children: ReactNode; bypass?: boolean; allowResidentPending?: boolean }) {
   const t = useTheme();
-  const { isVerificationPending } = useVerificationStatus();
+  const { isVerificationPending, businessPending } = useVerificationStatus();
+  // Both-flow: the just-submitted Resident request must not block the Business form.
+  const blocked = allowResidentPending ? businessPending : isVerificationPending;
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function VerificationRouteGuard({ children, bypass = false }: { c
   }, []);
 
   if (bypass) return <>{children}</>;
-  if (isVerificationPending) return <VerificationPendingView />;
+  if (blocked) return <VerificationPendingView />;
   if (!checked) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.colors.white }}>

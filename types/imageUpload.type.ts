@@ -7,7 +7,7 @@
  */
 
 /** Aspect ratios the crop screen can offer. */
-export type CropRatioKey = "1:1" | "4:5" | "16:9" | "9:16" ;
+export type CropRatioKey = "1:1" | "4:3" | "4:5" | "16:9" | "9:16";
 
 /** Where the raw image comes from. */
 export type ImageSourceKind = "camera" | "library";
@@ -90,6 +90,8 @@ export type OpenImageUploaderOptions = {
    * handler sends the file (they keep their existing multipart contract).
    */
   upload?: boolean;
+  /** Skip the crop step (verification documents): image is only compressed, never cropped. */
+  skipCrop?: boolean;
   /** JPEG compression 0..1 applied after crop. Defaults to 0.85. */
   quality?: number;
   /** Longest edge of the saved image in px. Defaults to 1440. */

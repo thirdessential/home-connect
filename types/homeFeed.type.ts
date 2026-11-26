@@ -81,7 +81,8 @@ export type HomeFeedItem = {
 
 /** Every interaction a Home card can trigger. */
 export type HomeFeedActions = {
-  toggleLike: (id: string) => void;
+  /** Optimistic; the promise rejects (after rollback) if the server rejects the change. */
+  toggleLike: (id: string) => void | Promise<void>;
   vote: (id: string, optionId: string) => void;
   toggleRsvp: (id: string) => void;
   addComment: (id: string, text: string, parentCommentId?: string) => Promise<void>;

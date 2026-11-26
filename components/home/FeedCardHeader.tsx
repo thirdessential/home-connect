@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: "#002114",
-    fontSize: 9,
+    fontSize: 11,
     fontFamily: "Manrope_700Bold",
     letterSpacing: 0.5,
   },

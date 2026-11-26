@@ -7,6 +7,8 @@ import TerraceTextField from "@/components/inputs/TerraceTextField";
 import TerraceStepper from "@/components/onboarding/TerraceStepper";
 import { useImageUploader } from "@/components/image-upload";
 import { getTowerFlats, toFlatOptions, toTowerOptions } from "@/lib/towerFlats";
+import { buildImageUrl } from "@/lib/imageUtils";
+import { Image } from "expo-image";
 import { useSocietyStore } from "@/store/useSocietyStore";
 import { useUserStore } from "@/store/useUserStore";
 import { getHeight, getWidth } from "@/theme/theme";
@@ -55,8 +57,7 @@ function VerifyStep1Screen() {
     try {
       const res = await openImageUploader({
         title: "Residence Proof",
-        aspectRatios: ["4:5", "1:1", "16:9"],
-        defaultAspectRatio: "4:5",
+        skipCrop: true, // verification document — never cropped
         quality: 0.85,
       });
       if (res && "uri" in res && res.url) setNewDocUrl(res.url);
@@ -179,6 +180,13 @@ function VerifyStep1Screen() {
               value={flatNo ?? ""}
               editable={false}
             />
+            {(newDocUrl || user?.residentVerification?.documentUrl) ? (
+              <Image
+                source={{ uri: buildImageUrl(newDocUrl || user?.residentVerification?.documentUrl) }}
+                style={{ width: "100%", height: getHeight(160), borderRadius: getWidth(12), marginBottom: getHeight(12) }}
+                contentFit="cover"
+              />
+            ) : null}
             <ActionButton
               title={newDocUrl ? "New document selected — tap to change" : "Replace verification document"}
               onPress={replaceDocument}
@@ -206,6 +214,9 @@ function VerifyStep1Screen() {
                 error={errors.tower}
               />
               {errors.tower ? <Text style={styles.fieldErr}>Select your tower / block</Text> : null}
+              {towerOptions.length === 0 ? (
+                <Text style={styles.fieldErr}>No towers are available for your society yet. Please contact your society admin.</Text>
+              ) : null}
             </View>
             <View {...track("flatNo")}>
               {towerId && flatOptions.length > 0 ? (
@@ -269,7 +280,7 @@ function VerifyStep1Screen() {
 }
 
 const styles = StyleSheet.create({
-  fieldErr: { marginTop: -getHeight(10), marginBottom: getHeight(14), fontSize: getWidth(12.5), color: "#DC2626" },
+  fieldErr: { marginTop: -getHeight(10), marginBottom: getHeight(14), fontFamily: "Manrope_400Regular", fontSize: getWidth(13), color: "#DC2626" },
   safe: { flex: 1, backgroundColor: TERRACE_COLORS.screenBg },
   scroll: {
     paddingHorizontal: getWidth(24),
@@ -284,14 +295,14 @@ const styles = StyleSheet.create({
     marginTop: getHeight(24),
   },
   subtitle: {
-    fontSize: getWidth(14),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
     marginTop: getHeight(6),
     marginBottom: getHeight(24),
   },
   helperNote: {
-    fontSize: getWidth(12.5),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     color: TERRACE_COLORS.textMuted,
     marginTop: -getHeight(6),
     marginBottom: getHeight(20),
@@ -301,7 +312,7 @@ const styles = StyleSheet.create({
     paddingVertical: getHeight(15),
   },
   footerText: {
-    fontSize: getWidth(12),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(12),
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
     marginTop: getHeight(14),

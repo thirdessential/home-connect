@@ -141,6 +141,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   footerNoteText: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
   },
 });

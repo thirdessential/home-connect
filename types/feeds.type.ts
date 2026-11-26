@@ -23,6 +23,7 @@ export interface FeedsState {
     getFeedById: (feedId: string) => Promise<void>;
     toggleLike: (feedId: string, userId: string) => Promise<void>;
     addComment: (feedId: string, comment: any) => Promise<void>;
+    syncComments: (feedId: string) => Promise<boolean>;
     addReply: (feedId: string, commentId: string, reply: any) => void;
     votePoll: (feedId: string, optionId: string, userId: string) => Promise<void>;
     addOrUpdateRSVP: (feedId: string, rsvpData: RsvpUser) => Promise<void>;

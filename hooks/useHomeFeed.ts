@@ -224,7 +224,7 @@ export function useHomeFeed(): {
   const realActions = useMemo<HomeFeedActions>(
     () => ({
       toggleLike: (id) => {
-        if (user?._id) toggleLikeApi(id, user._id);
+        if (user?._id) return toggleLikeApi(id, user._id);
       },
       vote: (id, optionId) => {
         if (user?._id) votePollApi(id, optionId, user._id);

@@ -91,6 +91,7 @@ export default function MyProfilesScreen() {
   const hasBusiness = hasRole(UserRole.BUSINESS);
   const businessStatus = useBusinessRegistrationStore((s) => s.business?.business_status);
   const loadBusiness = useBusinessRegistrationStore((s) => s.loadCurrent);
+  const businessName = useBusinessRegistrationStore((s) => s.business?.business_name);
   // Existing business_status enum ("draft"|"pending"|"approved"|"rejected") —
   // only a pending submission should block re-entering the creation wizard.
   const isBusinessPending = businessStatus === "pending";
@@ -98,6 +99,11 @@ export default function MyProfilesScreen() {
   useEffect(() => {
     if (!hasBusiness) loadBusiness().catch(() => {});
   }, [hasBusiness, loadBusiness]);
+  // Business accounts can have no personal name stored: load the business so
+  // Edit Profile can pre-fill from it.
+  useEffect(() => {
+    if (hasBusiness && !businessName) loadBusiness().catch(() => {});
+  }, [hasBusiness, businessName, loadBusiness]);
 
   const [editProfileVisible, setEditProfileVisible] = useState(false);
   const [manageResidentVisible, setManageResidentVisible] = useState(false);
@@ -184,7 +190,7 @@ export default function MyProfilesScreen() {
       showToast("Verification Pending — your request is waiting for admin approval.", "info");
       return;
     }
-    router.push("/onboarding/verify-role");
+    router.push({ pathname: "/onboarding/verify-role", params: { preselect: "resident" } });
   }, [isVerificationPending, showToast]);
   const goCreateBusiness = useCallback(() => {
     if (isBusinessPending) {
@@ -193,7 +199,7 @@ export default function MyProfilesScreen() {
     }
     router.push("/onboarding/business");
   }, [isBusinessPending, showToast]);
-  const goManageBusiness = useCallback(() => router.push("/(shared)/businessCatalogue"), []);
+  const goManageBusiness = useCallback(() => router.push({ pathname: "/onboarding/business", params: { mode: "edit" } }), []);
   const openEditProfile = useCallback(() => setEditProfileVisible(true), []);
   const openManageResident = useCallback(
     () => router.push({ pathname: "/onboarding/verify-step1", params: { role: "resident", mode: "edit" } }),
@@ -302,7 +308,7 @@ export default function MyProfilesScreen() {
       >
         {editProfileVisible ? (
           <EditUserProfileForm
-            initialName={user?.fullName}
+            initialName={user?.fullName?.trim() || (hasBusiness ? businessName : undefined) || undefined}
             initialEmail={user?.email}
             submitting={submitting}
             onCancel={closeEditProfile}

@@ -4,6 +4,7 @@ import VerificationGateModal from "@/components/common/VerificationGateModal";
 import { useToast } from "@/components/common/Toast";
 import NoDataCard from "@/components/common/NoDataCard";
 import { useVerificationGate } from "@/hooks/useVerificationGate";
+import { useCommentsSync } from "@/hooks/useCommentsSync";
 import { usePermissions } from "@/hooks/usePermissions";
 import { UserRole } from "@/types/roles";
 import { getFeedMenuOptions } from "@/lib/feedMenu";
@@ -46,6 +47,7 @@ function FeedList({
   const { hasAnyRole } = usePermissions();
   const isAdmin = hasAnyRole([UserRole.ADMIN, UserRole.SUPER_ADMIN]);
   const [commentsFor, setCommentsFor] = useState<string | null>(null);
+  useCommentsSync(commentsFor);
   const [attendeesFor, setAttendeesFor] = useState<string | null>(null);
   const [moreFor, setMoreFor] = useState<string | null>(null);
   // Frozen at the moment Delete is tapped so the confirm dialog's wording
@@ -104,7 +106,9 @@ function FeedList({
         onLike: () => {
           if (!requireVerified("action")) return;
           hapticLight();
-          actions.toggleLike(item.id);
+          Promise.resolve(actions.toggleLike(item.id)).catch(() =>
+            showToast("Couldn't update your like. Please try again.", "error"),
+          );
         },
         onComment: () => {
           if (!requireVerified("action")) return;
@@ -217,7 +221,7 @@ function FeedList({
         attendees={attendeesFor ? (byId[attendeesFor]?.attendees ?? []) : []}
       />
 
-      {!!moreFor && (
+      {!!moreFor && menuOptions.length > 0 && (
         <FormSheetModal
           visible={!!moreFor}
           onClose={() => setMoreFor(null)}

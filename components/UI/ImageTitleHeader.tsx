@@ -213,6 +213,9 @@ const ImageTitleHeader = React.memo<ImageTitleHeaderProps>(
             subtitle=""
           >
             <View style={MODAL_CONTENT_STYLE}>
+              {/* Owners never see Report on their own content (server enforces it too). */}
+              {!isSameUser && (
+                <>
               <TouchableOpacity
                 onPress={handleReportPostPress}
                 style={[styles.optionItem, { borderBottomColor: t.colors.border }]}
@@ -242,6 +245,8 @@ const ImageTitleHeader = React.memo<ImageTitleHeaderProps>(
                   Report User
                 </Text>
               </TouchableOpacity>
+                </>
+              )}
 
               <TouchableOpacity
                 onPress={handleSharePress}
@@ -324,13 +329,13 @@ const styles = StyleSheet.create({
   },
   badgePillText: {
     color: "#002114",
-    fontSize: 9,
+    fontSize: 11,
     fontFamily: "Manrope_700Bold",
     letterSpacing: 0.5,
   },
   // text-sm text-gray-500
   subtitle: {
-    fontSize: 14, // text-sm = 14px
+    fontFamily: "Manrope_400Regular", fontSize: 14, // text-sm = 14px
   },
   optionsButton: {
     padding: 4,
@@ -342,7 +347,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   optionText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
   },
 });
 

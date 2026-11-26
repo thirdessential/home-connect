@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   subtitle: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     textAlign: "center",
     marginBottom: 8,
   },
@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   pricePerUnit: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     textAlign: "center",
     fontStyle: "italic",
   },
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   priceLabel: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     marginBottom: 4,
   },
   totalLabel: {
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   successMessage: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     textAlign: "center",
   },
 });

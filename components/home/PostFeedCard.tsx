@@ -1,3 +1,4 @@
+import { buildShareUrl } from "@/lib/links";
 import { useTheme } from "@/theme/theme";
 import { HomeFeedItem } from "@/types/homeFeed.type";
 import { memo } from "react";
@@ -54,6 +55,7 @@ function PostFeedCard({ item, onLike, onComment, onMore }: Props) {
         commentCount={item.commentCount}
         shareTitle={item.title || "Post from HomeConnect"}
         shareBody={item.description}
+        shareUrl={buildShareUrl("post", item.id)}
         onLike={onLike}
         onComment={onComment}
       />

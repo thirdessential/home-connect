@@ -1,3 +1,5 @@
+import LinkText from "@/components/UI/LinkText";
+import { buildShareUrl } from "@/lib/links";
 import { verificationStatus } from "@/assets/enums/common.enum";
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatPostTime } from "@/lib/dateTime";
@@ -171,12 +173,12 @@ const PollCard = React.memo(function PollCard({
     try {
       await Share.share({
         title,
-        message: [title, "Shared via HomeConnect"].join("\n\n"),
+        message: [title, buildShareUrl("poll", pollData?._id), "Shared via HomeConnect"].filter(Boolean).join("\n\n"),
       });
     } catch {
       // Sheet dismissed or unavailable.
     }
-  }, [pollData?.title]);
+  }, [pollData?.title, pollData?._id]);
 
   const handleConfirmDelete = useCallback(async () => {
     const feedId = pollData?._id;
@@ -259,12 +261,12 @@ const PollCard = React.memo(function PollCard({
         style={{
           fontFamily: "Manrope_600SemiBold",
           paddingTop: 10,
-          fontSize: 15.5,
+          fontSize: 16,
           color: t.colors.textPrimary,
           marginBottom: 0,
         }}
       >
-        {pollData.title}
+        <LinkText text={pollData.title} linkColor={t.colors.primary} />
       </Text>
 
       {/* Result mode banner */}

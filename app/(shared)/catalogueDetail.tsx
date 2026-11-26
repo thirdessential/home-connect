@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   artistNote: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     lineHeight: 24,
     color: GALLERY_THEME.text,
     opacity: 0.9,
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   },
   specValue: {
     flex: 2,
-    fontSize: 15,
+    fontFamily: "Manrope_400Regular", fontSize: 15,
     color: GALLERY_THEME.text,
   },
   tagsContainer: {
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   emptyText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     color: GALLERY_THEME.text,
     opacity: 0.6,
   },

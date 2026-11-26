@@ -171,5 +171,5 @@ const styles = StyleSheet.create({
   rowTitleLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8},
   rowTitle: { fontSize: 13, fontFamily: "Manrope_600SemiBold", flexShrink: 1 },
   rowContent: { fontSize: 14, fontFamily: "Manrope_500Medium" },
-  rowMeta: { fontSize: 12, marginTop: 1 },
+  rowMeta: { fontFamily: "Manrope_400Regular", fontSize: 12, marginTop: 1 },
 });

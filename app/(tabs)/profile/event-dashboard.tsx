@@ -389,6 +389,6 @@ const styles = StyleSheet.create({
   rowBody: { flex: 1, marginLeft: 12 },
   rowTitleLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   rowTitle: { fontSize: 15, fontFamily: "Manrope_600SemiBold", marginBottom: 2, flexShrink: 1 },
-  rowMeta: { fontSize: 12, marginTop: 1 },
+  rowMeta: { fontFamily: "Manrope_400Regular", fontSize: 12, marginTop: 1 },
   dim: { opacity: 0.55 },
 });

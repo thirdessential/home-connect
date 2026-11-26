@@ -2,9 +2,7 @@
  * Low-level device image sources for the universal upload flow.
  *
  * This module ONLY talks to expo-image-picker (permissions + launching the
- * camera/gallery). It deliberately does no cropping: every crop in the app
- * goes through the in-app crop screen (components/image-upload) so the
- * experience and the output ratios are identical everywhere.
+ * camera/gallery with its native crop UI).
  *
  * Screens should never import this directly — use `useImageUploader()`.
  */
@@ -57,21 +55,30 @@ function toPickedAsset(asset: ImagePicker.ImagePickerAsset): PickedAsset {
   };
 }
 
+function toAspect(ratio?: string): [number, number] {
+  const [w, h] = (ratio ?? "1:1").split(":").map(Number);
+  return w > 0 && h > 0 ? [w, h] : [1, 1];
+}
+
 /**
  * Launches the camera or the gallery for a single image. Cropping is never
  * requested from the OS — the in-app crop screen handles it.
  */
-export async function pickRawImage(source: ImageSourceKind): Promise<PickOutcome> {
+export async function pickRawImage(
+  source: ImageSourceKind,
+  opts: { edit?: boolean; ratio?: string; quality?: number } = {},
+): Promise<PickOutcome> {
   try {
     const granted = await ensurePermission(source);
     if (!granted) return { status: "denied" };
 
     const options: ImagePicker.ImagePickerOptions = {
       mediaTypes: ["images"],
-      allowsEditing: false,
+      // Native crop UI of the OS. Android honours `aspect`; iOS shows its own square crop.
+      allowsEditing: opts.edit ?? true,
       allowsMultipleSelection: false,
-      // Keep the source near-lossless; compression happens once, after crop.
-      quality: 1,
+      aspect: toAspect(opts.ratio),
+      quality: opts.quality ?? 0.9,
       exif: false,
     };
 

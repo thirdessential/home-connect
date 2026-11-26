@@ -2,33 +2,16 @@ import { LOCATION_SCREEN, TERRACE_COLORS } from "@/assets/constants/auth.constan
 import TerraceHeader from "@/components/auth/TerraceHeader";
 import { useToast } from "@/components/common/Toast";
 import ActionButton from "@/components/inputs/ActionButton";
-import { useUserStore } from "@/store/useUserStore";
 import { getHeight, getWidth } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-// Best-effort human-readable address from reverse geocoding. Falls back to
-// null (not blocking) — the coordinates are what the backend actually gates on.
-async function reverseGeocode(latitude: number, longitude: number) {
-  try {
-    const [place] = await Location.reverseGeocodeAsync({ latitude, longitude });
-    if (!place) return null;
-    return [place.name, place.street, place.city, place.region, place.postalCode]
-      .filter(Boolean)
-      .join(", ");
-  } catch {
-    return null;
-  }
-}
-
 export default function LocationPermissionScreen() {
   const { showToast } = useToast();
-  const saveLocation = useUserStore((s) => s.saveLocation);
   const [loading, setLoading] = useState(false);
   const settledRef = useRef(false);
 
@@ -38,71 +21,37 @@ export default function LocationPermissionScreen() {
     router.replace("/onboarding/select-society");
   }, []);
 
-  const captureAndSave = useCallback(async () => {
-    const saved = useUserStore.getState().user?.location;
-    if (saved?.latitude != null && saved?.longitude != null) {
-      await AsyncStorage.setItem(
-        LOCATION_SCREEN.STORAGE_KEY,
-        JSON.stringify(saved),
-      );
-      return;
-    }
-    const pos = await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.Balanced,
-    });
-    const { latitude, longitude } = pos.coords;
-    const address = await reverseGeocode(latitude, longitude);
-
-    await AsyncStorage.setItem(
-      LOCATION_SCREEN.STORAGE_KEY,
-      JSON.stringify({ latitude, longitude, address }),
-    );
-    await saveLocation({ address: address ?? undefined, latitude, longitude });
-  }, [saveLocation]);
-
-  // Skip this screen if location access has already been granted — but still
-  // capture and persist coordinates first, since the society list is gated on
-  // the backend having a saved location.
+  // Already granted: nothing to ask. GPS is resolved in the background on Select Society, so
+  // this screen never waits for a fix, geocode or save.
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       const { status } = await Location.getForegroundPermissionsAsync();
-      if (status !== "granted") return;
-      setLoading(true);
-      try {
-        await captureAndSave();
-      } catch (e) {
-        console.warn("Location error:", e);
-      } finally {
-        setLoading(false);
-        goNext();
-      }
+      if (!cancelled && status === "granted") goNext();
     })();
-  }, [captureAndSave, goNext]);
+    return () => {
+      cancelled = true;
+    };
+  }, [goNext]);
 
   const goBack = useCallback(() => {
     if (router.canGoBack()) router.back();
     else router.replace("/(auth)/login");
   }, []);
 
+  // Only the OS prompt happens here. Denied or granted, continue immediately — location is optional.
   const handleAllow = useCallback(async () => {
     try {
       setLoading(true);
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        showToast(LOCATION_SCREEN.deniedToast, "info");
-        goNext();
-        return;
-      }
-      await captureAndSave();
-      showToast(LOCATION_SCREEN.savedToast, "success");
-      goNext();
+      if (status !== "granted") showToast(LOCATION_SCREEN.deniedToast, "info");
     } catch (e: any) {
-      console.warn("Location error:", e);
-      showToast(e?.message || LOCATION_SCREEN.errorToast, "error");
+      console.warn("Location permission error:", e);
     } finally {
       setLoading(false);
+      goNext();
     }
-  }, [captureAndSave, goNext, showToast]);
+  }, [goNext, showToast]);
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
@@ -200,7 +149,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(16),
   },
   subtitle: {
-    fontSize: getWidth(15),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(15),
     lineHeight: getHeight(22),
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
@@ -262,7 +211,7 @@ const styles = StyleSheet.create({
     marginBottom: getHeight(6),
   },
   footerText: {
-    fontSize: getWidth(13),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     color: TERRACE_COLORS.textMuted,
     marginLeft: getWidth(8),
   },

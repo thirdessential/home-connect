@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   reviewCount: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     color: "#6B7280",
   },
   addReviewButton: {
@@ -176,12 +176,12 @@ const styles = StyleSheet.create({
     color: "#1F2937",
   },
   reviewDate: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     color: "#6B7280",
     marginTop: 2,
   },
   reviewComment: {
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
     lineHeight: 18,
     color: "#1F2937",
     marginTop: 8,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
   },
   emptyStateText: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     color: "#6B7280",
     marginTop: 12,
     textAlign: "center",

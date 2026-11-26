@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   },
   trackNoteText: {
     flex: 1,
-    fontSize: getWidth(12.5),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     lineHeight: getHeight(18),
     color: TERRACE_COLORS.textMuted,
   },

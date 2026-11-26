@@ -807,7 +807,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  heroCategoryText: { color: "#19212d", fontSize: 10, fontFamily: "Manrope_700Bold" },
+  heroCategoryText: { color: "#19212d", fontSize: 11, fontFamily: "Manrope_700Bold" },
 
   // Title / price (deal header row)
   titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 },
@@ -818,36 +818,36 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: "row", alignItems: "baseline" },
   sellingPrice: { color: "#15803D", fontFamily: "Manrope_700Bold", fontSize: 24, lineHeight: 32 },
   unitText: { color: "#6B7280", fontSize: 14, fontFamily: "Manrope_500Medium", marginLeft: 4 },
-  mrpText: { color: "#6B7280", fontSize: 14, textDecorationLine: "line-through" },
+  mrpText: { color: "#6B7280", fontFamily: "Manrope_400Regular", fontSize: 14, textDecorationLine: "line-through" },
 
   // Descriptions
-  dealDescription: { fontSize: 14, color: "#4B5563", lineHeight: 20 },
+  dealDescription: { fontFamily: "Manrope_400Regular", fontSize: 14, color: "#4B5563", lineHeight: 20 },
   // Ongoing/completed: dim the photo and the info block, never the pill or the read-only CTA.
   mutedMedia: { opacity: 0.5 },
   mutedContent: { opacity: 0.6 },
   phasePill: { marginBottom: 8 },
-  eventDescription: { fontSize: 14, color: "#414141", lineHeight: 20, marginBottom: 8 },
+  eventDescription: { fontFamily: "Manrope_400Regular", fontSize: 14, color: "#414141", lineHeight: 20, marginBottom: 8 },
 
   // Date / time / location metadata row (events)
   metaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", rowGap: 4, marginBottom: 10 },
   metaItem: { flexDirection: "row", alignItems: "center", marginRight: 14 },
   metaItemLast: { flexDirection: "row", alignItems: "center", flexShrink: 1 },
   metaIcon: { marginRight: 5 },
-  metaText: { fontSize: 12.5, color: "#374151" },
+  metaText: { fontFamily: "Manrope_400Regular", fontSize: 13, color: "#374151" },
 
   // Event type / participant-limit two-column row
   infoRow: { flexDirection: "row", alignItems: "flex-start", marginBottom: 10 },
   infoColumn: { flex: 1 },
   infoLabelRow: { flexDirection: "row", alignItems: "center", marginBottom: 2 },
   infoLabelIcon: { marginRight: 5 },
-  infoLabelText: { fontSize: 11.5, color: "#9CA3AF" },
+  infoLabelText: { fontFamily: "Manrope_400Regular", fontSize: 12, color: "#9CA3AF" },
   infoValueText: { fontSize: 13, color: "#374151",  fontFamily: "Manrope_600SemiBold" },
 
   // Spots-filled progress bar
   progressWrapper: { marginBottom: 10 },
   progressHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
-  progressCountText: { fontSize: 13.5,  fontFamily: "Manrope_700Bold", color: "#15803D" },
-  progressHintText: { fontSize: 11.5, color: "#6B7280", flexShrink: 1, textAlign: "right" },
+  progressCountText: { fontSize: 14,  fontFamily: "Manrope_700Bold", color: "#15803D" },
+  progressHintText: { fontFamily: "Manrope_400Regular", fontSize: 12, color: "#6B7280", flexShrink: 1, textAlign: "right" },
   progressTrack: { height: 6, borderRadius: 3, backgroundColor: "#E5E7EB", overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: 3, backgroundColor: "#15803D" },
 
@@ -873,8 +873,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarMoreText: { fontSize: 10,  fontFamily: "Manrope_700Bold", color: "#4B5563" },
-  attendeesText: { fontSize: 12, color: "#6B7280", marginLeft: 8, flex: 1 },
+  avatarMoreText: { fontSize: 11,  fontFamily: "Manrope_700Bold", color: "#4B5563" },
+  attendeesText: { fontFamily: "Manrope_400Regular", fontSize: 12, color: "#6B7280", marginLeft: 8, flex: 1 },
   seeAllButton: { flexDirection: "row", alignItems: "center", paddingLeft: 6 },
   seeAllText: { fontSize: 12,  fontFamily: "Manrope_600SemiBold" },
 
@@ -890,15 +890,15 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
   },
-  infoBoxText: { fontSize: 12, color: "#374151", flexShrink: 1 },
+  infoBoxText: { fontFamily: "Manrope_400Regular", fontSize: 12, color: "#374151", flexShrink: 1 },
 
   // Deal-only order progress + CTA row
   dealProgressWrapper: { marginTop: 4 },
-  dealUnlockText: { color: "#888", fontSize: 12 },
+  dealUnlockText: { color: "#888", fontFamily: "Manrope_400Regular", fontSize: 12 },
   dealActionsRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
   joinedAvatarsRow: { flexDirection: "row", alignItems: "center" },
   joinedImage: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: "#fff" },
-  joinedText: { color: "#6B7280", fontSize: 14, paddingLeft: 8 },
+  joinedText: { color: "#6B7280", fontFamily: "Manrope_400Regular", fontSize: 14, paddingLeft: 8 },
   firstToJoinText: { color: "#6B7280", fontSize: 14,  fontFamily: "Manrope_500Medium" },
   dealCtaButton: { borderRadius: 9999, paddingVertical: 8, paddingHorizontal: 16 },
   dealCtaButtonText: { fontSize: 14,  fontFamily: "Manrope_600SemiBold", color: "#fff" },

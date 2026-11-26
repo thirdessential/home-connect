@@ -4,9 +4,11 @@ import { Post } from "@/lib/httpMethods";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -120,6 +122,7 @@ export default function ReportModal({
 
   // Use ref to track previous visible state
   const previousVisibleRef = useRef(visible);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   // Reset state only when modal transitions from closed to open (false -> true)
   useEffect(() => {
@@ -220,7 +223,10 @@ export default function ReportModal({
         onRequestClose={handleClose}
         statusBarTranslucent
       >
-        <View style={styles.backdrop}>
+        <KeyboardAvoidingView
+          style={styles.backdrop}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
           <View
             style={[
               styles.container,
@@ -298,6 +304,8 @@ export default function ReportModal({
               </View>
             ) : (
               <ScrollView
+                ref={scrollRef}
+                keyboardShouldPersistTaps="handled"
                 style={styles.content}
                 contentContainerStyle={{ paddingVertical: 8 }}
                 showsVerticalScrollIndicator={false}
@@ -329,7 +337,11 @@ export default function ReportModal({
                               : t.colors.surface,
                         },
                       ]}
-                      onPress={() => setSelectedReason(reason.id)}
+                      onPress={() => {
+                        setSelectedReason(reason.id);
+                        // The reason box sits below the list — bring it into view immediately.
+                        if (reason.id === "other") setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
+                      }}
                     >
                       <View
                         style={[
@@ -367,12 +379,13 @@ export default function ReportModal({
                 {selectedReason === "other" && (
                   <View style={styles.section}>
                     <TextArea
-                      label="Please explain"
+                      label="Reason *"
                       value={customReason}
                       onChangeText={setCustomReason}
-                      placeholder="Provide your reason for reporting..."
-                      maxLength={500}
-                      lines={2}
+                      placeholder="Please describe your reason"
+                      // The reports.reason column is VARCHAR(120); the API rejects longer text.
+                      maxLength={120}
+                      lines={3}
                       disabled={submitting}
                     />
                   </View>
@@ -427,7 +440,7 @@ export default function ReportModal({
               </View>
             )}
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );
@@ -442,10 +455,9 @@ const styles = StyleSheet.create({
   },
   container: {
     borderRadius: 12,
-    maxHeight: "60%",
+    maxHeight: "85%",
     maxWidth: "90%",
     width: "100%",
-    height: "100%",
     paddingHorizontal: 16,
     paddingTop: 16,
   },
@@ -460,7 +472,8 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_600SemiBold",
   },
   content: {
-    flex: 1,
+    flexGrow: 0,
+    flexShrink: 1,
   },
   section: {
     marginBottom: 24,
@@ -479,7 +492,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   itemText: {
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
     flex: 1,
   },
   reasonButton: {
@@ -519,7 +532,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   infoText: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     flex: 1,
     lineHeight: 18,
   },
@@ -544,7 +557,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   successMessage: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     textAlign: "center",
     paddingHorizontal: 24,
     lineHeight: 20,

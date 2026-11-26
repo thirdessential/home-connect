@@ -71,7 +71,7 @@ export default function CancelOrderConfirmModal({
       textAlign: "center",
     },
     message: {
-      fontSize: 14,
+      fontFamily: "Manrope_400Regular", fontSize: 14,
       color: t.colors.textSecondary,
       textAlign: "center",
       marginBottom: 6,

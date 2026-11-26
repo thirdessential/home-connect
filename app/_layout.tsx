@@ -67,7 +67,15 @@ function NavLinker() {
         ? new Date(expiresAt).getTime() <= Date.now()
         : false;
 
-      const loggedIn = !!token && !isExpired;
+      // An expired ACCESS token is not a logged-out user: while a refresh
+      // token is still valid (or we can't tell offline), stay in the app and let
+      // initSession/the HTTP layer renew it. Only a legacy session with no
+      // refresh token, or a dead refresh token, goes to Login.
+      const { refreshToken, refreshExpiresAt } = useAuthStore.getState();
+      const refreshAlive =
+        !!refreshToken &&
+        (!refreshExpiresAt || new Date(refreshExpiresAt).getTime() > Date.now());
+      const loggedIn = !!token && (!isExpired || refreshAlive);
       if (!loggedIn) {
         router.replace("/(auth)/login");
         return;

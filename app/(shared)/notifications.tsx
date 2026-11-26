@@ -41,7 +41,7 @@ export default function NotificationsScreen() {
         <Pressable onPress={goBack} hitSlop={12}>
           <Ionicons name="arrow-back" size={22} color={t.colors.textPrimary} />
         </Pressable>
-        <Text style={{ fontSize: 17, fontFamily: "Manrope_700Bold", color: t.colors.textPrimary }}>Notifications</Text>
+        <Text style={{ fontSize: 18, fontFamily: "Manrope_700Bold", color: t.colors.textPrimary }}>Notifications</Text>
         <Pressable onPress={markAllRead} hitSlop={12} disabled={!items.length}>
           <Text style={{ fontSize: 14, fontFamily: "Manrope_600SemiBold", color: items.length ? t.colors.brand : t.colors.textSecondary }}>
             Mark all

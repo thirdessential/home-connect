@@ -37,6 +37,8 @@ export type FormSheetModalProps = {
   dismissOnBackdrop?: boolean; // default true
   /** Left-aligned title + close button in one tight row. */
   compactHeader?: boolean;
+  /** Sheet fills almost the whole screen (e.g. comments) instead of max 80%. */
+  fullHeight?: boolean;
 };
 
 export default function FormSheetModal({
@@ -50,6 +52,7 @@ export default function FormSheetModal({
   footer,
   dismissOnBackdrop = true,
   compactHeader = false,
+  fullHeight = false,
 }: FormSheetModalProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -91,7 +94,7 @@ export default function FormSheetModal({
       <View style={{ width: 24, height: 24 }} />
 
       <View style={{ flex: 1, alignItems: "center" }}>
-        <Text style={[t.typography.h2, { color: t.colors.textPrimary }]}>
+        <Text style={[t.typography.modalTitle, { color: t.colors.textPrimary }]}>
           {title}
         </Text>
         {subtitle ? (
@@ -127,7 +130,7 @@ export default function FormSheetModal({
       {children}
     </ScrollView>
   ) : (
-    <View style={contentContainerStyle}>{children}</View>
+    <View style={[fullHeight && { flex: 1 }, contentContainerStyle]}>{children}</View>
   );
 
   return (
@@ -155,8 +158,12 @@ export default function FormSheetModal({
                 styles.modalContainer,
                 {
                   backgroundColor: t.colors.surface,
-                  paddingBottom: insets.bottom + 16,
-                  maxHeight: "80%",
+                  // Keyboard open: the sheet already sits above it, so the nav-bar/home-indicator
+                  // inset would only waste space between the input and the keyboard.
+                  paddingBottom: keyboardOpen ? 8 : insets.bottom + 16,
+                  ...(fullHeight
+                    ? { height: "92%", paddingTop: 16 }
+                    : { maxHeight: "80%" }),
                 },
               ]}
             >
@@ -200,7 +207,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   compactHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
-  compactTitle: { flex: 1, fontSize: 18, fontFamily: "Manrope_700Bold" },
+  compactTitle: { flex: 1, fontSize: 18, fontFamily: "Manrope_700Bold" }, // = typography.modalTitle
   compactClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   footerContainer: {
     marginTop: 16,

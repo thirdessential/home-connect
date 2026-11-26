@@ -1,3 +1,4 @@
+import { useToast } from "@/components/common/Toast";
 import { useFeedsStore } from "@/store/useFeedsStore";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
@@ -24,6 +25,7 @@ export default function LikeButton({
 }: LikeButtonProps) {
   const t = useTheme();
   const toggleLike = useFeedsStore((state) => state.toggleLike);
+  const { showToast } = useToast();
   const userId = useUserStore((state) => state.user?._id);
 
   // Check if current user has liked
@@ -46,7 +48,7 @@ export default function LikeButton({
     }
 
     if (feedId && userId) {
-      toggleLike(feedId, userId);
+      toggleLike(feedId, userId).catch(() => showToast("Couldn't update your like. Please try again.", "error"));
     }
   };
 
@@ -91,6 +93,6 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   countText: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
   },
 });

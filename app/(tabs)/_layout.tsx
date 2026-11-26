@@ -11,25 +11,14 @@ import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
-import { Tabs, router } from "expo-router";
+import { Tabs, router, useSegments } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Keyboard, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-// Walks into a tab's nested Stack (if any) to find the actually-focused
-// screen name, so the bottom bar can hide on inner/detail pages and only
-// show on each tab's root ("index").
-function getDeepRouteName(route: any): string {
-  if (route?.state) {
-    const idx = route.state.index ?? route.state.routes.length - 1;
-    return getDeepRouteName(route.state.routes[idx]);
-  }
-  return route?.name;
-}
-
 /** Custom tab bar with equal spacing */
-function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+function CustomTabBar({ state }: BottomTabBarProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const modalOpen = useUiStore((s) => s.createPostModal.visible);
@@ -79,25 +68,24 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 
   // Memoize tab handlers
   const handleHomePress = useCallback(() => {
-    navigation.reset({ index: 0, routes: [{ name: "home" }] });
-  }, [navigation]);
+    router.navigate("/(tabs)/home");
+  }, []);
   const handleBusinessPress = useCallback(() => {
-    navigation.reset({ index: 0, routes: [{ name: "business" }] });
-  }, [navigation]);
+    // The Deals tab opens its dedicated Deals screen (the first screen of the
+    // business stack, which the old `reset({name:"business"})` landed on).
+    router.navigate("/(tabs)/business/dealsScreen");
+  }, []);
   const handleDirectoryPress = useCallback(() => {
     // Plain `{ name: "directory" }` only switches focus — it keeps whatever
     // nested screen the directory tab's Stack was last left on (e.g.
     // "all-services", reached via create-service.tsx's dismissTo). Explicitly
     // resetting the nested state back to "index" is what makes the Directory
     // tab always reopen the main Home Directory page.
-    navigation.reset({
-      index: 0,
-      routes: [{ name: "directory", state: { index: 0, routes: [{ name: "index" }] } }],
-    });
-  }, [navigation]);
+    router.navigate("/(tabs)/directory");
+  }, []);
   const handleProfilePress = useCallback(() => {
-    navigation.reset({ index: 0, routes: [{ name: "profile" }] });
-  }, [navigation]);
+    router.navigate("/(tabs)/profile");
+  }, []);
 
   // Fix bottom bar height for Android and iOS
   const tabBarHeight = insets.bottom + 56; // 56 is a good default for both platforms
@@ -107,7 +95,11 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const activeKey = activeRoute?.name ?? "home";
   // Only the 5 root tab screens show the bottom bar — any inner/detail
   // screen pushed within a tab's own nested Stack hides it.
-  const showBottomBar = !activeRoute?.state || getDeepRouteName(activeRoute) === "index";
+  // SDK 58 no longer exposes nested `route.state`, so read the focused nested
+  // screen from the URL segments: ["(tabs)", <tab>, <nested screen?>].
+  // Deals' stack root is "dealsScreen" (the Deals tab entry point).
+  const nested = (useSegments() as string[])[2];
+  const showBottomBar = !nested || nested === "index" || (activeKey === "business" && nested === "dealsScreen");
   const handleCenterPress = useCallback(() => {
     // The old CreatePostModal popup is only reachable now from within the
     // new full-screen Create page (Event/Poll/Business handoff) — Plus opens
@@ -117,9 +109,9 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     if (isGuestUser) setGuestGateVisible(true);
     else if (isUserAllowed) setUnverifiedModalVisible(true);
     else if (modalOpen) close();
-    else if (activeKey === "create") navigation.goBack();
+    else if (activeKey === "create") router.back();
     else router.push("/(tabs)/create");
-  }, [isGuestUser, isUserAllowed, modalOpen, close, activeKey, navigation]);
+  }, [isGuestUser, isUserAllowed, modalOpen, close, activeKey]);
 
   return (
     <>
@@ -202,10 +194,13 @@ export default function TabsLayout() {
         />
         {/* Part of the same Tabs navigator (not the sibling (shared) stack) so
             CustomTabBar — and its one GlobalBottomNavigation — stays mounted
-            while Create is open. href:null keeps it out of any default tab UI. */}
+            while Create is open. Do NOT use `href: null` / `hidden` here: since SDK 58
+            a hidden tab redirects to the first visible tab when focused, which
+            sent the (+) button back to Home. The custom tabBar below renders
+            only its own four items, so Create never shows as a tab anyway. */}
         <Tabs.Screen
           name="create"
-          options={{ title: "Create", headerShown: false, href: null }}
+          options={{ title: "Create", headerShown: false }}
         />
       </Tabs>
     </>

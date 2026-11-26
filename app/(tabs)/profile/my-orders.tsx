@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   orderDate: {
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
     flex: 1,
   },
   orderTotal: {

@@ -449,6 +449,9 @@ export default function BusinessScreen() {
     router.back();
   }, [router]);
 
+  const businessOwnerId = typeof business?.userId === "object" ? business?.userId?._id : business?.userId;
+  const isOwnBusiness = !!user?._id && !!businessOwnerId && String(businessOwnerId) === String(user._id);
+
   const handleOptionsPress = useCallback(() => {
     setReportType("business");
     setReportVisible(true);
@@ -521,9 +524,9 @@ export default function BusinessScreen() {
         title="Profile"
         subtitle="December 1, 2025"
         onBackPress={handleBackPress}
-        showOptionsMenu={true}
-        onReportPost={handleOptionsPress}
-        onReportUser={handleReportUser}
+        showOptionsMenu={!isOwnBusiness}
+        onReportPost={isOwnBusiness ? undefined : handleOptionsPress}
+        onReportUser={isOwnBusiness ? undefined : handleReportUser}
       />
 
       <ScrollView
@@ -642,7 +645,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#F3F4F6",
   },
   optionText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     color: "#374151",
   },
   profileSection: {
@@ -677,7 +680,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   profileSubtitle: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     color: "#6B7280",
     marginBottom: 12,
   },
@@ -692,7 +695,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   ratingText: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     color: "#4B5563",
   },
   actionSection: {
@@ -810,7 +813,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   detailLabel: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     color: "#6B7280",
     marginBottom: 4,
   },

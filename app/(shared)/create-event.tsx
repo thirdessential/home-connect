@@ -14,6 +14,7 @@ import { useTheme } from "@/theme/theme";
 import { formatTime12h } from "@/lib/dateTime";
 import {
   DEFAULT_END_DAYS_AFTER,
+  EVENT_FORM_LIMITS,
   DEFAULT_END_HOURS_AFTER,
   END_DAY_OPTIONS,
   END_HOUR_OPTIONS,
@@ -39,9 +40,12 @@ import { CreateEventPayload, ParticipationType } from "@/types/event.type";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
+import { Alert, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+type ViewRef = ComponentRef<typeof View>;
+type ScrollViewRef = ComponentRef<typeof ScrollView>;
 
 const STEP_LABELS = ["Event Details", "Schedule", "Participation", "Review & Publish"];
 
@@ -54,7 +58,7 @@ const EVENT_TYPES = [
   { id: "Other", name: "Other", icon: "ellipsis-horizontal" as const },
 ];
 
-const DAY_OPTIONS = END_DAY_OPTIONS.map((n) => ({ id: String(n), name: n === 1 ? "1 day" : `${n} days` }));
+const DAY_OPTIONS = END_DAY_OPTIONS.map((n) => ({ id: String(n), name: n === 0 ? "Same day" : n === 1 ? "1 day" : `${n} days` }));
 const HOUR_OPTIONS = END_HOUR_OPTIONS.map((n) => ({ id: String(n), name: n === 1 ? "1 hour" : `${n} hours` }));
 
 const fmtDateTime = (date: string, time: string) => {
@@ -161,11 +165,11 @@ export default function CreateEventScreen() {
   const stepKey = step as 1 | 2 | 3 | 4;
   const errors = visibleFieldErrors(flagged, validateEventStep(stepKey, values));
 
-  const scrollRef = useRef<ScrollView>(null);
-  const contentRef = useRef<View>(null);
-  const anchors = useRef<Partial<Record<EventFormField, View | null>>>({});
+  const scrollRef = useRef<ScrollViewRef>(null);
+  const contentRef = useRef<ViewRef>(null);
+  const anchors = useRef<Partial<Record<EventFormField, ViewRef | null>>>({});
   const anchor = (f: EventFormField) => ({
-    ref: (el: View | null) => { anchors.current[f] = el; },
+    ref: (el: ViewRef | null) => { anchors.current[f] = el; },
     collapsable: false as const,
   });
   const [scrollTarget, setScrollTarget] = useState<{ field: EventFormField; n: number } | null>(null);
@@ -188,12 +192,48 @@ export default function CreateEventScreen() {
     if (first) setScrollTarget({ field: first, n: Date.now() });
   };
 
-  const goBack = () => {
-    if (step > 1) setStep((s) => s - 1);
-    else router.back();
-  };
+  // Unsaved = anything differs from what the form opened with (never after a successful publish).
+  const isDirty =
+    !published &&
+    (title !== initial.title || eventType !== initial.eventType || description !== initial.description ||
+      image.length > 0 || startDate !== initial.startDate || startTime !== initial.startTime ||
+      endDaysAfter !== DEFAULT_END_DAYS_AFTER || endHoursAfter !== DEFAULT_END_HOURS_AFTER ||
+      venue !== initial.venue || participationType !== initial.participationType || feeAmount !== initial.feeAmount ||
+      minParticipants !== initial.minParticipants || maxParticipants !== initial.maxParticipants ||
+      closesHours !== initial.closesHours || rules !== initial.rules);
 
-  const handleClose = () => router.back();
+  // One path for hardware back, header back and close: previous step keeps all data; leaving the
+  // flow with unsaved data asks first.
+  const requestExit = useCallback(() => {
+    if (step > 1) {
+      setStep((s) => s - 1);
+      return;
+    }
+    if (!isDirty) {
+      router.back();
+      return;
+    }
+    Alert.alert(
+      "Discard Event?",
+      "Your unsaved changes will be lost. Are you sure you want to leave?",
+      [
+        { text: "Keep Editing", style: "cancel" },
+        { text: "Discard", style: "destructive", onPress: () => router.back() },
+      ],
+      { cancelable: true },
+    );
+  }, [step, isDirty]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (published) return false;
+      requestExit();
+      return true;
+    });
+    return () => sub.remove();
+  }, [requestExit, published]);
+
+  const goBack = requestExit;
 
   const goNext = () => {
     const errs = validateEventStep(stepKey, values);
@@ -282,7 +322,7 @@ export default function CreateEventScreen() {
                 value={image}
                 onChange={setImage}
                 max={5}
-                aspectRatios={["16:9", "4:5", "1:1", "9:16"]}
+                aspectRatios={["16:9", "4:3", "1:1"]}
                 defaultAspectRatio="16:9"
               />
               <FieldError message={errors.images} />
@@ -317,9 +357,15 @@ export default function CreateEventScreen() {
               Ends {fmtDateTime(endDate, endTime)}
             </Text>
 
-            <View {...anchor("venue")}>
-              <GlobalInput label="Venue *" placeholder="e.g. Central Ground, Life Republic" value={venue} onChangeText={setVenue} leftIcon="location-outline" error={errors.venue} />
+            <View {...anchor("closesHours")}>
+              <Select label="Registration closes*" options={CLOSES_OPTIONS} selectedId={closesHours} onChange={setClosesHours} leftIcon="time-outline" error={!!errors.closesHours} />
+              <FieldError message={errors.closesHours} />
             </View>
+
+            <View {...anchor("venue")}>
+              <GlobalInput label="Venue *" placeholder="e.g. Central Ground, Life Republic" value={venue} onChangeText={setVenue} maxLength={EVENT_FORM_LIMITS.VENUE_MAX} leftIcon="location-outline" error={errors.venue} />
+            </View>
+            <Text style={{ alignSelf: "flex-end", fontSize: 12, color: t.colors.secondaryText, marginTop: -8, marginBottom: 8 }}>{venue.length}/{EVENT_FORM_LIMITS.VENUE_MAX}</Text>
           </View>
         )}
 
@@ -414,10 +460,6 @@ export default function CreateEventScreen() {
               )}
             </View>
 
-            <View {...anchor("closesHours")}>
-              <Select label="Registration closes*" options={CLOSES_OPTIONS} selectedId={closesHours} onChange={setClosesHours} leftIcon="time-outline" error={!!errors.closesHours} />
-              <FieldError message={errors.closesHours} />
-            </View>
             <View {...anchor("rules")}>
               <GlobalInput textArea label="Rules / Things to Bring (Optional)" placeholder="Add any rules, guidelines or things participants should bring…" value={rules} onChangeText={setRules} maxLength={250} multiline numberOfLines={3} error={errors.rules} />
             </View>

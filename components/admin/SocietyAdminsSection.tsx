@@ -271,8 +271,8 @@ export default memo(SocietyAdminsSection);
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingVertical: 12 },
   heading: { fontSize: 18, fontFamily: "Manrope_700Bold" },
-  sub: { fontSize: 13, marginBottom: 12 },
-  empty: { fontSize: 14, marginVertical: 12 },
+  sub: { fontFamily: "Manrope_400Regular", fontSize: 13, marginBottom: 12 },
+  empty: { fontFamily: "Manrope_400Regular", fontSize: 14, marginVertical: 12 },
   card: {
     flexDirection: "row",
     alignItems: "center",
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   },
   cardBody: { flex: 1 },
   name: { fontSize: 15, fontFamily: "Manrope_600SemiBold" },
-  meta: { fontSize: 12, marginTop: 2 },
+  meta: { fontFamily: "Manrope_400Regular", fontSize: 12, marginTop: 2 },
   removeBtn: { paddingVertical: 6, paddingHorizontal: 10 },
   removeText: { color: "#DC2626", fontSize: 12, fontFamily: "Manrope_600SemiBold" },
   addBtn: {
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   addText: { color: "#fff", fontSize: 15, fontFamily: "Manrope_600SemiBold" },
   searchWrap: { paddingHorizontal: 16, paddingTop: 8 },
   searchBox: { flexDirection: "row", alignItems: "center", borderRadius: 12, paddingVertical: 10, paddingHorizontal: 10 },
-  searchInput: { flex: 1, fontSize: 14 },
+  searchInput: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: 14 },
   row: {
     flexDirection: "row",
     alignItems: "center",

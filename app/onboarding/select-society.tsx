@@ -4,6 +4,10 @@ import {
   TERRACE_COLORS,
 } from "@/assets/constants/auth.constant";
 import TerraceHeader from "@/components/auth/TerraceHeader";
+import SocietyCard, { SocietyListItem } from "@/components/onboarding/SocietyCard";
+import LocationCard from "@/components/onboarding/LocationCard";
+import { useLocationStore } from "@/store/useLocationStore";
+import { withDistances } from "@/lib/societyLocation";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import { useToast } from "@/components/common/Toast";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -13,7 +17,6 @@ import { useUserStore } from "@/store/useUserStore";
 import { getHeight, getWidth } from "@/theme/theme";
 import { Society } from "@/types/society.type";
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -21,18 +24,14 @@ import {
   FlatList,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-// A society plus the extra presentational fields shown in the design.
-type SocietyListItem = Society & { image?: string; distance?: string };
 
 const keyExtractor = (item: SocietyListItem) => item._id;
-
-const SOCIETY_FALLBACK_IMAGE =
-  "https://images.pexels.com/photos/1546168/pexels-photo-1546168.jpeg?auto=compress&cs=tinysrgb&w=300";
 
 export default function SelectSociety() {
   const router = useRouter();
@@ -52,6 +51,7 @@ export default function SelectSociety() {
 
   const [isSelecting, setIsSelecting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   // Ref instead of state — guards the initial fetch without triggering a re-render
   const didFetchRef = useRef(false);
@@ -70,18 +70,27 @@ export default function SelectSociety() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The society list is gated server-side: if OTP verification or the saved
-  // location is missing, send the user back to complete that step instead of
-  // leaving them stuck on an empty/errored list.
+  // Location resolves in the background (card shows its own state) — the list never waits on it.
+  useEffect(() => {
+    void useLocationStore.getState().init();
+  }, []);
+  const origin = useLocationStore((s) => s.location);
+
+  // The society list needs a verified OTP, not a location — location is optional, so a skipped
+  // permission must never send the user back to the location screen.
   useEffect(() => {
     if (storeErrorStep === "verify-otp") {
       router.replace("/(auth)/login");
-    } else if (storeErrorStep === "save-location") {
-      router.replace("/onboarding/location-permission");
     }
   }, [storeErrorStep, router]);
 
-  const listData: SocietyListItem[] = societies as SocietyListItem[];
+  // Manual search — works without location permission or GPS coordinates.
+  const listData: SocietyListItem[] = useMemo(() => {
+    const all = withDistances(societies as SocietyListItem[], origin) as SocietyListItem[];
+    const q = query.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter((s) => `${s.name ?? ""} ${s.locality ?? ""}`.toLowerCase().includes(q));
+  }, [societies, query, origin]);
 
   const handleChooseSociety = useCallback(
     async (society: Society) => {
@@ -123,39 +132,7 @@ export default function SelectSociety() {
 
   const renderItem = useCallback(
     ({ item }: { item: SocietyListItem }) => (
-      <TouchableOpacity
-        activeOpacity={0.8}
-        disabled={isSelecting}
-        onPress={() => handleChooseSociety(item)}
-        style={styles.societyCard}
-      >
-        <Image
-          source={{ uri: item.image ?? SOCIETY_FALLBACK_IMAGE }}
-          style={styles.societyImage}
-          contentFit="cover"
-          transition={150}
-        />
-        <View style={styles.societyInfo}>
-          <Text style={styles.societyName} numberOfLines={1}>
-            {item.name}
-          </Text>
-          {item.locality ? (
-            <Text style={styles.societyLocality} numberOfLines={1}>
-              {item.locality}
-            </Text>
-          ) : null}
-          {item.distance ? (
-            <Text style={styles.societyDistance}>{item.distance}</Text>
-          ) : null}
-        </View>
-        <View style={{marginRight: 10}}>
-          <Ionicons
-            name="chevron-forward"
-            size={getWidth(20)}
-            color={TERRACE_COLORS.textMuted}
-          />
-        </View>
-      </TouchableOpacity>
+      <SocietyCard item={item} disabled={isSelecting} onSelect={handleChooseSociety} />
     ),
     [isSelecting, handleChooseSociety],
   );
@@ -168,57 +145,19 @@ export default function SelectSociety() {
         <Text style={styles.title}>{SELECT_SOCIETY_SCREEN.title}</Text>
         <Text style={styles.subtitle}>{SELECT_SOCIETY_SCREEN.subtitle}</Text>
 
-        {/* Location card */}
-        <View style={styles.locationCard}>
-          <View style={styles.locationRow}>
-            <View style={styles.pinCircle}>
-              <Ionicons
-                name="location"
-                size={getWidth(22)}
-                color={TERRACE_COLORS.orange}
-              />
-            </View>
-            <View style={styles.locationTextWrap}>
-              <Text style={styles.locationTitle}>
-                {SELECT_SOCIETY_SCREEN.yourLocation}
-              </Text>
-              <Text style={styles.locationAddress} numberOfLines={1}>
-                {SELECT_SOCIETY_SCREEN.defaultAddress}
-              </Text>
-            </View>
-            <TouchableOpacity
-              style={styles.changeBtn}
-              hitSlop={8}
-              onPress={() => showToast(SELECT_SOCIETY_SCREEN.manualToast, "info")}
-            >
-              <Text style={styles.changeText}>{SELECT_SOCIETY_SCREEN.change}</Text>
-              <Ionicons
-                name="pencil"
-                size={getWidth(15)}
-                color={TERRACE_COLORS.orange}
-              />
-            </TouchableOpacity>
-          </View>
+        <LocationCard />
 
-          <View style={styles.orRow}>
-            <View style={styles.orLine} />
-            <Text style={styles.orText}>{SELECT_SOCIETY_SCREEN.or}</Text>
-            <View style={styles.orLine} />
-          </View>
-
-          <TouchableOpacity
-            style={styles.manualRow}
-            onPress={() => showToast(SELECT_SOCIETY_SCREEN.manualToast, "info")}
-          >
-            <Ionicons
-              name="location-outline"
-              size={getWidth(18)}
-              color={TERRACE_COLORS.orange}
-            />
-            <Text style={styles.manualText}>
-              {SELECT_SOCIETY_SCREEN.enterManually}
-            </Text>
-          </TouchableOpacity>
+        <View style={styles.searchRow}>
+          <Ionicons name="search-outline" size={getWidth(18)} color={TERRACE_COLORS.textMuted} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search your society"
+            placeholderTextColor={TERRACE_COLORS.textMuted}
+            autoCorrect={false}
+            returnKeyType="search"
+            style={styles.searchInput}
+          />
         </View>
 
         <Text style={styles.sectionLabel}>
@@ -237,7 +176,7 @@ export default function SelectSociety() {
         ) : null}
       </View>
     ),
-    [errorMessage, goBack, showToast],
+    [errorMessage, goBack, query],
   );
 
   const ListFooter = useMemo(
@@ -344,90 +283,30 @@ const styles = StyleSheet.create({
     marginTop: getHeight(18),
   },
   subtitle: {
-    fontSize: getWidth(15),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(15),
     lineHeight: getHeight(22),
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
     marginTop: getHeight(8),
     paddingHorizontal: getWidth(20),
   },
-  locationCard: {
-    backgroundColor: TERRACE_COLORS.screenBg,
-    borderRadius: getWidth(16),
-    borderWidth: 1,
-    borderColor: TERRACE_COLORS.inputBorder + 90,
-    padding: getWidth(16),
-    marginTop: getHeight(22),
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  locationRow: {
+  searchRow: {
     flexDirection: "row",
     alignItems: "center",
-  },
-  pinCircle: {
-    width: getWidth(44),
-    height: getWidth(44),
-    borderRadius: getWidth(22),
-    backgroundColor: TERRACE_COLORS.screenBg,
+    gap: getWidth(8),
     borderWidth: 1,
     borderColor: TERRACE_COLORS.inputBorder,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: getWidth(12),
+    borderRadius: getWidth(12),
+    paddingHorizontal: getWidth(12),
+    paddingVertical: getHeight(8),
+    marginTop: getHeight(10),
+    backgroundColor: "#fff",
   },
-  locationTextWrap: {
+  searchInput: {
     flex: 1,
-  },
-  locationTitle: {
-    fontSize: getWidth(16),
-    fontFamily: "Manrope_600SemiBold",
+    padding: 0,
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
     color: TERRACE_COLORS.textDark,
-  },
-  locationAddress: {
-    fontSize: getWidth(14),
-    color: TERRACE_COLORS.textMuted,
-    marginTop: getHeight(2),
-  },
-  changeBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: getWidth(4),
-    marginLeft: getWidth(8),
-  },
-  changeText: {
-    fontSize: getWidth(14),
-    fontFamily: "Manrope_600SemiBold",
-    color: TERRACE_COLORS.orange,
-  },
-  orRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: getHeight(14),
-  },
-  orLine: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: TERRACE_COLORS.inputBorder,
-  },
-  orText: {
-    marginHorizontal: getWidth(12),
-    fontSize: getWidth(13),
-    color: TERRACE_COLORS.textMuted,
-  },
-  manualRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: getWidth(8),
-  },
-  manualText: {
-    fontSize: getWidth(15),
-    fontFamily: "Manrope_600SemiBold",
-    color: TERRACE_COLORS.orange,
   },
   sectionLabel: {
     fontSize: getWidth(16),
@@ -435,43 +314,6 @@ const styles = StyleSheet.create({
     color: TERRACE_COLORS.textDark,
     marginTop: getHeight(24),
     marginBottom: getHeight(12),
-  },
-  societyCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: TERRACE_COLORS.screenBg,
-    borderRadius: getWidth(16),
-    borderWidth: 1,
-    borderColor: TERRACE_COLORS.inputBorder + 80,
-    padding: getWidth(5),
-    marginBottom: getHeight(14),
-  },
-  societyImage: {
-    width: getWidth(100),
-    minHeight: getWidth(80),
-    borderRadius: getWidth(12),
-    backgroundColor: "#EDE7DD",
-    marginRight: getWidth(14),
-
-  },
-  societyInfo: {
-    flex: 1,
-    padding: getWidth(10),
-  },
-  societyName: {
-    fontSize: getWidth(17),
-    fontFamily: "Manrope_600SemiBold",
-    color: TERRACE_COLORS.textDark,
-  },
-  societyLocality: {
-    fontSize: getWidth(14),
-    color: TERRACE_COLORS.textMuted,
-    marginTop: getHeight(4),
-  },
-  societyDistance: {
-    fontSize: getWidth(13),
-    color: TERRACE_COLORS.textMuted,
-    marginTop: getHeight(4),
   },
   cantFindCard: {
     flexDirection: "row",
@@ -499,7 +341,7 @@ const styles = StyleSheet.create({
     color: TERRACE_COLORS.textDark,
   },
   cantFindSub: {
-    fontSize: getWidth(13),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     color: TERRACE_COLORS.textMuted,
     marginTop: getHeight(2),
   },
@@ -510,7 +352,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(22),
   },
   footerText: {
-    fontSize: getWidth(13),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     color: TERRACE_COLORS.textMuted,
     marginLeft: getWidth(8),
   },
@@ -533,7 +375,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(24),
   },
   emptyStateText: {
-    fontSize: getWidth(14),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
     color: TERRACE_COLORS.textMuted,
   },
 });

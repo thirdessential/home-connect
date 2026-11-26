@@ -52,7 +52,7 @@ export const phaseUi = (phase?: EventPhase | null): PhaseUi | null => {
     case "ongoing":
       return { label: "ONGOING", tone: "warning", disabled: true, muted: true };
     case "completed":
-      return { label: "COMPLETED", tone: "neutral", disabled: true, muted: true };
+      return { label: "COMPLETED", tone: "neutral", disabled: true, muted: false };
     case "cancelled":
       return { label: "CANCELLED", tone: "danger", disabled: false, muted: false };
     default:

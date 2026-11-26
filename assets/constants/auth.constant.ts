@@ -140,7 +140,6 @@ export const SELECT_SOCIETY_SCREEN = {
   title: "Select your society",
   subtitle: "We'll use this to verify you and keep your community safe.",
   yourLocation: "Your location",
-  defaultAddress: "Charholi Budruk, Pune 412105",
   change: "Change",
   or: "or",
   enterManually: "Enter location manually",

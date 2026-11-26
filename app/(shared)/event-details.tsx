@@ -1,3 +1,5 @@
+import LinkText from "@/components/UI/LinkText";
+import { buildShareUrl } from "@/lib/links";
 import UserAvatar from "@/components/UI/UserAvatar";
 import Heading from "@/components/UI/Heading";
 import SuccessModal from "@/components/UI/SuccessModal";
@@ -278,7 +280,7 @@ export default function EventDetailsScreen() {
     if (!currentEvent) return;
     Share.share({
       title: currentEvent.title,
-      message: `${currentEvent.title}\n${currentEvent.venue}`,
+      message: [currentEvent.title, currentEvent.venue, buildShareUrl("event", eventId)].filter(Boolean).join("\n"),
     }).catch(() => {});
   };
 
@@ -371,7 +373,7 @@ export default function EventDetailsScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12} style={[styles.headerBtn, { backgroundColor: t.colors.surfaceAlt }]}>
           <Ionicons name="arrow-back" size={20} color={t.colors.text} />
         </Pressable>
-        <Text style={{ color: t.colors.brandDark, fontFamily: manropeFamily("800"), fontSize: 23, letterSpacing: -0.5 }}>Event Details</Text>
+        <Text style={{ color: t.colors.brandDark, fontFamily: manropeFamily("800"), fontSize: 24, letterSpacing: -0.5 }}>Event Details</Text>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Pressable onPress={onShare} hitSlop={12} style={[styles.headerBtn, { backgroundColor: t.colors.surfaceAlt }]}>
             <Ionicons name="share-outline" size={20} color={t.colors.text} />
@@ -402,13 +404,15 @@ export default function EventDetailsScreen() {
                 <Text style={[ty.body, { color: t.colors.text, fontFamily: manropeFamily("600") }]}>Report an issue</Text>
               </Pressable>
             )}
-            <Pressable
-              style={styles.menuItem}
-              onPress={() => { setMenuOpen(false); setReportVisible(true); }}
-            >
-              <Ionicons name="flag-outline" size={20} color={t.colors.text} />
-              <Text style={[ty.body, { color: t.colors.text, fontFamily: manropeFamily("600") }]}>Report</Text>
-            </Pressable>
+            {!isCreator && (
+              <Pressable
+                style={styles.menuItem}
+                onPress={() => { setMenuOpen(false); setReportVisible(true); }}
+              >
+                <Ionicons name="flag-outline" size={20} color={t.colors.text} />
+                <Text style={[ty.body, { color: t.colors.text, fontFamily: manropeFamily("600") }]}>Report</Text>
+              </Pressable>
+            )}
           </View>
         </Pressable>
       </Modal>
@@ -490,7 +494,7 @@ export default function EventDetailsScreen() {
             </View>
           )}
           <Heading level={1} style={{ fontSize: t.typography.h1.fontSize - 1.5, lineHeight: t.typography.h1.lineHeight - 1.5 }}>{e.title}</Heading>
-          {!!e.description && <Text style={[ty.body, { color: t.colors.secondaryText }]}>{e.description}</Text>}
+          {!!e.description && <Text style={[ty.body, { color: t.colors.secondaryText }]}><LinkText text={e.description} linkColor={t.colors.brand} /></Text>}
         </View>
 
         {/* Organizer + category */}
@@ -516,7 +520,7 @@ export default function EventDetailsScreen() {
         {/* Participation card */}
         <View style={[styles.partCard, { backgroundColor: t.colors.brandWeak }]}>
           <View style={styles.partTop}>
-            <Text style={{ flex: 1, flexShrink: 1, marginRight: 12, fontFamily: manropeFamily("800"), fontSize: 19, lineHeight: 25, color: t.colors.brandDark }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>Do more together</Text>
+            <Text style={{ flex: 1, flexShrink: 1, marginRight: 12, fontFamily: manropeFamily("800"), fontSize: 20, lineHeight: 25, color: t.colors.brandDark }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>Do more together</Text>
            
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 0 }}>
             <View style={{ alignItems: "flex-end" }}>

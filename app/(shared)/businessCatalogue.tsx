@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   },
   businessDesc: {
     color: "#4B5563", // text-gray-600
-    fontSize: 15,
+    fontFamily: "Manrope_400Regular", fontSize: 15,
     marginBottom: 16,
   },
   businessHeader: {
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   },
   desc: {
     color: "#475467",
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     lineHeight: 24,
     marginBottom: 16,
   },

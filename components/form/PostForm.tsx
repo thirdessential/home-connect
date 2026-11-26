@@ -55,8 +55,8 @@ export default function PostForm({
     if (images.length >= MAX_IMAGES) return;
     const res = await openImageUploader({
       title: "Add Photo",
-      aspectRatios: ["1:1", "4:5", "16:9"],
-      defaultAspectRatio: "4:5",
+      aspectRatios: ["1:1", "4:3", "16:9"],
+      defaultAspectRatio: "4:3",
       quality: 0.85,
     });
     if (!res || !("uri" in res)) return;
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   addText: { fontSize: 11, fontFamily: "Manrope_600SemiBold" },
-  failedHint: { color: "#DC2626", fontSize: 12, marginBottom: 8 },
+  failedHint: { color: "#DC2626", fontFamily: "Manrope_400Regular", fontSize: 12, marginBottom: 8 },
   submitButton: {
     backgroundColor: "#F97316",
     borderRadius: 12,

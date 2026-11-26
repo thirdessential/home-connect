@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_600SemiBold",
   },
   cardSubtitle: {
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
     marginTop: 2,
   },
   countBadge: {
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
     color: "#EF4444",
   },
   countLabel: {
-    fontSize: 10,
+    fontFamily: "Manrope_400Regular", fontSize: 11,
     color: "#EF4444",
   },
   reasonsContainer: {
@@ -570,6 +570,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   reasonText: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
   },
 });

@@ -117,9 +117,9 @@ const FlatGroupedResidents: React.FC<Props> = ({ residents, towerList = [], show
                       <Text style={{ fontSize: 12, fontFamily: "Manrope_600SemiBold", color: theme.colors.brand }}>{type}</Text>
                     ) : null}
                     <Text style={{ fontSize: 15, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>{u.fullName}</Text>
-                    {prof ? <Text style={{ fontSize: 12.5, color: theme.colors.textSecondary, marginTop: 1 }}>{prof}</Text> : null}
+                    {prof ? <Text style={{ fontSize: 13, color: theme.colors.textSecondary, marginTop: 1 }}>{prof}</Text> : null}
                     {showTower && towerName(u) ? (
-                      <Text style={{ fontSize: 12.5, color: theme.colors.textSecondary, marginTop: 1 }}>Tower {towerName(u)}</Text>
+                      <Text style={{ fontSize: 13, color: theme.colors.textSecondary, marginTop: 1 }}>Tower {towerName(u)}</Text>
                     ) : null}
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />

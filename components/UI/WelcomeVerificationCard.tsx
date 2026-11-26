@@ -64,12 +64,12 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1 },
   title: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontFamily: "Manrope_700Bold",
     marginBottom: 2,
   },
   description: {
-    fontSize: 12.5,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
     lineHeight: 17,
   },
   ctaRow: {

@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   label: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: TERRACE_COLORS.textMuted,
     fontFamily: "Manrope_600SemiBold",
   },

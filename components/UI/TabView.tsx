@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   tabText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     color: "#666",
   },
   activeTabText: {

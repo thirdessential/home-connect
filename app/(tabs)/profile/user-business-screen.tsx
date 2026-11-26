@@ -655,7 +655,7 @@ const styles = StyleSheet.create({
     color: "#222",
   },
   optionText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     color: "#374151",
   },
   gradientCard: {

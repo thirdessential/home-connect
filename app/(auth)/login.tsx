@@ -7,7 +7,7 @@ import TermsSheet from "@/components/auth/TermsSheet";
 import TerraceHeader from "@/components/auth/TerraceHeader";
 import { useToast } from "@/components/common/Toast";
 import ActionButton from "@/components/inputs/ActionButton";
-import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
+import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useAuthStore } from "@/store/useAuthStore";
 import { manropeFamily } from "@/theme/fonts";
 import { getHeight, getWidth } from "@/theme/theme";
@@ -17,6 +17,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  type HostInstance,
   Animated,
   Easing,
   Keyboard,
@@ -54,7 +55,7 @@ export default function LoginScreen() {
     [showStatusToast],
   );
   const insets = useSafeAreaInsets();
-  const keyboardHeight = useKeyboardHeight();
+  const cardRef = useRef<HostInstance>(null);
   const sendOtp = useAuthStore((s) => s.sendOtp);
   const isSendingOtp = useAuthStore((s) => s.isSendingOtp);
 
@@ -70,16 +71,15 @@ export default function LoginScreen() {
   // Extra lift while the keyboard is open. Done with the native transform
   // (not an animated paddingBottom) so the card never changes the layout and
   // the flex:1 hero image is not resized/re-rendered on every frame.
-  const extraLift = getHeight(30);
+  const lift = useKeyboardLift(cardRef, getHeight(30));
   useEffect(() => {
-    const open = keyboardHeight > 0;
     Animated.timing(shift, {
-      toValue: open ? -(keyboardHeight + extraLift) : 0,
+      toValue: -lift,
       duration: 260,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
-  }, [keyboardHeight, shift, extraLift]);
+  }, [lift, shift]);
 
   // const isValidMobile = /^[6-9]\d{9}$/.test(mobile);
 
@@ -136,7 +136,7 @@ export default function LoginScreen() {
         <HeroImage />
 
         {/* Bottom card — overlaps hero with rounded top corners */}
-        <Animated.View style={[styles.cardWrap, { transform: [{ translateY: shift }] }]}>
+        <Animated.View ref={cardRef} style={[styles.cardWrap, { transform: [{ translateY: shift }] }]}>
         <View style={[styles.card, { paddingBottom: insets.bottom + getHeight(20) }]}>
           <Text style={styles.cardTitle}>{TERRACE_AUTH.getStartedTitle}</Text>
 

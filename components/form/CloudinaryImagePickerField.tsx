@@ -40,7 +40,7 @@ function CloudinaryImagePickerField({
     try {
       const res = await openImageUploader({
         title: "Add Photo",
-        aspectRatios: ["1:1", "4:5", "16:9"],
+        aspectRatios: ["1:1", "4:3", "16:9"],
         defaultAspectRatio: "1:1",
         quality: 0.85,
         upload: false,

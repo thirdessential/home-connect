@@ -109,7 +109,7 @@ export default function InfoBanner({
             </Text>
           )}
           {description && (
-            <Text style={{ fontSize: 12.5, lineHeight: 17, color: "#6B7280" }} numberOfLines={2}>
+            <Text style={{ fontSize: 13, lineHeight: 17, color: "#6B7280" }} numberOfLines={2}>
               {description}
             </Text>
           )}

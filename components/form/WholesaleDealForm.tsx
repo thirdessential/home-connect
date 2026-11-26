@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     backgroundColor: "#fff",
     color: "#111827",
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
   },
   inputError: {
     borderColor: "#EF4444",
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
     color: "#EF4444",
     marginBottom: 8,
     marginLeft: 4,
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
   },
   optionsGrid: {
     flexDirection: "row",
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     color: "#111827",
-    fontSize: 15,
+    fontFamily: "Manrope_400Regular", fontSize: 15,
   },
   backButton: {
     flex: 1,

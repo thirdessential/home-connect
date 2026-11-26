@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(16),
   },
   subtitle: {
-    fontSize: getWidth(14),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
     lineHeight: getHeight(21),
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   },
   secureText: {
     flex: 1,
-    fontSize: getWidth(13),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     lineHeight: getHeight(19),
     color: TERRACE_COLORS.textMuted,
   },
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     marginBottom: getHeight(6),
   },
   footerText: {
-    fontSize: getWidth(13),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
     color: TERRACE_COLORS.textMuted,
     marginLeft: getWidth(8),
   },

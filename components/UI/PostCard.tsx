@@ -1,3 +1,5 @@
+import LinkText from "@/components/UI/LinkText";
+import { buildShareUrl, safeCutIndex } from "@/lib/links";
 import { verificationStatus } from "@/assets/enums/common.enum";
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatPostTime } from "@/lib/dateTime";
@@ -86,7 +88,7 @@ const PostCard = React.memo(function PostCard({
   const isLongContent = contentText.length > CONTENT_PREVIEW_LIMIT;
   const visibleContent =
     !expanded && isLongContent
-      ? `${contentText.slice(0, CONTENT_PREVIEW_LIMIT).trimEnd()}… `
+      ? `${contentText.slice(0, safeCutIndex(contentText, CONTENT_PREVIEW_LIMIT)).trimEnd()}… `
       : contentText;
 
   const imageStyle = React.useMemo<ImageStyle>(
@@ -100,7 +102,7 @@ const PostCard = React.memo(function PostCard({
 
   const contentStyle = React.useMemo(
     () => ({
-      fontSize: 15.5,
+      fontSize: 16,
       lineHeight: 24,
       color: t.colors.textPrimary,
       paddingTop: 10,
@@ -188,14 +190,14 @@ const PostCard = React.memo(function PostCard({
     try {
       await Share.share({
         title: postData?.title || "Post from HomeConnect",
-        message: [postData?.title, postData?.content, "Shared via HomeConnect"]
+        message: [postData?.title, postData?.content, buildShareUrl("post", postData?._id), "Shared via HomeConnect"]
           .filter(Boolean)
           .join("\n\n"),
       });
     } catch {
       // Sheet dismissed or unavailable.
     }
-  }, [postData?.title, postData?.content]);
+  }, [postData?.title, postData?.content, postData?._id]);
 
   // Cards render at the reference's rounded-xl (12), not the shared Card's 16.
   const cardStyle = { padding: 0, overflow: "hidden" as const, borderRadius: 12 };
@@ -318,7 +320,7 @@ const PostCard = React.memo(function PostCard({
 
         {contentText ? (
           <Text style={contentStyle}>
-            {visibleContent}
+            <LinkText text={visibleContent} linkColor={t.colors.primary} />
             {!expanded && isLongContent && (
               <Text
                 onPress={() => setExpanded(true)}

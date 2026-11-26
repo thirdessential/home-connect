@@ -13,6 +13,7 @@ import { useProductStore } from "./useBusinessStore";
 import { useDailyHelperStore } from "./useDailyHelper";
 import { useEventStore } from "./useEventStore";
 import { useFeedsStore } from "./useFeedsStore";
+import { useLocationStore } from "./useLocationStore";
 import { useNotificationStore } from "./useNotificationStore";
 import { useSocietyStore } from "./useSocietyStore";
 import { useUserStore } from "./useUserStore";
@@ -75,6 +76,7 @@ export const useAuthStore = create<AuthStore>()(
         useBusinessRegistrationStore.getState().clear();
         useEventStore.getState().clear();
         useNotificationStore.getState().clear();
+        useLocationStore.getState().reset();
         // Delivered pushes stay in the OS tray after logout; drop them so the next
         // account on this phone cannot read the previous account's notifications.
         if (Platform.OS !== "web" && Constants.appOwnership !== "expo") {

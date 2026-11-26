@@ -61,7 +61,7 @@ export default function FilterSheet({ visible, title, fields, onApply, onClear, 
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-            <Text style={{ fontSize: 17, fontFamily: "Manrope_700Bold", color: t.colors.textPrimary }}>{title}</Text>
+            <Text style={{ fontSize: 18, fontFamily: "Manrope_700Bold", color: t.colors.textPrimary }}>{title}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={8}>
               <Ionicons name="close" size={22} color={t.colors.textSecondary} />
             </TouchableOpacity>
@@ -70,7 +70,7 @@ export default function FilterSheet({ visible, title, fields, onApply, onClear, 
           <ScrollView showsVerticalScrollIndicator={false}>
             {fields.map((f) => (
               <View key={f.key} style={{ marginBottom: 16 }}>
-                <Text style={{ fontSize: 12.5, fontFamily: "Manrope_600SemiBold", color: t.colors.textSecondary, marginBottom: 8 }}>
+                <Text style={{ fontSize: 13, fontFamily: "Manrope_600SemiBold", color: t.colors.textSecondary, marginBottom: 8 }}>
                   {f.label}
                 </Text>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>

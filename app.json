@@ -47,10 +47,40 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon-foreground.png",
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "myterraceapp.com",
+              "pathPrefix": "/event"
+            },
+            {
+              "scheme": "https",
+              "host": "myterraceapp.com",
+              "pathPrefix": "/post"
+            },
+            {
+              "scheme": "https",
+              "host": "myterraceapp.com",
+              "pathPrefix": "/poll"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "ios": {
-      "bundleIdentifier": "com.myterraceapp"
+      "bundleIdentifier": "com.myterraceapp",
+      "associatedDomains": [
+        "applinks:myterraceapp.com"
+      ]
     }
   }
 }

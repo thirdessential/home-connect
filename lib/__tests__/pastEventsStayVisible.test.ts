@@ -51,14 +51,15 @@ test("they are still there years later (no expiry for events)", () => {
   assert.equal(effectivePhase("ongoing", iso(NOW - 80 * DAY), null, later), "ongoing"); // no end: never completed by the client
 });
 
-test("ongoing and completed events render disabled and muted; upcoming stays interactive", () => {
+test("ongoing events render muted, completed render normally; both stay disabled; upcoming stays interactive", () => {
   for (const f of home()) {
     if (f.type !== "event") continue;
     const phase = effectivePhase(f.eventPhase, f.eventStartsAt, f.eventEndsAt, NOW);
     const ui = phaseUi(phase);
     const cta = eventCardCta({ registrationStatus: "OPEN", eventPhase: phase });
     if (phase === "ongoing" || phase === "completed") {
-      assert.deepEqual([ui?.muted, ui?.disabled, cta.disabled], [true, true, true], f._id);
+      // Ongoing stays muted; completed renders normally but its actions stay disabled.
+      assert.deepEqual([ui?.muted, ui?.disabled, cta.disabled], [phase === "ongoing", true, true], f._id);
     } else {
       assert.deepEqual([ui?.muted, ui?.disabled, cta.disabled], [false, false, false], f._id);
     }

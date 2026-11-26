@@ -140,7 +140,7 @@ const ApprovedDailyServicesView: React.FC<ApprovedDailyServicesViewProps> = ({
             style={[styles.filterBtn, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}
           >
             <Ionicons name="options-outline" size={16} color={theme.colors.textPrimary} />
-            <Text style={{ fontSize: 13.5, fontFamily: "Manrope_600SemiBold", color: theme.colors.textPrimary }}>Filter</Text>
+            <Text style={{ fontSize: 14, fontFamily: "Manrope_600SemiBold", color: theme.colors.textPrimary }}>Filter</Text>
             {towerFilter !== "all" ? (
               <View style={[styles.filterBadge, { backgroundColor: theme.colors.brand }]}>
                 <Text style={styles.filterBadgeText}>1</Text>
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 40,
   },
-  searchInput: { flex: 1, fontSize: 13.5 },
+  searchInput: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: 14 },
   filterBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     marginTop: 4,
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
   },
   ratingStarsRow: {
     flexDirection: "row",
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   },
   ratingCountText: {
     marginLeft: 4,
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
     color: "#9CA3AF",
   },
 });

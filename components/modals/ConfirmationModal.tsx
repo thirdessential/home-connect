@@ -2,7 +2,7 @@ import { useTheme } from "@/theme/theme";
 import { BusinessCategory } from "@/types/business.type";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import SelectField from "../form/dropdown";
 
 interface ConfirmationModalProps {
@@ -43,6 +43,9 @@ export default function ConfirmationModal({
   dropdownPlaceholder = "Choose an option",
 }: ConfirmationModalProps) {
   const t = useTheme();
+  // Large accessibility fonts: stack the buttons instead of squeezing labels.
+  const { fontScale } = useWindowDimensions();
+  const stackButtons = fontScale > 1.3;
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
@@ -149,12 +152,13 @@ export default function ConfirmationModal({
               )}
 
               {/* Buttons */}
-              <View style={styles.buttonContainer}>
+              <View style={[styles.buttonContainer, stackButtons && styles.buttonContainerStacked]}>
                 <TouchableOpacity
                   style={[
                     styles.button,
                     styles.cancelButton,
                     { borderColor: t.colors.border },
+                    stackButtons && styles.buttonStacked,
                   ]}
                   onPress={handleClose}
                   disabled={loading || isLoading}
@@ -164,6 +168,9 @@ export default function ConfirmationModal({
                       styles.cancelButtonText,
                       { color: t.colors.textPrimary },
                     ]}
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
                   >
                     {cancelText}
                   </Text>
@@ -179,6 +186,7 @@ export default function ConfirmationModal({
                         : t.colors.primary,
                       opacity: loading || isLoading ? 0.7 : 1,
                     },
+                    stackButtons && styles.buttonStacked,
                   ]}
                   onPress={() => {
                     handleConfirm();
@@ -192,7 +200,7 @@ export default function ConfirmationModal({
                       color="#fff"
                     />
                   ) : (
-                    <Text style={styles.confirmButtonText}>{confirmText}</Text>
+                    <Text style={styles.confirmButtonText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>{confirmText}</Text>
                   )}
                 </TouchableOpacity>
               </View>
@@ -235,16 +243,20 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   message: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     lineHeight: 22,
   },
   buttonContainer: {
     flexDirection: "row",
     gap: 12,
   },
+  buttonContainerStacked: { flexDirection: "column-reverse" },
+  buttonStacked: { flex: 0, alignSelf: "stretch" },
   button: {
     flex: 1,
+    minHeight: 48,
     paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
@@ -253,6 +265,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   cancelButtonText: {
+    textAlign: "center",
     fontSize: 16,
     fontFamily: "Manrope_600SemiBold",
   },
@@ -261,6 +274,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   confirmButtonText: {
+    textAlign: "center",
     fontSize: 16,
     fontFamily: "Manrope_600SemiBold",
     color: "#fff",

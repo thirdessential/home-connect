@@ -43,14 +43,14 @@ export const styles = StyleSheet.create({
     marginBottom: 12,
   },
   confirmMessage: {
-    fontSize: 15,
+    fontFamily: "Manrope_400Regular", fontSize: 15,
     textAlign: "center",
     lineHeight: 22,
     marginBottom: 24,
   },
   warningText: {
     color: "#EF4444",
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -61,7 +61,7 @@ export const styles = StyleSheet.create({
   },
   agreeText: {
     flex: 1,
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     lineHeight: 20,
   },
   checkbox: {

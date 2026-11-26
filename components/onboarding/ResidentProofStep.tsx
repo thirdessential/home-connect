@@ -40,8 +40,7 @@ function ResidentProofStep({ onContinue, submitting }: Props) {
   const handleUploadDocument = useCallback(async () => {
     const res = await openImageUploader({
       title: "Residence Proof",
-      aspectRatios: ["4:5", "1:1", "16:9"],
-      defaultAspectRatio: "4:5",
+      skipCrop: true, // verification document — never cropped
       quality: 0.85,
     });
     if (!res || !("uri" in res)) return;
@@ -261,7 +260,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
     lineHeight: 18,
   },
   section: {
@@ -277,7 +276,7 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_700Bold",
   },
   sectionSubtitle: {
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
   },
   requiredBadge: {
     borderRadius: 6,
@@ -305,7 +304,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   proofChipText: {
-    fontSize: 10,
+    fontFamily: "Manrope_400Regular", fontSize: 11,
     textAlign: "center",
   },
   uploadBox: {

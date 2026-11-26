@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   tabPillActive: { backgroundColor: "#E4F3EA", borderColor: "#1B6E3C" },
-  tabLabel: { fontSize: 13.5, fontFamily: "Manrope_600SemiBold" },
+  tabLabel: { fontSize: 14, fontFamily: "Manrope_600SemiBold" },
   tabCountBadge: { borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1 },
   tabCountText: { fontSize: 11, fontFamily: "Manrope_700Bold" },
   toolbarRow: { flexDirection: "row", justifyContent: "space-between" },

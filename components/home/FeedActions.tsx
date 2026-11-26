@@ -11,6 +11,8 @@ type Props = {
   commentCount: number;
   shareTitle?: string;
   shareBody?: string;
+  /** Public https://myterraceapp.com/... link appended to the shared message. */
+  shareUrl?: string | null;
   onLike: () => void;
   onComment: () => void;
   /** The card draws its own full-width divider instead. */
@@ -27,6 +29,7 @@ function FeedActions({
   commentCount,
   shareTitle,
   shareBody,
+  shareUrl,
   onLike,
   onComment,
   noDivider = false,
@@ -41,14 +44,14 @@ function FeedActions({
       // Dismissing the sheet resolves normally; only a real failure throws.
       await Share.share({
         title: shareTitle || "HomeConnect",
-        message: [shareTitle, shareBody, "Shared via HomeConnect"]
+        message: [shareTitle, shareBody, shareUrl, "Shared via HomeConnect"]
           .filter(Boolean)
           .join("\n\n"),
       });
     } catch {
       showToast("Couldn't open the share sheet. Please try again.", "error");
     }
-  }, [shareTitle, shareBody, showToast]);
+  }, [shareTitle, shareBody, shareUrl, showToast]);
 
   return (
     <View

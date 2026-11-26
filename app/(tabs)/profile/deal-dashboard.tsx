@@ -931,7 +931,7 @@ export default function EventRequestScreen() {
           <View
             style={[
               styles.bottomActions,
-              { backgroundColor: theme.colors.white },
+              { backgroundColor: theme.colors.white, paddingBottom: 16 + insets.bottom },
             ]}
           >
             <ActionButton
@@ -1125,7 +1125,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   eventGoal: {
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
   },
   progressSection: {
     marginTop: 8,
@@ -1168,7 +1168,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   statDescription: {
-    fontSize: 12,
+    fontFamily: "Manrope_400Regular", fontSize: 12,
   },
   tabsContainer: {
     flexDirection: "row",
@@ -1223,7 +1223,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   requestDetails: {
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
   },
   actionButtons: {
     flexDirection: "row",
@@ -1265,7 +1265,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   loadingText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     color: "#666",
   },
   messageContainer: {
@@ -1282,7 +1282,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   messageText: {
-    fontSize: 16,
+    fontFamily: "Manrope_400Regular", fontSize: 16,
     color: "#666",
     textAlign: "center",
     marginBottom: 24,

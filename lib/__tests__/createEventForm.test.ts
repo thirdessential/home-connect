@@ -93,7 +93,7 @@ test("step 3 flags fee, participants and registration cutoff together", () => {
   assert.ok(errs.feeAmount, "fee");
   assert.ok(errs.maxParticipants, "max above 20");
   assert.ok(errs.minParticipants, "min below 2");
-  assert.ok(errs.closesHours, "cutoff already passed");
+  assert.ok(validateEventStep(2, valid({ closesHours: "3", startDate: "2026-10-24", startTime: "12:30" }), NOW).closesHours, "cutoff already passed (now on step 2)");
 });
 
 test("a fully valid form has no errors on any step", () => {
@@ -168,26 +168,21 @@ test("a start that crosses midnight rolls to the next calendar date", () => {
   assert.deepEqual(defaultStartParts(at(2026, 12, 31, 23, 0)), { date: "2027-01-01", time: "01:30" });
 });
 
-test("end defaults to one calendar day after the start date and one hour after the start time", () => {
+test("end defaults to the same day (0 days) and one hour after the start time", () => {
   const s = defaultSchedule(at(2026, 10, 24, 10, 0));
-  assert.deepEqual(s, { startDate: "2026-10-24", startTime: "12:30", endDate: "2026-10-25", endTime: "13:30" });
+  assert.deepEqual(s, { startDate: "2026-10-24", startTime: "12:30", endDate: "2026-10-24", endTime: "13:30" });
 });
 
-test("default end date crosses month and year boundaries by calendar day; end time wraps past midnight", () => {
-  // start 23:40 -> end time 00:40 (time of day wraps), end date is still start date + 1 day
-  const a = defaultSchedule(at(2026, 10, 24, 21, 10));
-  assert.deepEqual(a, { startDate: "2026-10-24", startTime: "23:40", endDate: "2026-10-25", endTime: "00:40" });
-  // start Jan 1 00:00 -> end Jan 2 01:00
-  const b = defaultSchedule(at(2026, 12, 31, 21, 30));
-  assert.deepEqual(b, { startDate: "2027-01-01", startTime: "00:00", endDate: "2027-01-02", endTime: "01:00" });
-  // month end
-  assert.equal(defaultSchedule(at(2026, 10, 31, 10, 0)).endDate, "2026-11-01");
-  // leap day
+test("0-day end rolls the date over midnight so end is always after start; N-day keeps calendar-day semantics", () => {
+  assert.deepEqual(computeEnd("2026-10-24", "23:40", 0, 1), { endDate: "2026-10-25", endTime: "00:40" });
+  assert.deepEqual(computeEnd("2026-10-24", "10:00", 0, 1), { endDate: "2026-10-24", endTime: "11:00" });
+  assert.deepEqual(computeEnd("2026-10-24", "23:40", 1, 1), { endDate: "2026-10-25", endTime: "00:40" });
+  assert.equal(computeEnd("2026-10-31", "10:00", 1, 1).endDate, "2026-11-01");
   assert.equal(computeEnd("2028-02-28", "10:00", 1, 1).endDate, "2028-02-29");
 });
 
-test("end dropdown options are the original ones: 1/2/3/7/14 days and 1/2/3/6/12 hours", () => {
-  assert.deepEqual([...END_DAY_OPTIONS], [1, 2, 3, 7, 14]);
+test("end dropdown options: 0/1/2/3/7/14 days and 1/2/3/6/12 hours", () => {
+  assert.deepEqual([...END_DAY_OPTIONS], [0, 1, 2, 3, 7, 14]);
   assert.deepEqual([...END_HOUR_OPTIONS], [1, 2, 3, 6, 12]);
 });
 
@@ -334,8 +329,8 @@ test("Registration Closes defaults to 'At event start' (existing value '0') and 
 test("a user-chosen closing option is respected, and an already-passed cutoff is rejected", () => {
   assert.equal(buildCreateEventPayload(valid({ closesHours: "6" })).registrationclosesbefore, 6);
   const near = valid({ startDate: "2026-10-24", startTime: "12:30", endDate: "2026-10-24", endTime: "13:30", closesHours: "3" });
-  assert.ok(validateEventStep(3, near, NOW).closesHours);
-  assert.equal(validateEventStep(3, { ...near, closesHours: "0" }, NOW).closesHours, undefined);
+  assert.ok(validateEventStep(2, near, NOW).closesHours);
+  assert.equal(validateEventStep(2, { ...near, closesHours: "0" }, NOW).closesHours, undefined);
 });
 
 // ---- 11 & 12. Values survive; the API payload is exactly what the backend reads ----------------
@@ -363,7 +358,7 @@ test("create-event payload matches the backend field names, formats and types", 
     description: "Friendly match for everyone",
     startdate: "2026-10-24",
     starttime: "12:30",
-    enddate: "2026-10-25",
+    enddate: "2026-10-24",
     endtime: "13:30",
     venue: "Central Ground",
     participationtype: "free",

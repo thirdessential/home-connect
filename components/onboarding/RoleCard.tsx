@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   roleSubtitle: {
-    fontSize: 14,
+    fontFamily: "Manrope_400Regular", fontSize: 14,
     lineHeight: 18,
   },
   roleIcon: {

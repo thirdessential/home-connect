@@ -814,7 +814,7 @@ const styles = StyleSheet.create({
     color: "#EF4444",
     marginBottom: 8,
     marginLeft: 4,
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
   },
   submitButton: {
     backgroundColor: TERRACE_COLORS.green,

@@ -1,3 +1,4 @@
+import LinkText from "@/components/UI/LinkText";
 import { memo, useState } from "react";
 import { StyleSheet, Text, TextStyle, TouchableOpacity, View, StyleProp } from "react-native";
 
@@ -25,7 +26,7 @@ function ExpandableText({ text, textStyle, linkColor, numberOfLines = 2 }: Props
         {text}
       </Text>
       <Text style={textStyle} numberOfLines={expanded ? undefined : numberOfLines}>
-        {text}
+        <LinkText text={text} linkColor={linkColor} />
       </Text>
       {truncated && (
         <TouchableOpacity onPress={() => setExpanded((v) => !v)} hitSlop={6}>

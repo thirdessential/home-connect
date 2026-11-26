@@ -3,6 +3,7 @@
 // instead of duplicating them.
 import { getHeight, getWidth } from "./theme";
 import { manropeFamily } from "./fonts";
+import { typography as baseTypography } from "./theme";
 
 export { getHeight, getWidth };
 
@@ -45,24 +46,29 @@ export const darkColors: typeof colors = {
   disabled: "#475569",
 };
 
-function textStyle(fontSize: number, lineHeight: number, fontWeight: "400" | "600" | "700" | "800" = "600") {
-  return { fontFamily: manropeFamily(fontWeight), fontSize: getWidth(fontSize), lineHeight: getHeight(lineHeight), fontWeight };
-}
-
-// All headings default to SemiBold (600) per spec.
+// Derived from theme.ts so there is ONE type scale. (This file previously carried its own,
+// conflicting sizes — e.g. h1 28 vs 24, body 15 vs 16, button 15 vs 14.)
 export const typography = {
-  h1: textStyle(28, 34, "600"),
-  h2: textStyle(24, 30, "600"),
-  h3: textStyle(20, 26, "600"),
-  h4: textStyle(17, 22, "600"),
-  h5: textStyle(15, 20, "600"),
-  h6: textStyle(13, 18, "600"),
-  body: textStyle(15, 21, "400"),
-  bodyMedium: textStyle(15, 21, "600"),
-  bodySmall: textStyle(13, 18, "400"),
-  caption: textStyle(11, 15, "400"),
-  label: textStyle(13, 18, "600"),
-  button: textStyle(15, 20, "600"),
+  h1: baseTypography.h1,
+  h2: baseTypography.h2,
+  h3: baseTypography.h3,
+  h4: baseTypography.h4,
+  h5: baseTypography.h5,
+  h6: baseTypography.h6,
+  body: baseTypography.body,
+  bodyMedium: { ...baseTypography.body, fontFamily: manropeFamily("600") },
+  bodySmall: baseTypography.bodySmall,
+  caption: baseTypography.caption,
+  label: baseTypography.label,
+  button: baseTypography.button1,
+  screenTitle: baseTypography.screenTitle,
+  modalTitle: baseTypography.modalTitle,
+  sectionTitle: baseTypography.sectionTitle,
+  cardTitle: baseTypography.cardTitle,
+  input: baseTypography.input,
+  error: baseTypography.error,
+  tabLabel: baseTypography.tabLabel,
+  timestamp: baseTypography.timestamp,
 };
 
 export const spacing = {

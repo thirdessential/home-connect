@@ -43,3 +43,9 @@ test("Hide from feed is never offered", () => {
       assert.ok(!getFeedMenuOptions({ kind, isOwner: true, eventPhase: "upcoming" }, isAdmin).some((o) => /hide/i.test(o.key + o.label)));
   assert.deepEqual(keys(getFeedMenuOptions(null, true)), ["report-post", "report-user"]);
 });
+
+test("owners never get Report options on their own content (delete stays)", () => {
+  assert.deepEqual(keys(getFeedMenuOptions({ kind: "post", isOwner: true }, false)), ["delete"]);
+  assert.deepEqual(keys(getFeedMenuOptions({ kind: "event", isOwner: true, eventPhase: "upcoming" }, false)), []);
+  assert.deepEqual(keys(getFeedMenuOptions({ kind: "post", isOwner: false }, false)), ["report-post", "report-user"]);
+});

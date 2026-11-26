@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   },
   warningText: {
     flex: 1,
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
     color: "#92400E",
     lineHeight: 18,
   },

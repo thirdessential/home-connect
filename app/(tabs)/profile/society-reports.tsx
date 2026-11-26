@@ -80,7 +80,7 @@ export default function SocietyReportsScreen() {
         style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 20, paddingVertical: 10, alignSelf: "flex-start" }}
       >
         <Ionicons name="arrow-back" size={16} color={t.colors.brandDark ?? t.colors.primary} />
-        <Text style={{ fontSize: 14.5, fontFamily: "Manrope_700Bold", color: t.colors.brandDark ?? t.colors.primary }}>Back to Dashboard</Text>
+        <Text style={{ fontSize: 15, fontFamily: "Manrope_700Bold", color: t.colors.brandDark ?? t.colors.primary }}>Back to Dashboard</Text>
       </TouchableOpacity>
       {loading && reports.length === 0 ? (
         <View style={styles.skeletons}>
@@ -153,5 +153,5 @@ const styles = StyleSheet.create({
   row: { padding: 12, marginBottom: 12, borderRadius: 12, borderWidth: 1, gap: 4 },
   rowTitleLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   rowTitle: { fontSize: 15, fontFamily: "Manrope_600SemiBold", flexShrink: 1 },
-  rowMeta: { fontSize: 12, marginTop: 1 },
+  rowMeta: { fontFamily: "Manrope_400Regular", fontSize: 12, marginTop: 1 },
 });

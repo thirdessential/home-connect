@@ -28,7 +28,7 @@ import {
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
-import { router, useNavigation } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -166,7 +166,7 @@ const toDisplayUrl = (p?: string | null) => buildImageUrl(p) ?? null;
 
 const isRemote = (uri: string) => uri.startsWith("http") || uri.startsWith("/uploads");
 
-function BusinessWizard({ onSubmitted }: { onSubmitted: () => void }) {
+function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => void; isEdit?: boolean }) {
   const { showToast } = useToast();
   const s = useBusinessRegistrationStore();
   const user = useUserStore((st) => st.user);
@@ -175,7 +175,9 @@ function BusinessWizard({ onSubmitted }: { onSubmitted: () => void }) {
   // Business user must never be able to open it. Role comes from the
   // JWT-backed session, never a client-controlled param.
   const { hasRole } = usePermissions();
-  const isBusinessUser = hasRole(UserRole.BUSINESS);
+  // Manage Your Business Account re-opens this same form in edit mode for the
+  // owner's existing business; only the creation flow is closed to Business users.
+  const isBusinessUser = hasRole(UserRole.BUSINESS) && !isEdit;
   // Set only when leaving is intentional (Discard, or an existing Business
   // account being sent away); the beforeRemove guard below lets it through.
   const allowLeaveRef = useRef(false);
@@ -234,7 +236,7 @@ function BusinessWizard({ onSubmitted }: { onSubmitted: () => void }) {
       try {
         if (user?.phone) setMobile((m) => m || strip91(user.phone));
         const biz = await s.loadCurrent();
-        if (!biz || biz.business_status === "approved") return;
+        if (!biz || (biz.business_status === "approved" && !isEdit)) return;
         // hydrate local state from the returned draft
         // Draft resume: prefer the stored answer; older drafts only have a type.
         if (biz.operating_location) setOperatingLocation(biz.operating_location);
@@ -270,7 +272,9 @@ function BusinessWizard({ onSubmitted }: { onSubmitted: () => void }) {
         setPhotoUris((biz.photos ?? []).map((p) => toDisplayUrl(p.url || p.photo_url)!));
         if (biz.latitude != null) setLat(biz.latitude);
         if (biz.longitude != null) setLng(biz.longitude);
-        if (biz.business_status === "pending") {
+        if (isEdit) {
+          setStep(2); // type/location choice (step 1) is not re-asked when managing
+        } else if (biz.business_status === "pending") {
           setStep(7);
         } else {
           setStep(Math.min(Math.max(biz.current_step || 1, 1), 6));
@@ -602,6 +606,14 @@ function BusinessWizard({ onSubmitted }: { onSubmitted: () => void }) {
         ...(bizEmail.trim() ? { business_email: bizEmail.trim() } : {}),
         ...(socialUrl.trim() ? { social_media_url: socialUrl.trim() } : {}),
       });
+      if (isEdit) {
+        // Update only: the existing record keeps its verification status.
+        showToast("Business details updated", "success");
+        const uid = useUserStore.getState().user?._id;
+        if (uid) useUserStore.getState().fetchUser(uid).catch(() => {});
+        if (router.canGoBack()) router.back();
+        return;
+      }
       await handleSubmit();
     } catch (e) { err(e); }
   };
@@ -791,8 +803,8 @@ function BusinessWizard({ onSubmitted }: { onSubmitted: () => void }) {
                 value={proofUri}
                 onChange={setProofUri}
                 max={1}
-                aspectRatios={["4:5", "1:1", "16:9"]}
-                defaultAspectRatio="4:5"
+                aspectRatios={["4:3", "1:1", "16:9"]}
+                defaultAspectRatio="4:3"
               />
             ) : null}
           </View>
@@ -821,8 +833,8 @@ function BusinessWizard({ onSubmitted }: { onSubmitted: () => void }) {
               value={photoUris}
               onChange={onPhotosChange}
               max={5}
-              aspectRatios={["4:5", "1:1", "16:9"]}
-              defaultAspectRatio="4:5"
+              aspectRatios={["4:3", "1:1", "16:9"]}
+              defaultAspectRatio="4:3"
             />
           </View>
         )}
@@ -832,7 +844,7 @@ function BusinessWizard({ onSubmitted }: { onSubmitted: () => void }) {
       {step <= 6 ? (
         <View style={styles.footerBar}>
           <ActionButton
-            title={step === 6 ? "Submit" : "Continues"}
+            title={step === 6 ? (isEdit ? "Save changes" : "Submit") : "Continues"}
             onPress={
               step === 1 ? next1 : step === 2 ? next2 : step === 3 ? next3 : step === 4 ? next4 : step === 5 ? next5 : next6
             }
@@ -942,7 +954,7 @@ const styles = StyleSheet.create({
     padding: getWidth(12),
     marginTop: getHeight(12),
   },
-  rejectedText: { flex: 1, fontSize: getWidth(13), lineHeight: getHeight(19), color: "#B42318" },
+  rejectedText: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: getWidth(13), lineHeight: getHeight(19), color: "#B42318" },
 });
 
 const phoneStyles = StyleSheet.create({
@@ -976,7 +988,7 @@ const phoneStyles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: getWidth(16),
+    fontFamily: "Manrope_400Regular", fontSize: getWidth(16),
     color: TERRACE_COLORS.textDark,
     paddingHorizontal: getWidth(12),
     height: "100%",
@@ -984,11 +996,13 @@ const phoneStyles = StyleSheet.create({
 });
 
 export default function BusinessWizardScreen() {
+  const { flow, mode } = useLocalSearchParams<{ flow?: string; mode?: string }>();
+  const isEdit = mode === "edit";
   const [submittedHere, setSubmittedHere] = useState(false);
   const onSubmitted = useCallback(() => setSubmittedHere(true), []);
   return (
-    <VerificationRouteGuard bypass={submittedHere}>
-      <BusinessWizard onSubmitted={onSubmitted} />
+    <VerificationRouteGuard bypass={submittedHere || isEdit} allowResidentPending={flow === "both"}>
+      <BusinessWizard onSubmitted={onSubmitted} isEdit={isEdit} />
     </VerificationRouteGuard>
   );
 }

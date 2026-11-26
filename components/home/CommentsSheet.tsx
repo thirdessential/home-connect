@@ -1,6 +1,8 @@
+import { safeScrollToIndex, createScrollFailedHandler } from "@/lib/safeScroll";
 import FormSheetModal from "@/components/modals/FormSheetModal";
 import ReportModal from "@/components/modals/ReportModal";
 import UserAvatar from "@/components/UI/UserAvatar";
+import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
 import { HomeFeedComment } from "@/types/homeFeed.type";
 import { Ionicons } from "@expo/vector-icons";
@@ -43,6 +45,7 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [replyTo, setReplyTo] = useState<{ id: string; author: string } | null>(null);
+  const currentUserId = useUserStore((st) => st.user?._id);
   const [reportCommentId, setReportCommentId] = useState<string | null>(null);
   const inputRef = useRef<TextInput>(null);
   // Synchronous lock — `sending` state alone lags a render, so a fast double
@@ -83,6 +86,33 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
   }, [comments]);
   const topLevelCount = useMemo(() => comments.filter((c) => !c.parentId).length, [comments]);
 
+  // After the user submits, scroll the new comment (or reply) into view once it shows up in the
+  // list. Ids seen before the submit are remembered so only the genuinely new row is targeted, and
+  // the flag clears after one scroll — the later temp-id → server-id swap never scrolls again.
+  const listRef = useRef<FlatList<HomeFeedComment>>(null);
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  const awaitingScrollRef = useRef(false);
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const onScrollFailed = useMemo(
+    () =>
+      createScrollFailedHandler(() => listRef.current, () => rowsRef.current.length, { viewPosition: 1 }),
+    [],
+  );
+  useEffect(() => {
+    if (awaitingScrollRef.current) {
+      const idx = rows.findIndex((r) => !seenIdsRef.current.has(r.id));
+      if (idx >= 0) {
+        awaitingScrollRef.current = false;
+        // Re-validated at scroll time: rows can shrink (optimistic rollback) before the frame runs.
+        requestAnimationFrame(() => {
+          safeScrollToIndex(listRef.current, () => rowsRef.current.length, idx, { viewPosition: 1 });
+        });
+      }
+    }
+    seenIdsRef.current = new Set(rows.map((r) => r.id));
+  }, [rows]);
+
   const handleSend = useCallback(() => {
     const value = text.trim();
     if (!value || submittingRef.current) return;
@@ -90,17 +120,20 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
     hapticLight();
     const parentId = replyTo?.id;
     const prevReply = replyTo;
+    seenIdsRef.current = new Set(rows.map((r) => r.id));
+    awaitingScrollRef.current = true;
     // Optimistic: the composer clears and the store already shows the comment; the request runs in
     // the background. On failure the draft comes back (unless the user has started a new one).
     setText("");
     setReplyTo(null);
     submittingRef.current = false;
     onSubmit(value, parentId).catch((e: any) => {
+      awaitingScrollRef.current = false;
       setText((cur) => (cur ? cur : value));
       setReplyTo((cur) => cur ?? prevReply);
       showToast(e?.message || "Couldn't post. Please try again.", "error");
     });
-  }, [text, onSubmit, replyTo, showToast]);
+  }, [text, onSubmit, replyTo, showToast, rows]);
 
   if (!visible) return null;
 
@@ -172,9 +205,13 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
       title="Comments"
       subtitle={`${topLevelCount} comment${topLevelCount === 1 ? "" : "s"}`}
       scroll={false}
+      fullHeight
       footer={composer}
     >
       <FlatList
+        ref={listRef}
+        // Row not measured yet (long thread): jump near it, then bounded, revalidated retries.
+        onScrollToIndexFailed={onScrollFailed}
         data={rows}
         keyExtractor={(c) => c.id}
         style={styles.list}
@@ -199,9 +236,11 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
                 <Text style={[styles.replyLabel, { color: t.colors.textSecondary }]}>Reply</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity onPress={() => setReportCommentId(item.id)} hitSlop={8} style={styles.commentMenu}>
-              <Ionicons name="ellipsis-vertical" size={16} color={t.colors.textSecondary} />
-            </TouchableOpacity>
+            {!(currentUserId && item.authorId && String(item.authorId) === String(currentUserId)) && (
+              <TouchableOpacity onPress={() => setReportCommentId(item.id)} hitSlop={8} style={styles.commentMenu}>
+                <Ionicons name="ellipsis-vertical" size={16} color={t.colors.textSecondary} />
+              </TouchableOpacity>
+            )}
           </View>
         )}
       />
@@ -219,14 +258,14 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
 }
 
 const styles = StyleSheet.create({
-  list: { maxHeight: 240 },
+  list: { flex: 1 },
   reply: { marginLeft: 42 },
   replyBtn: { alignSelf: "flex-start", paddingTop: 4 },
   replyLabel: { fontSize: 12, fontFamily: "Manrope_600SemiBold" },
   replyBanner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 6 },
-  replyText: { fontSize: 12, flex: 1 },
-  counter: { fontSize: 11, textAlign: "right", marginTop: 4 },
-  empty: { textAlign: "center", paddingVertical: 28, fontSize: 13 },
+  replyText: { fontFamily: "Manrope_400Regular", fontSize: 12, flex: 1 },
+  counter: { fontFamily: "Manrope_400Regular", fontSize: 11, textAlign: "right", marginTop: 4 },
+  empty: { textAlign: "center", paddingVertical: 28, fontFamily: "Manrope_400Regular", fontSize: 13 },
   comment: { flexDirection: "row", gap: 10, paddingVertical: 10 },
   commentMenu: { padding: 4, alignSelf: "flex-start" },
   avatar: { width: 32, height: 32, borderRadius: 16 },
@@ -235,7 +274,7 @@ const styles = StyleSheet.create({
   commentBody: { flex: 1 },
   author: { fontSize: 13, fontFamily: "Manrope_600SemiBold" },
   time: { fontSize: 11, fontFamily: "Manrope_400Regular" },
-  text: { fontSize: 13, lineHeight: 19, marginTop: 2 },
+  text: { fontFamily: "Manrope_400Regular", fontSize: 13, lineHeight: 19, marginTop: 2 },
   // FormSheetModal's footer slot already supplies the top border + spacing
   // above this (footerContainer), so this only needs the row layout.
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
@@ -248,7 +287,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 10,
-    fontSize: 13,
+    fontFamily: "Manrope_400Regular", fontSize: 13,
   },
   send: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
 });
