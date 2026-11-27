@@ -83,9 +83,9 @@ const styles = StyleSheet.create({
     elevation: 7,
   },
   label: {
-    fontSize: 11,
-    lineHeight: 11,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    lineHeight: 18,
+    fontFamily: "Roboto_700Bold",
     textAlign: "center",
     paddingHorizontal: 2,
   },
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: "#fff",
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
 });

@@ -575,12 +575,12 @@ function ProductCard({ productDetails, style, type, loading = false, onDelete, r
             <LikeButton feedId={productDetails?._id ?? ""} likes={productDetails?.likes} size={18} showCount={false} onBeforeLike={handleGatedAction} />
             <TouchableOpacity onPress={handleCommentPress} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Ionicons name="chatbubble-outline" size={18} color={t.colors.textSecondary} />
-              <Text style={{ color: t.colors.textSecondary, fontSize: 13 }}>{productDetails?.comments?.length ?? 0}</Text>
+              <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>{productDetails?.comments?.length ?? 0}</Text>
             </TouchableOpacity>
           </View>
           <TouchableOpacity onPress={handleShareLegacy} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Ionicons name="share-social-outline" size={18} color={t.colors.textSecondary} />
-            <Text style={{ color: t.colors.textSecondary, fontSize: 13 }}>Share</Text>
+            <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>Share</Text>
           </TouchableOpacity>
         </View>
 )}
@@ -794,10 +794,10 @@ const styles = StyleSheet.create({
   heroTitleWrapper: { paddingHorizontal: 16, paddingBottom: 16 },
   heroTitleText: {
     color: "#FFFFFF",
-    fontSize: 20,
-    fontFamily: "Manrope_700Bold",
-    lineHeight: 28,
-    // letterSpacing: -0.4,
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
+    lineHeight: 27,
+    //,
   },
   heroCategoryPill: {
     alignSelf: "flex-start",
@@ -807,47 +807,47 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  heroCategoryText: { color: "#19212d", fontSize: 11, fontFamily: "Manrope_700Bold" },
+  heroCategoryText: { color: "#19212d", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
 
   // Title / price (deal header row)
   titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 },
   titleColumn: { flex: 1 },
   titleTextRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
-  titleText: { fontFamily: "Manrope_600SemiBold", fontSize: 20, color: "#19212d",paddingBottom: 5 },
+  titleText: { fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, color: "#19212d",paddingBottom: 5 },
   priceColumn: { flexDirection: "column", alignItems: "flex-end", flexShrink: 0 },
   priceRow: { flexDirection: "row", alignItems: "baseline" },
-  sellingPrice: { color: "#15803D", fontFamily: "Manrope_700Bold", fontSize: 24, lineHeight: 32 },
-  unitText: { color: "#6B7280", fontSize: 14, fontFamily: "Manrope_500Medium", marginLeft: 4 },
-  mrpText: { color: "#6B7280", fontFamily: "Manrope_400Regular", fontSize: 14, textDecorationLine: "line-through" },
+  sellingPrice: { color: "#15803D", fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, lineHeight: 27 },
+  unitText: { color: "#6B7280", fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", marginLeft: 4 },
+  mrpText: { color: "#6B7280", fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, textDecorationLine: "line-through" },
 
   // Descriptions
-  dealDescription: { fontFamily: "Manrope_400Regular", fontSize: 14, color: "#4B5563", lineHeight: 20 },
+  dealDescription: { fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, color: "#4B5563", lineHeight: 22 },
   // Ongoing/completed: dim the photo and the info block, never the pill or the read-only CTA.
   mutedMedia: { opacity: 0.5 },
   mutedContent: { opacity: 0.6 },
   phasePill: { marginBottom: 8 },
-  eventDescription: { fontFamily: "Manrope_400Regular", fontSize: 14, color: "#414141", lineHeight: 20, marginBottom: 8 },
+  eventDescription: { fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, color: "#414141", lineHeight: 22, marginBottom: 8 },
 
   // Date / time / location metadata row (events)
   metaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", rowGap: 4, marginBottom: 10 },
   metaItem: { flexDirection: "row", alignItems: "center", marginRight: 14 },
   metaItemLast: { flexDirection: "row", alignItems: "center", flexShrink: 1 },
   metaIcon: { marginRight: 5 },
-  metaText: { fontFamily: "Manrope_400Regular", fontSize: 13, color: "#374151" },
+  metaText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: "#374151" },
 
   // Event type / participant-limit two-column row
   infoRow: { flexDirection: "row", alignItems: "flex-start", marginBottom: 10 },
   infoColumn: { flex: 1 },
   infoLabelRow: { flexDirection: "row", alignItems: "center", marginBottom: 2 },
   infoLabelIcon: { marginRight: 5 },
-  infoLabelText: { fontFamily: "Manrope_400Regular", fontSize: 12, color: "#9CA3AF" },
-  infoValueText: { fontSize: 13, color: "#374151",  fontFamily: "Manrope_600SemiBold" },
+  infoLabelText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: "#9CA3AF" },
+  infoValueText: { fontSize: 12, letterSpacing: 0.25, color: "#374151",  fontFamily: "Roboto_700Bold" },
 
   // Spots-filled progress bar
   progressWrapper: { marginBottom: 10 },
   progressHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
-  progressCountText: { fontSize: 14,  fontFamily: "Manrope_700Bold", color: "#15803D" },
-  progressHintText: { fontFamily: "Manrope_400Regular", fontSize: 12, color: "#6B7280", flexShrink: 1, textAlign: "right" },
+  progressCountText: { fontSize: 15, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold", color: "#15803D" },
+  progressHintText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: "#6B7280", flexShrink: 1, textAlign: "right" },
   progressTrack: { height: 6, borderRadius: 3, backgroundColor: "#E5E7EB", overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: 3, backgroundColor: "#15803D" },
 
@@ -873,10 +873,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarMoreText: { fontSize: 11,  fontFamily: "Manrope_700Bold", color: "#4B5563" },
-  attendeesText: { fontFamily: "Manrope_400Regular", fontSize: 12, color: "#6B7280", marginLeft: 8, flex: 1 },
+  avatarMoreText: { fontSize: 12, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold", color: "#4B5563" },
+  attendeesText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: "#6B7280", marginLeft: 8, flex: 1 },
   seeAllButton: { flexDirection: "row", alignItems: "center", paddingLeft: 6 },
-  seeAllText: { fontSize: 12,  fontFamily: "Manrope_600SemiBold" },
+  seeAllText: { fontSize: 12, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold" },
 
   // Registration deadline / price boxes
   infoBoxRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
@@ -890,18 +890,18 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
   },
-  infoBoxText: { fontFamily: "Manrope_400Regular", fontSize: 12, color: "#374151", flexShrink: 1 },
+  infoBoxText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: "#374151", flexShrink: 1 },
 
   // Deal-only order progress + CTA row
   dealProgressWrapper: { marginTop: 4 },
-  dealUnlockText: { color: "#888", fontFamily: "Manrope_400Regular", fontSize: 12 },
+  dealUnlockText: { color: "#888", fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25 },
   dealActionsRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
   joinedAvatarsRow: { flexDirection: "row", alignItems: "center" },
   joinedImage: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: "#fff" },
-  joinedText: { color: "#6B7280", fontFamily: "Manrope_400Regular", fontSize: 14, paddingLeft: 8 },
-  firstToJoinText: { color: "#6B7280", fontSize: 14,  fontFamily: "Manrope_500Medium" },
+  joinedText: { color: "#6B7280", fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, paddingLeft: 8 },
+  firstToJoinText: { color: "#6B7280", fontSize: 15, letterSpacing: 0.25,  fontFamily: "Roboto_400Regular" },
   dealCtaButton: { borderRadius: 9999, paddingVertical: 8, paddingHorizontal: 16 },
-  dealCtaButtonText: { fontSize: 14,  fontFamily: "Manrope_600SemiBold", color: "#fff" },
+  dealCtaButtonText: { fontSize: 15, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold", color: "#fff" },
   deleteButtonSmall: {
     backgroundColor: "#EF4444",
     borderRadius: 50,
@@ -923,11 +923,11 @@ const styles = StyleSheet.create({
   // Join Event CTA + social row
   joinEventWrapper: { marginTop: 8 },
   joinEventButton: { borderRadius: 12, paddingVertical: 14, width: "100%", justifyContent: "center" },
-  joinEventButtonText: { fontSize: 15,  fontFamily: "Manrope_700Bold" },
+  joinEventButtonText: { fontSize: 15, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold" },
 
   // Deal status pill
   statusBadge: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  statusBadgeText: { fontSize: 12,  fontFamily: "Manrope_600SemiBold" },
+  statusBadgeText: { fontSize: 12, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold" },
 
   // Unverified-user modal
   unverifiedModalBody: { paddingVertical: 20, paddingHorizontal: 16 },

@@ -127,7 +127,7 @@ const Select = memo(function Select({
                     {item.icon ? (
                       <Ionicons name={item.icon} size={18} color={isSelected ? t.colors.brandDark : t.colors.secondaryText} style={{ marginRight: t.spacing.s }} />
                     ) : null}
-                    <Text style={[t.typography.body, { flex: 1, color: isSelected ? t.colors.brandDark : t.colors.text, fontWeight: isSelected ? "700" : "400" }]}>
+                    <Text style={[t.typography.body, { flex: 1, color: isSelected ? t.colors.brandDark : t.colors.text, fontFamily: isSelected ? "Roboto_700Bold" : "Roboto_400Regular" }]}>
                       {item.name}
                     </Text>
                     {isSelected ? <Ionicons name="checkmark" size={18} color={t.colors.brandDark} /> : null}

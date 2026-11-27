@@ -20,7 +20,7 @@ export default function ProductDetails({
     <View style={[{ marginVertical: 16 }, containerStyle]}>
       <Text
         className="mb-3 font-bold"
-        style={{ color: t.colors.textPrimary, fontSize: 18 }}
+        style={{ color: t.colors.textPrimary, fontSize: 18, letterSpacing: 0.25 }}
       >
         Product Details
       </Text>
@@ -34,7 +34,7 @@ export default function ProductDetails({
               style={{
                 color: t.colors.textSecondary,
                 marginBottom: 4,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
               }}
             >
               Category
@@ -42,7 +42,7 @@ export default function ProductDetails({
             <Text
               style={{
                 color: t.colors.textPrimary,
-                fontFamily: "Manrope_500Medium",
+                fontFamily: "Roboto_400Regular",
               }}
             >
               {capitalizeWords(product?.category || "General")}
@@ -55,7 +55,7 @@ export default function ProductDetails({
               style={{
                 color: t.colors.textSecondary,
                 marginBottom: 4,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
               }}
             >
               Posted On
@@ -63,7 +63,7 @@ export default function ProductDetails({
             <Text
               style={{
                 color: t.colors.textPrimary,
-                fontFamily: "Manrope_500Medium",
+                fontFamily: "Roboto_400Regular",
               }}
             >
               {product?.createdAt ? formatDate(product.createdAt) : ""}
@@ -78,7 +78,7 @@ export default function ProductDetails({
               style={{
                 color: t.colors.textSecondary,
                 marginBottom: 4,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
               }}
             >
               MRP
@@ -86,7 +86,7 @@ export default function ProductDetails({
             <Text
               style={{
                 color: t.colors.textSecondary,
-                fontFamily: "Manrope_500Medium",
+                fontFamily: "Roboto_400Regular",
                 textDecorationLine: "line-through",
               }}
             >
@@ -100,7 +100,7 @@ export default function ProductDetails({
               style={{
                 color: t.colors.textSecondary,
                 marginBottom: 4,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
               }}
             >
               Deal Price
@@ -108,7 +108,7 @@ export default function ProductDetails({
             <Text
               style={{
                 color: t.colors.primary,
-                fontFamily: "Manrope_600SemiBold",
+                fontFamily: "Roboto_700Bold",
               }}
             >
               {"₹"} {product?.price?.sellingPrice || "0"}
@@ -126,7 +126,7 @@ export default function ProductDetails({
               style={{
                 color: t.colors.textSecondary,
                 marginBottom: 4,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
               }}
             >
               You saved
@@ -134,7 +134,7 @@ export default function ProductDetails({
             <Text
               style={{
                 color: t.colors.textPrimary,
-                fontFamily: "Manrope_500Medium",
+                fontFamily: "Roboto_400Regular",
               }}
             >
               {"₹"} {product && product?.price?.saveAmount}
@@ -145,7 +145,7 @@ export default function ProductDetails({
               style={{
                 color: t.colors.textSecondary,
                 marginBottom: 4,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
               }}
             >
               Cash on Delivery
@@ -160,7 +160,7 @@ export default function ProductDetails({
               <Text
                 style={{
                   color: "#4CAF50",
-                  fontFamily: "Manrope_500Medium",
+                  fontFamily: "Roboto_400Regular",
                 }}
               >
                 {"Not Available"}

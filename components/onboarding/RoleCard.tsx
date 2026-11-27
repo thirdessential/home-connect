@@ -119,13 +119,13 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   roleTitle: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
   },
   roleSubtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
-    lineHeight: 18,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
+    lineHeight: 22,
   },
   roleIcon: {
     marginLeft: 8,

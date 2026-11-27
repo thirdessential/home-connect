@@ -278,14 +278,14 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   businessHeading: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 6,
     color: "#22223B",
   },
   businessDesc: {
     color: "#4B5563", // text-gray-600
-    fontFamily: "Manrope_400Regular", fontSize: 15,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     marginBottom: 16,
   },
   businessHeader: {
@@ -309,8 +309,8 @@ const styles = StyleSheet.create({
   },
   manageButtonText: {
     color: "#22223B",
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 16,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   ctaButton: {
     flex: 1,
@@ -322,12 +322,12 @@ const styles = StyleSheet.create({
   },
   ctaButtonText: {
     color: "#FFF",
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 16,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   pageHeading: {
-    fontFamily: "Manrope_700Bold",
-    fontSize: 24,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
     padding: 16,
   },
   card: {
@@ -342,19 +342,19 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   title: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    lineHeight: 22,
+    fontFamily: "Roboto_700Bold",
     color: "#22223B",
     marginBottom: 8,
   },
   bold: {
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
   },
   desc: {
     color: "#475467",
-    fontFamily: "Manrope_400Regular", fontSize: 16,
-    lineHeight: 24,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
+    lineHeight: 22,
     marginBottom: 16,
   },
   buttonRow: {

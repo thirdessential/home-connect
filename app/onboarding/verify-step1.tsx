@@ -280,7 +280,7 @@ function VerifyStep1Screen() {
 }
 
 const styles = StyleSheet.create({
-  fieldErr: { marginTop: -getHeight(10), marginBottom: getHeight(14), fontFamily: "Manrope_400Regular", fontSize: getWidth(13), color: "#DC2626" },
+  fieldErr: { marginTop: -getHeight(10), marginBottom: getHeight(14), fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: "#DC2626" },
   safe: { flex: 1, backgroundColor: TERRACE_COLORS.screenBg },
   scroll: {
     paddingHorizontal: getWidth(24),
@@ -288,21 +288,21 @@ const styles = StyleSheet.create({
     paddingBottom: getHeight(24),
   },
   title: {
-    fontSize: getWidth(24),
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     textAlign: "center",
     marginTop: getHeight(24),
   },
   subtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
     marginTop: getHeight(6),
     marginBottom: getHeight(24),
   },
   helperNote: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
     marginTop: -getHeight(6),
     marginBottom: getHeight(20),
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     paddingVertical: getHeight(15),
   },
   footerText: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(12),
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
     marginTop: getHeight(14),

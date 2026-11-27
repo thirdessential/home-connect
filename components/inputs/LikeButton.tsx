@@ -1,4 +1,5 @@
 import { useToast } from "@/components/common/Toast";
+import HeartBounce from "@/components/inputs/HeartBounce";
 import { useFeedsStore } from "@/store/useFeedsStore";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
@@ -61,19 +62,21 @@ export default function LikeButton({
       onPress={handleToggleLike}
       style={[styles.container, style]}
     >
-      <Ionicons
-        name={hasUserLiked ? "heart" : "heart-outline"}
-        size={iconSize}
-        color={hasUserLiked ? likedColor : defaultColor}
-        style={{ marginRight: 4 }}
-      />
+      <HeartBounce liked={hasUserLiked}>
+        <Ionicons
+          name={hasUserLiked ? "heart" : "heart-outline"}
+          size={iconSize}
+          color={hasUserLiked ? likedColor : defaultColor}
+          style={{ marginRight: 4 }}
+        />
+      </HeartBounce>
       {showCount && (
         <Text
           style={[
             styles.countText,
             {
               color: hasUserLiked ? likedColor : defaultColor,
-              fontWeight: hasUserLiked ? "600" : "400",
+              fontFamily: hasUserLiked ? "Roboto_700Bold" : "Roboto_400Regular",
             },
           ]}
         >
@@ -93,6 +96,6 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   countText: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
   },
 });

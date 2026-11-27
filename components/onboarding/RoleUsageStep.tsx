@@ -117,8 +117,8 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontSize: 16,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   radio: {
     width: 22,
@@ -141,6 +141,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   footerNoteText: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
 });

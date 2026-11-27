@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     lineHeight: 18,
   },
   section: {
@@ -272,11 +272,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   sectionSubtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   requiredBadge: {
     borderRadius: 6,
@@ -284,8 +284,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   requiredBadgeText: {
-    fontSize: 11,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#166534",
   },
   chipRow: {
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   proofChipText: {
-    fontFamily: "Manrope_400Regular", fontSize: 11,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     textAlign: "center",
   },
   uploadBox: {
@@ -318,8 +318,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   uploadText: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   removeRow: {
     flexDirection: "row",
@@ -328,8 +328,8 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
   },
   removeText: {
-    fontSize: 12,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#DC2626",
   },
   locationRow: {
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   },
   locationText: {
     flex: 1,
-    fontSize: 13,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
 });

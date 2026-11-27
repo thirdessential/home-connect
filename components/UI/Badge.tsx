@@ -184,7 +184,7 @@ function Badge({
     () => ({
       color: labelColor,
       fontSize: dims.font,
-      fontFamily: "Manrope_700Bold" as const,
+      fontFamily: "Roboto_700Bold" as const,
     }),
     [labelColor, dims.font],
   );

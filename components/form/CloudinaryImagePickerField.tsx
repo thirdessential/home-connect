@@ -109,8 +109,8 @@ function CloudinaryImagePickerField({
             <Text
               style={{
                 color: t.colors.textSecondary,
-                fontFamily: "Manrope_700Bold",
-                fontSize: 18,
+                fontFamily: "Roboto_700Bold",
+                fontSize: 18, letterSpacing: 0.25,
               }}
             >
               ＋
@@ -118,7 +118,7 @@ function CloudinaryImagePickerField({
             <Text
               style={{
                 color: t.colors.textSecondary,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
                 marginTop: 2,
               }}
             >
@@ -182,14 +182,14 @@ function CloudinaryImagePickerField({
       >
         <Text
           style={{
-            fontFamily: "Manrope_700Bold",
+            fontFamily: "Roboto_700Bold",
             color: t.colors.textPrimary,
             marginRight: 6,
           }}
         >
           {label}
         </Text>
-        <Text style={{ color: t.colors.textSecondary, fontSize: 12 }}>
+        <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>
           ({value.length}/{max})
         </Text>
       </View>
@@ -198,7 +198,7 @@ function CloudinaryImagePickerField({
         {imageTiles}
       </View>
       {error && (
-        <Text style={{ color: t.colors.error, fontSize: 12, marginTop: 6 }}>
+        <Text style={{ color: t.colors.error, fontSize: 12, letterSpacing: 0.25, marginTop: 6 }}>
           {error}
         </Text>
       )}

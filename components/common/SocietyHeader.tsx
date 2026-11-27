@@ -22,11 +22,10 @@ export default function SocietyHeader() {
       <View style={{ marginBottom: t.spacing.m }}>
         <Text
           style={{
-            fontSize: 12,
-            fontFamily: "Manrope_500Medium",
+            fontSize: 12, letterSpacing: 0.25,
+            fontFamily: "Roboto_400Regular",
             color: t.colors.textSecondary,
             marginBottom: t.spacing.xs,
-            letterSpacing: 0.5,
           }}
         >
           YOUR SOCIETY
@@ -42,8 +41,8 @@ export default function SocietyHeader() {
         >
           <Text
             style={{
-              fontSize: 18,
-              fontFamily: "Manrope_700Bold",
+              fontSize: 18, letterSpacing: 0.25,
+              fontFamily: "Roboto_700Bold",
               flex: 1,
             }}
             numberOfLines={1}

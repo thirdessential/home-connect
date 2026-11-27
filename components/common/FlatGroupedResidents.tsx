@@ -65,9 +65,9 @@ const FlatGroupedResidents: React.FC<Props> = ({ residents, towerList = [], show
     return (
       <View style={{ margin: 20, alignItems: "center", padding: 40, borderWidth: 1, borderStyle: "dashed", borderColor: theme.colors.border, borderRadius: 18 }}>
         <Ionicons name="people-outline" size={28} color={theme.colors.textSecondary} />
-        <Text style={{ marginTop: 10, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>{emptyTitle}</Text>
+        <Text style={{ marginTop: 10, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary }}>{emptyTitle}</Text>
         {emptySubtitle ? (
-          <Text style={{ marginTop: 4, fontSize: 13, color: theme.colors.textSecondary, textAlign: "center" }}>{emptySubtitle}</Text>
+          <Text style={{ marginTop: 4, fontSize: 12, letterSpacing: 0.25, color: theme.colors.textSecondary, textAlign: "center" }}>{emptySubtitle}</Text>
         ) : null}
       </View>
     );
@@ -77,7 +77,7 @@ const FlatGroupedResidents: React.FC<Props> = ({ residents, towerList = [], show
     <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
       {groups.map(({ flat, items }) => (
         <View key={flat} style={{ marginBottom: 18 }}>
-          <Text style={{ fontSize: 16, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary, marginBottom: 8, marginLeft: 4 }}>
+          <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary, marginBottom: 8, marginLeft: 4 }}>
             {flat}
           </Text>
           <View
@@ -114,12 +114,12 @@ const FlatGroupedResidents: React.FC<Props> = ({ residents, towerList = [], show
                   />
                   <View style={{ flex: 1 }}>
                     {type ? (
-                      <Text style={{ fontSize: 12, fontFamily: "Manrope_600SemiBold", color: theme.colors.brand }}>{type}</Text>
+                      <Text style={{ fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: theme.colors.brand }}>{type}</Text>
                     ) : null}
-                    <Text style={{ fontSize: 15, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>{u.fullName}</Text>
-                    {prof ? <Text style={{ fontSize: 13, color: theme.colors.textSecondary, marginTop: 1 }}>{prof}</Text> : null}
+                    <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary }}>{u.fullName}</Text>
+                    {prof ? <Text style={{ fontSize: 12, letterSpacing: 0.25, color: theme.colors.textSecondary, marginTop: 1 }}>{prof}</Text> : null}
                     {showTower && towerName(u) ? (
-                      <Text style={{ fontSize: 13, color: theme.colors.textSecondary, marginTop: 1 }}>Tower {towerName(u)}</Text>
+                      <Text style={{ fontSize: 12, letterSpacing: 0.25, color: theme.colors.textSecondary, marginTop: 1 }}>Tower {towerName(u)}</Text>
                     ) : null}
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />

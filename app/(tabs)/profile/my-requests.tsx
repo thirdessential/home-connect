@@ -107,7 +107,7 @@ const RequestGridCard = memo(function RequestGridCard({
             opacity: 0.9,
           }}
         >
-          <Text style={{ color: "#fff", fontSize: 11, fontFamily: "Manrope_700Bold" }}>
+          <Text style={{ color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" }}>
             {chip}
           </Text>
         </View>
@@ -117,8 +117,8 @@ const RequestGridCard = memo(function RequestGridCard({
         <Text
           numberOfLines={2}
           style={{
-            fontSize: 14,
-            fontFamily: "Manrope_700Bold",
+            fontSize: 15, letterSpacing: 0.25,
+            fontFamily: "Roboto_700Bold",
             color: "#1f2937",
             height: 30,
           }}
@@ -145,7 +145,7 @@ const RequestGridCard = memo(function RequestGridCard({
           }}
         >
           {sellingPrice ? (
-            <Text style={{ fontWeight: "800", fontFamily: "Manrope_800ExtraBold", color: "#0f172a" }}>
+            <Text style={{fontFamily: "Roboto_700Bold", color: "#0f172a" }}>
               {COMMON_CONSTANTS.CURRENCY} {sellingPrice}
               {item?.unit ? ` / ${item.unit}` : ""}
             </Text>
@@ -481,7 +481,7 @@ export default function MyRequestsScreen() {
       }}
     >
       <View style={{}}>
-        <Text style={{ fontFamily: "Manrope_700Bold", fontSize: 24, padding: 16 }}>
+        <Text style={{ fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, padding: 16 }}>
           My Requests
         </Text>
       </View>
@@ -665,13 +665,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#374151",
     marginBottom: 8,
   },
   emptySubtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#6B7280",
     textAlign: "center",
     paddingHorizontal: 20,

@@ -15,8 +15,10 @@ import type {
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Platform, Text, View } from "react-native";
 import ImageSourceSheet from "./ImageSourceSheet";
+import CropScreen from "./CropScreen";
+import type { CropOption, PickedAsset } from "@/types/imageUpload.type";
 
-type Step = "idle" | "source" | "picking" | "uploading";
+type Step = "idle" | "source" | "picking" | "crop" | "uploading";
 
 type ContextValue = { openImageUploader: OpenImageUploader };
 
@@ -38,6 +40,8 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
   const [options, setOptions] = useState<OpenImageUploaderOptions>({});
   // Source the user chose, launched only AFTER the sheet has really closed.
   const [pendingSource, setPendingSource] = useState<ImageSourceKind | null>(null);
+
+  const [cropAsset, setCropAsset] = useState<PickedAsset | null>(null);
 
   const resolverRef = useRef<((v: ImageUploadOutcome) => void) | null>(null);
   const optionsRef = useRef<OpenImageUploaderOptions>({});
@@ -88,14 +92,50 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
     setStep("picking");
   }, []);
 
+  // Everything after the (optional) crop: hand back the file or upload it.
+  const finish = useCallback(
+    async (asset: PickedAsset, ratio: CropRatioKey) => {
+      const o = optionsRef.current;
+      const result: ImageUploadResult = {
+        uri: asset.uri,
+        width: asset.width,
+        height: asset.height,
+        ratio,
+      };
+
+      if (o.upload === false) {
+        o.onUploadSuccess?.(result);
+        settle(result);
+        return;
+      }
+
+      // Only the picker's returned (cropped) file is ever uploaded.
+      setStep("uploading");
+      try {
+        const url = await uploadToBackend(asset.uri);
+        const uploaded: ImageUploadResult = { ...result, url };
+        o.onUploadSuccess?.(uploaded);
+        settle(uploaded);
+      } catch {
+        const message = "Upload failed. Please check your connection and try again.";
+        o.onError?.({ code: "upload_failed", message });
+        showToast(message, "error");
+        // Resolve with the local file and no url — callers already treat that as a failed upload.
+        settle(result);
+      }
+    },
+    [settle, showToast],
+  );
+
   const runPicker = useCallback(
     async (source: ImageSourceKind) => {
       const o = optionsRef.current;
       const outcome = await pickRawImage(source, {
-        // Verification documents are never cropped.
-        edit: !o.skipCrop,
+        // Cropping is done by the in-app CropScreen (ratio selector); the OS editor is never used.
+        edit: false,
         ratio: o.defaultAspectRatio ?? o.aspectRatios?.[0],
-        quality: o.quality ?? DEFAULTS.quality,
+        // Full quality here — the crop step applies the single JPEG compression.
+        quality: 1,
       });
 
       if (outcome.status === "denied") {
@@ -124,35 +164,15 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
         return;
       }
 
-      const result: ImageUploadResult = {
-        uri: asset.uri,
-        width: asset.width,
-        height: asset.height,
-        ratio: (o.defaultAspectRatio ?? o.aspectRatios?.[0] ?? "1:1") as CropRatioKey,
-      };
-
-      if (o.upload === false) {
-        o.onUploadSuccess?.(result);
-        settle(result);
+      if (o.skipCrop) {
+        // Verification documents: never cropped.
+        void finish(asset, "1:1");
         return;
       }
-
-      // Only the picker's returned (cropped) file is ever uploaded.
-      setStep("uploading");
-      try {
-        const url = await uploadToBackend(asset.uri);
-        const uploaded: ImageUploadResult = { ...result, url };
-        o.onUploadSuccess?.(uploaded);
-        settle(uploaded);
-      } catch {
-        const message = "Upload failed. Please check your connection and try again.";
-        o.onError?.({ code: "upload_failed", message });
-        showToast(message, "error");
-        // Resolve with the local file and no url — callers already treat that as a failed upload.
-        settle(result);
-      }
+      setCropAsset(asset);
+      setStep("crop");
     },
-    [fail, settle, showToast],
+    [fail, settle, finish],
   );
 
   // Launch the native picker once the sheet has unmounted and its dismiss
@@ -179,6 +199,16 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
     settle({ removed: true });
   }, [settle]);
 
+  // Single allowed ratio = mandatory (locked). Otherwise offer All / 1:1 / 4:5 / 16:9 (+ the caller's default if it is another ratio).
+  const [cropRatios, cropInitial] = useMemo<[CropOption[], CropOption]>(() => {
+    const allowed = options.aspectRatios ?? [];
+    const def = (options.defaultAspectRatio ?? allowed[0] ?? "1:1") as CropRatioKey;
+    if (allowed.length === 1) return [[allowed[0]], allowed[0]];
+    const list: CropOption[] = ["free", "1:1", "4:5", "16:9"];
+    if (!list.includes(def)) list.push(def);
+    return [list, def];
+  }, [options.aspectRatios, options.defaultAspectRatio]);
+
   const value = useMemo(() => ({ openImageUploader }), [openImageUploader]);
 
   return (
@@ -193,6 +223,28 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
         onRemove={handleRemove}
         onClose={cancel}
       />
+
+      {cropAsset && step === "crop" ? (
+        <CropScreen
+          visible
+          uri={cropAsset.uri}
+          width={cropAsset.width}
+          height={cropAsset.height}
+          ratios={cropRatios}
+          initial={cropInitial}
+          quality={options.quality ?? DEFAULTS.quality}
+          maxDimension={options.maxDimension ?? 1440}
+          onCancel={() => {
+            // Nothing is uploaded and the original is untouched.
+            setCropAsset(null);
+            setStep("source");
+          }}
+          onDone={(r) => {
+            setCropAsset(null);
+            void finish({ uri: r.uri, width: r.width, height: r.height, mimeType: "image/jpeg" }, r.ratio);
+          }}
+        />
+      ) : null}
 
       <Modal visible={step === "uploading"} transparent animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.45)" }}>

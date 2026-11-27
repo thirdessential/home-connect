@@ -53,7 +53,7 @@ export default function TextArea({
           }}
           pointerEvents="none"
         >
-          <Text style={{ fontSize: 12, fontFamily: "Manrope_600SemiBold", color: labelColor }}>
+          <Text style={{ fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: labelColor }}>
             {label}
           </Text>
         </View>
@@ -91,7 +91,7 @@ export default function TextArea({
             style={{
               flex: 1,
               color: error ? t.colors.error : t.colors.textSecondary,
-              fontSize: 12,
+              fontSize: 12, letterSpacing: 0.25,
               paddingHorizontal: 5,
             }}
             numberOfLines={2}
@@ -100,7 +100,7 @@ export default function TextArea({
           </Text>
         )}
         {typeof maxLength === "number" && (
-          <Text style={{ color: t.colors.textSecondary, fontSize: 12 }}>
+          <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>
             {value.length}/{maxLength}
           </Text>
         )}

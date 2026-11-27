@@ -87,8 +87,8 @@ export default function SelectField({
           <Text
             numberOfLines={1}
             style={{
-              fontSize: 12,
-              fontFamily: "Manrope_600SemiBold",
+              fontSize: 12, letterSpacing: 0.25,
+              fontFamily: "Roboto_700Bold",
               color: textSecondary,
             }}
           >
@@ -120,7 +120,7 @@ export default function SelectField({
               style={{
                 flex: 1,
                 color: selected ? textPrimary : textSecondary,
-                fontWeight: selected ? "600" : "400",
+                fontFamily: selected ? "Roboto_700Bold" : "Roboto_400Regular",
               }}
             >
               {selected ?? placeholder}
@@ -185,7 +185,7 @@ export default function SelectField({
                     <Text
                       style={{
                         color: isSel ? t.colors.primaryStrong : textPrimary,
-                        fontWeight: isSel ? "700" : "500",
+                        fontFamily: isSel ? "Roboto_700Bold" : "Roboto_400Regular",
                       }}
                     >
                       {item.name}
@@ -200,7 +200,7 @@ export default function SelectField({
               onPress={() => setOpen(false)}
               style={{ alignSelf: "center", marginTop: 12, padding: 8 }}
             >
-              <Text style={{ color: textSecondary, fontFamily: "Manrope_600SemiBold" }}>
+              <Text style={{ color: textSecondary, fontFamily: "Roboto_700Bold" }}>
                 Close
               </Text>
             </TouchableOpacity>

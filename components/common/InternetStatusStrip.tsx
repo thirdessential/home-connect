@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   },
   text: {
     color: "#fff",
-    fontSize: 12,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
 });

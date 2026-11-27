@@ -64,7 +64,7 @@ const TextField = forwardRef<TextFieldHandle, TextFieldProps>(
       size === "sm" ? t.spacing.xs : size === "lg" ? t.spacing.m : t.spacing.s;
     const padH =
       size === "sm" ? t.spacing.s : size === "lg" ? t.spacing.xl : t.spacing.m;
-    const font = size === "sm" ? 14 : size === "lg" ? 16 : 15;
+    const font = 15;
     const icon = size === "sm" ? 16 : size === "lg" ? 20 : 18;
 
     const bg = variant === "filled" ? t.colors.surfaceAlt : t.colors.surface;
@@ -165,8 +165,8 @@ const TextField = forwardRef<TextFieldHandle, TextFieldProps>(
               <Text
                 style={{
                   color: error ? t.colors.error : t.colors.textSecondary,
-                  fontSize: 12,
-                  fontFamily: "Manrope_600SemiBold",
+                  fontSize: 12, letterSpacing: 0.25,
+                  fontFamily: "Roboto_700Bold",
                 }}
               >
                 {label}
@@ -218,7 +218,7 @@ const TextField = forwardRef<TextFieldHandle, TextFieldProps>(
             <Text
               style={{
                 color: error ? t.colors.error : t.colors.textSecondary,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
                 flex: 1,
               }}
             >
@@ -238,7 +238,7 @@ const TextField = forwardRef<TextFieldHandle, TextFieldProps>(
                     : maxLength && currentLength > maxLength * 0.9
                       ? (t.colors.warning ?? "#F59E0B")
                       : t.colors.textSecondary,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
                 marginLeft: 8,
               }}
             >

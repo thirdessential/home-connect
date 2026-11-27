@@ -88,13 +88,13 @@ const styles = StyleSheet.create({
     marginBottom: getHeight(18),
   },
   label: {
-    fontSize: getWidth(14),
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     marginBottom: getHeight(8),
   },
   optional: {
-    fontFamily: "Manrope_400Regular",
+    fontFamily: "Roboto_400Regular",
     color: TERRACE_COLORS.textMuted,
   },
   inputRow: {
@@ -115,17 +115,17 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(16),
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: TERRACE_COLORS.textDark,
     height: "100%",
   },
   helperText: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
     marginTop: getHeight(6),
   },
   errorText: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#DC2626",
     marginTop: getHeight(6),
   },

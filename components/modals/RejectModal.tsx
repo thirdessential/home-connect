@@ -120,8 +120,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   closeButton: {
     padding: 4,
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   submitButtonText: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
 });

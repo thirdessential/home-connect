@@ -63,7 +63,7 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
     try {
       await Share.share({
         title: item.title || "HomeConnect",
-        message: [item.title, item.description, buildShareUrl("event", item.mysqlEventId), "Shared via HomeConnect"].filter(Boolean).join("\n\n"),
+        message: [item.title, item.description, buildShareUrl("event", item.mysqlEventId, item.title), "Shared via HomeConnect"].filter(Boolean).join("\n\n"),
       });
     } catch {
       showToast("Couldn't open the share sheet. Please try again.", "error");
@@ -168,11 +168,11 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
           {capacity > 0 && (
             <View style={styles.progressBlock}>
               <View style={styles.progressHeader}>
-                <Text style={[styles.spotsText, { color: t.colors.textPrimary }]}>
+                <Text style={[styles.spotsText, { color: t.colors.textSecondary }]}>
                   {`${joined} spots filled`}
                 </Text>
                 {stillNeeded > 0 && (
-                  <Text style={[styles.progressHint, { color: t.colors.textPrimary }]}>
+                  <Text style={[styles.progressHint, { color: t.colors.textSecondary }]}>
                     {stillNeeded} More to Unlock
                   </Text>
                 )}
@@ -268,7 +268,7 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
               color={item.isLiked ? "#c1121f" : t.colors.textPrimary}
               fill={item.isLiked ? "#c1121f" : "none"}
             />
-            <Text style={[styles.actionCount, { color: t.colors.textPrimary }]}>{item.likeCount}</Text>
+            <Text style={[styles.actionCount, { color: t.colors.textSecondary }]}>{item.likeCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.action, styles.actionCenter]}
@@ -278,7 +278,7 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
             accessibilityLabel={`Comments, ${item.commentCount}`}
           >
             <MessageSquare size={24} strokeWidth={1.75} color={t.colors.textPrimary} />
-            <Text style={[styles.actionCount, { color: t.colors.textPrimary }]}>{item.commentCount}</Text>
+            <Text style={[styles.actionCount, { color: t.colors.textSecondary }]}>{item.commentCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.action, styles.actionEnd]}
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   heroFallbackIcon: { alignItems: "center", justifyContent: "center" },
   heroInner: { ...StyleSheet.absoluteFill, padding: 16, justifyContent: "space-between" },
   heroMore: { position: "absolute", top: 12, right: 12, padding: 4 },
-  heroTitle: { color: "#FFFFFF", fontSize: 20,  fontFamily: "Manrope_700Bold", lineHeight: 28 },
+  heroTitle: { color: "#FFFFFF", fontSize: 18, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold", lineHeight: 27 },
   heroBottom: { flexDirection: "row", alignItems: "center", gap: 8 },
   heroAuthor: { flex: 1, minWidth: 0 },
   categoryPill: {
@@ -320,8 +320,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 8,
   },
-  categoryText: { fontSize: 14, fontFamily: "Manrope_700Bold", color: "#111111" },
-  title: { fontSize: 22, fontFamily: "Manrope_800ExtraBold", lineHeight: 30 },
+  categoryText: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular", color: "#475569" },
+  title: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 27 },
 
   plainHeader: { paddingHorizontal: 16, paddingTop: 16 },
   body: { padding: 16, gap: 14 },
@@ -330,19 +330,19 @@ const styles = StyleSheet.create({
   mutedMedia: { opacity: 0.5 },
   mutedContent: { opacity: 0.6 },
   phasePill: { marginBottom: 8 },
-  plainTitle: { fontSize: 20, fontFamily: "Manrope_700Bold", lineHeight: 28 },
+  plainTitle: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 27 },
 
   metaRow: { flexDirection: "row", flexWrap: "wrap", rowGap: 6, columnGap: 16 },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
-  metaText: { fontSize: 13, fontFamily: "Manrope_400Regular" ,lineHeight: 16 },
+  metaText: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 22.5 },
 
-  description: { fontSize: 14, fontFamily: "Manrope_400Regular", lineHeight: 20 },
+  description: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 22.5 },
 
   progressBlock: { gap: 8 },
   progressHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
-  spotsText: { fontSize: 18, fontFamily: "Manrope_700Bold", lineHeight: 24 },
-  spotsCount: { fontSize: 14, fontFamily: "Manrope_700Bold" },
-  progressHint: { fontSize: 13, fontFamily: "Manrope_500Medium", flexShrink: 1, textAlign: "right" },
+  spotsText: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 22.5 },
+  spotsCount: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  progressHint: { fontSize: 15, lineHeight: 22.5, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", flexShrink: 1, textAlign: "right" },
   track: { width: "100%", height: 10, borderRadius: 999, overflow: "hidden" },
   fill: { height: 10, borderRadius: 999 },
 
@@ -350,10 +350,10 @@ const styles = StyleSheet.create({
   avatarStack: { flexDirection: "row" },
   attendeeAvatar: { width: 24, height: 24, borderRadius: 12, borderWidth: 2 },
   attendeeFallback: { alignItems: "center", justifyContent: "center" },
-  attendeeInitial: { fontSize: 12,  fontFamily: "Manrope_700Bold" },
+  attendeeInitial: { fontSize: 12, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold" },
   overlap: { marginLeft: -8 },
-  attendeeText: { flex: 1, fontSize: 12, fontFamily: "Manrope_500Medium", lineHeight: 16 },
-  seeAll: { fontSize: 12,  fontFamily: "Manrope_600SemiBold" },
+  attendeeText: { flex: 1, fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 22.5 },
+  seeAll: { fontSize: 12, letterSpacing: 0.25, lineHeight: 18, fontFamily: "Roboto_400Regular" },
 
   cta: {
     height: 52,
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  ctaText: { fontSize: 18,  fontFamily: "Manrope_600SemiBold" },
+  ctaText: { fontSize: 18, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold" },
 
   footer: {
     flexDirection: "row",
@@ -376,5 +376,5 @@ const styles = StyleSheet.create({
   actionStart: { justifyContent: "flex-start" },
   actionCenter: { justifyContent: "center" },
   actionEnd: { justifyContent: "flex-end" },
-  actionCount: { fontSize: 16, fontFamily: "Manrope_500Medium" },
+  actionCount: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
 });

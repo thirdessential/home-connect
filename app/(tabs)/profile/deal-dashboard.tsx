@@ -281,7 +281,7 @@ const RequestCard = memo(
               },
             ]}
           >
-            <Text style={{ color: "#EF4444", fontSize: 11, fontFamily: "Manrope_700Bold" }}>
+            <Text style={{ color: "#EF4444", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" }}>
               Rejected
             </Text>
           </View>
@@ -1059,13 +1059,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   eventListTitle: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
   },
   eventListPrice: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 8,
   },
   eventListProgressSection: {
@@ -1084,8 +1084,8 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   eventListProgressText: {
-    fontSize: 12,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
   detailContainer: {
     flex: 1,
@@ -1115,17 +1115,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   eventTitle: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
   },
   eventPrice: {
-    fontSize: 20,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
   },
   eventGoal: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   progressSection: {
     marginTop: 8,
@@ -1137,13 +1137,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   progressLabel: {
-    fontSize: 11,
-    fontFamily: "Manrope_600SemiBold",
-    letterSpacing: 0.5,
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   progressValue: {
-    fontSize: 13,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   statsGrid: {
     flexDirection: "row",
@@ -1157,18 +1156,17 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   statLabel: {
-    fontSize: 11,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 8,
-    letterSpacing: 0.5,
   },
   statValue: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
   },
   statDescription: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   tabsContainer: {
     flexDirection: "row",
@@ -1187,11 +1185,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   tabText: {
-    fontSize: 15,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
   activeTabText: {
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
   },
   requestCard: {
     padding: 12,
@@ -1211,19 +1209,19 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     color: "#fff",
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   requestInfo: {
     flex: 1,
   },
   requestName: {
-    fontSize: 15,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 2,
   },
   requestDetails: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   actionButtons: {
     flexDirection: "row",
@@ -1265,7 +1263,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   loadingText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#666",
   },
   messageContainer: {
@@ -1277,12 +1275,12 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   messageTitle: {
-    fontSize: 24,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 8,
   },
   messageText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#666",
     textAlign: "center",
     marginBottom: 24,

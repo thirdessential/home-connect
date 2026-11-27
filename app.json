@@ -67,6 +67,21 @@
               "scheme": "https",
               "host": "myterraceapp.com",
               "pathPrefix": "/poll"
+            },
+            {
+              "scheme": "https",
+              "host": "myterraceapp.com",
+              "pathPrefix": "/deal"
+            },
+            {
+              "scheme": "https",
+              "host": "myterraceapp.com",
+              "pathPrefix": "/business"
+            },
+            {
+              "scheme": "https",
+              "host": "myterraceapp.com",
+              "pathPrefix": "/service"
             }
           ],
           "category": [

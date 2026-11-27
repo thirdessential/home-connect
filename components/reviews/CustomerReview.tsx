@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   averageRating: {
     fontSize: 32,
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
     marginBottom: 4,
   },
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   reviewCount: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#6B7280",
   },
   addReviewButton: {
@@ -153,8 +153,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   addReviewButtonText: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#15803D",
   },
   reviewCard: {
@@ -171,17 +171,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   reviewerName: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
   },
   reviewDate: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#6B7280",
     marginTop: 2,
   },
   reviewComment: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     lineHeight: 18,
     color: "#1F2937",
     marginTop: 8,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
   },
   emptyStateText: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#6B7280",
     marginTop: 12,
     textAlign: "center",

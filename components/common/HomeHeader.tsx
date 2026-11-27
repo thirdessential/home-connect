@@ -136,13 +136,13 @@ const styles = StyleSheet.create({
   societyText: { flexShrink: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center" },
   societyName: {
-    fontSize: 20,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     flexShrink: 1,
   },
   societyCity: {
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     marginTop: 1,
   },
   chevron: {

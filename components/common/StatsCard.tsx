@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   // minHeight reserves space for the max 2 lines (numberOfLines={2}) so a
   // shorter title/caption doesn't leave its card shorter than a sibling
   // whose text actually wraps.
-  title: { fontSize: 14, lineHeight: 18, minHeight: 36, fontFamily: "Manrope_600SemiBold", marginTop: 2 },
-  value: { fontSize: 26, lineHeight: 30, fontFamily: "Manrope_800ExtraBold", letterSpacing: -0.5 },
-  caption: { fontFamily: "Manrope_400Regular", fontSize: 12, lineHeight: 16, minHeight: 32, marginTop: 2 },
+  title: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22, minHeight: 36, fontFamily: "Roboto_700Bold", marginTop: 2 },
+  value: { fontSize: 26, lineHeight: 30, fontFamily: "Roboto_700Bold", letterSpacing: -0.5 },
+  caption: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, lineHeight: 18, minHeight: 32, marginTop: 2 },
 });

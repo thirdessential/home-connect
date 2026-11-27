@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 16, paddingTop: 8 },
   card: { marginBottom: 16, padding: 0 },
   cardPadding: { padding: 16 },
-  sectionTitle: { fontSize: 16, fontFamily: "Manrope_700Bold", marginBottom: 10 },
+  sectionTitle: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginBottom: 10 },
   infoRow: { flexDirection: "row", alignItems: "flex-start", marginBottom: 14 },
   infoIconWrap: {
     width: 36,
@@ -361,8 +361,8 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   infoRowText: { flex: 1, paddingTop: 2 },
-  infoLabel: { fontFamily: "Manrope_600SemiBold" },
-  infoValue: { fontSize: 14, fontFamily: "Manrope_600SemiBold", lineHeight: 20, marginTop: 2 },
+  infoLabel: { fontFamily: "Roboto_700Bold" },
+  infoValue: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 22, marginTop: 2 },
   infoDivider: { height: 1, marginLeft: 48, marginBottom: 14 },
   row: { flexDirection: "row", alignItems: "center", paddingVertical: 14, paddingHorizontal: 16 },
   iconWrap: {
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 14,
   },
-  label: { flex: 1, fontSize: 15, fontFamily: "Manrope_500Medium" },
+  label: { flex: 1, fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
   divider: {
     position: "absolute",
     right: 0,

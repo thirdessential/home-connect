@@ -186,15 +186,15 @@ export default function EditQuantityModal({
       marginBottom: 12,
     },
     title: {
-      fontSize: 18,
-      fontFamily: "Manrope_600SemiBold",
+      fontSize: 18, letterSpacing: 0.25,
+      fontFamily: "Roboto_700Bold",
       color: t.colors.textPrimary,
     },
     closeButton: {
       padding: 4,
     },
     productName: {
-      fontFamily: "Manrope_400Regular", fontSize: 15,
+      fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
       color: t.colors.textSecondary,
       marginBottom: 20,
     },
@@ -216,8 +216,8 @@ export default function EditQuantityModal({
       opacity: 0.5,
     },
     quantityValue: {
-      fontSize: 20,
-      fontFamily: "Manrope_600SemiBold",
+      fontSize: 18, letterSpacing: 0.25,
+      fontFamily: "Roboto_700Bold",
       marginHorizontal: 24,
       color: t.colors.textPrimary,
       minWidth: 40,
@@ -232,8 +232,8 @@ export default function EditQuantityModal({
     },
     saveButtonText: {
       color: "#fff",
-      fontFamily: "Manrope_600SemiBold",
-      fontSize: 16,
+      fontFamily: "Roboto_700Bold",
+      fontSize: 15, letterSpacing: 0.25,
     },
     cancelButton: {
       borderRadius: 8,
@@ -245,8 +245,8 @@ export default function EditQuantityModal({
     },
     cancelButtonText: {
       color: t.colors.textPrimary,
-      fontFamily: "Manrope_500Medium",
-      fontSize: 16,
+      fontFamily: "Roboto_400Regular",
+      fontSize: 15, letterSpacing: 0.25,
     },
     successIconCircle: {
       width: 64,
@@ -269,14 +269,14 @@ export default function EditQuantityModal({
       marginVertical: 20,
     },
     statusTitle: {
-      fontSize: 20,
-      fontFamily: "Manrope_700Bold",
+      fontSize: 18, letterSpacing: 0.25,
+      fontFamily: "Roboto_700Bold",
       color: t.colors.textPrimary,
       textAlign: "center",
       marginBottom: 8,
     },
     statusMessage: {
-      fontFamily: "Manrope_400Regular", fontSize: 15,
+      fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
       color: t.colors.textSecondary,
       textAlign: "center",
       marginBottom: 24,
@@ -299,12 +299,12 @@ export default function EditQuantityModal({
     },
     priceLabel: {
       color: t.colors.textSecondary,
-      fontFamily: "Manrope_400Regular", fontSize: 14,
+      fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     },
     priceValue: {
       color: t.colors.textPrimary,
-      fontSize: 16,
-      fontFamily: "Manrope_700Bold",
+      fontSize: 15, letterSpacing: 0.25,
+      fontFamily: "Roboto_700Bold",
     },
   });
 
@@ -397,9 +397,9 @@ export default function EditQuantityModal({
                       style={{
                         textAlign: "center",
                         color: "#E28743",
-                        fontSize: 14,
+                        fontSize: 15, letterSpacing: 0.25,
                         marginBottom: 16,
-                        fontFamily: "Manrope_600SemiBold",
+                        fontFamily: "Roboto_700Bold",
                       }}
                     >
                       Only {maxQuantity} units available to order
@@ -445,7 +445,7 @@ export default function EditQuantityModal({
                       </View>
                     )}
                     <View style={styles.priceRow}>
-                      <Text style={[styles.priceLabel, { fontFamily: "Manrope_700Bold" }]}>
+                      <Text style={[styles.priceLabel, { fontFamily: "Roboto_700Bold" }]}>
                         New total ({quantity})
                       </Text>
                       <Text style={styles.priceValue}>

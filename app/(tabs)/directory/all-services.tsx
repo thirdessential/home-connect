@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
   },
   listContent: {
     paddingHorizontal: 16,
@@ -358,12 +358,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   name: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 2,
   },
   category: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   rating: {
     flexDirection: "row",
@@ -372,11 +372,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   ratingValue: {
-    fontSize: 13,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   reviewCount: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   tagsRow: {
     flexDirection: "row",
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   tagText: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   actions: {
     flexDirection: "row",

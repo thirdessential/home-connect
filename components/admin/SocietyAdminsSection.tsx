@@ -270,9 +270,9 @@ export default memo(SocietyAdminsSection);
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingVertical: 12 },
-  heading: { fontSize: 18, fontFamily: "Manrope_700Bold" },
-  sub: { fontFamily: "Manrope_400Regular", fontSize: 13, marginBottom: 12 },
-  empty: { fontFamily: "Manrope_400Regular", fontSize: 14, marginVertical: 12 },
+  heading: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  sub: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginBottom: 12 },
+  empty: { fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, marginVertical: 12 },
   card: {
     flexDirection: "row",
     alignItems: "center",
@@ -283,10 +283,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   cardBody: { flex: 1 },
-  name: { fontSize: 15, fontFamily: "Manrope_600SemiBold" },
-  meta: { fontFamily: "Manrope_400Regular", fontSize: 12, marginTop: 2 },
+  name: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  meta: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginTop: 2 },
   removeBtn: { paddingVertical: 6, paddingHorizontal: 10 },
-  removeText: { color: "#DC2626", fontSize: 12, fontFamily: "Manrope_600SemiBold" },
+  removeText: { color: "#DC2626", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   addBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -296,10 +296,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: 4,
   },
-  addText: { color: "#fff", fontSize: 15, fontFamily: "Manrope_600SemiBold" },
+  addText: { color: "#fff", fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   searchWrap: { paddingHorizontal: 16, paddingTop: 8 },
   searchBox: { flexDirection: "row", alignItems: "center", borderRadius: 12, paddingVertical: 10, paddingHorizontal: 10 },
-  searchInput: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: 14 },
+  searchInput: { flex: 1, fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25 },
   row: {
     flexDirection: "row",
     alignItems: "center",

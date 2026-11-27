@@ -468,8 +468,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   headerTitle: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   content: {
     flexGrow: 0,
@@ -479,8 +479,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 12,
   },
   itemInfo: {
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   itemText: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     flex: 1,
   },
   reasonButton: {
@@ -519,8 +519,8 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   reasonLabel: {
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     flex: 1,
   },
   infoBanner: {
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   infoText: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     flex: 1,
     lineHeight: 18,
   },
@@ -551,16 +551,16 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   successTitle: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 8,
     textAlign: "center",
   },
   successMessage: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     textAlign: "center",
     paddingHorizontal: 24,
-    lineHeight: 20,
+    lineHeight: 22,
   },
   footer: {
     flexDirection: "row",

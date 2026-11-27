@@ -102,8 +102,8 @@ const PostCard = React.memo(function PostCard({
 
   const contentStyle = React.useMemo(
     () => ({
-      fontSize: 16,
-      lineHeight: 24,
+      fontSize: 15, letterSpacing: 0.25,
+      lineHeight: 22,
       color: t.colors.textPrimary,
       paddingTop: 10,
       marginBottom: 0,
@@ -113,8 +113,8 @@ const PostCard = React.memo(function PostCard({
 
   const titleStyle = React.useMemo(
     () => ({
-      fontSize: 16,
-      fontWeight: "700" as const, fontFamily: "Manrope_700Bold" as const,
+      fontSize: 15, letterSpacing: 0.25,
+fontFamily: "Roboto_700Bold" as const,
       color: t.colors.textPrimary,
       marginTop: images.length ? 12 : 8,
     }),
@@ -190,7 +190,7 @@ const PostCard = React.memo(function PostCard({
     try {
       await Share.share({
         title: postData?.title || "Post from HomeConnect",
-        message: [postData?.title, postData?.content, buildShareUrl("post", postData?._id), "Shared via HomeConnect"]
+        message: [postData?.title, postData?.content, buildShareUrl("post", postData?._id, postData?.title), "Shared via HomeConnect"]
           .filter(Boolean)
           .join("\n\n"),
       });
@@ -307,7 +307,7 @@ const PostCard = React.memo(function PostCard({
                 paddingVertical: 3,
               }}
             >
-              <Text style={{ color: "#fff", fontSize: 12, fontFamily: "Manrope_600SemiBold" }}>
+              <Text style={{ color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" }}>
                 {imageIndex + 1}/{images.length}
               </Text>
             </View>
@@ -324,7 +324,7 @@ const PostCard = React.memo(function PostCard({
             {!expanded && isLongContent && (
               <Text
                 onPress={() => setExpanded(true)}
-                style={{ color: t.colors.primary, fontFamily: "Manrope_600SemiBold" }}
+                style={{ color: t.colors.primary, fontFamily: "Roboto_700Bold" }}
               >
                 See more
               </Text>
@@ -348,7 +348,7 @@ const PostCard = React.memo(function PostCard({
             }}
           >
             <Ionicons name="lock-closed" size={14} color="#B45309" />
-            <Text style={{ flex: 1, fontSize: 13, color: "#92400E", fontFamily: "Manrope_500Medium" }}>
+            <Text style={{ flex: 1, fontSize: 12, letterSpacing: 0.25, color: "#92400E", fontFamily: "Roboto_400Regular" }}>
               Verify to see who posted this and join the conversation.
             </Text>
           </TouchableOpacity>
@@ -360,12 +360,12 @@ const PostCard = React.memo(function PostCard({
             <LikeButton feedId={postData?._id || postData?.id} likes={postData?.likes} size={18} showCount={false} onBeforeLike={handleGatedAction} />
             <TouchableOpacity onPress={handleCommentPress} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Ionicons name="chatbubble-outline" size={18} color={t.colors.textSecondary} />
-              <Text style={{ color: t.colors.textSecondary, fontSize: 13 }}>{postData?.comments?.length || 0}</Text>
+              <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>{postData?.comments?.length || 0}</Text>
             </TouchableOpacity>
           </View>
           <TouchableOpacity onPress={handleShare} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Ionicons name="share-social-outline" size={18} color={t.colors.textSecondary} />
-            <Text style={{ color: t.colors.textSecondary, fontSize: 13 }}>Share</Text>
+            <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>Share</Text>
           </TouchableOpacity>
         </View>
 )}

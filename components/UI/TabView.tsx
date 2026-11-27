@@ -76,10 +76,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   tabText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#666",
   },
   activeTabText: {
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
   },
 });

@@ -62,7 +62,7 @@ function PollFeedCard({ item, onLike, onComment, onVote, onMore }: Props) {
         {!!item.description && (
           <ExpandableText
             text={item.description}
-            textStyle={[styles.footnote, { color: t.colors.textSecondary, fontSize: 13, lineHeight: 18 }]}
+            textStyle={[styles.footnote, { color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25, lineHeight: 18 }]}
             linkColor={t.colors.brand}
           />
         )}
@@ -110,7 +110,7 @@ function PollFeedCard({ item, onLike, onComment, onVote, onMore }: Props) {
                         styles.optionLabel,
                         {
                           color: t.colors.textPrimary,
-                          fontWeight: selected ? "600" : "400",
+                          fontFamily: selected ? "Roboto_700Bold" : "Roboto_400Regular",
                         },
                       ]}
                       numberOfLines={1}
@@ -149,7 +149,7 @@ function PollFeedCard({ item, onLike, onComment, onVote, onMore }: Props) {
           isLiked={item.isLiked}
           commentCount={item.commentCount}
           shareTitle={item.title}
-          shareUrl={buildShareUrl("poll", item.id)}
+          shareUrl={buildShareUrl("poll", item.id, item.title)}
           onLike={onLike}
           onComment={onComment}
         />
@@ -170,13 +170,13 @@ const styles = StyleSheet.create({
     borderColor: "#00000010"
   },
   block: { gap: 12 },
-  question: { fontSize: 16, fontFamily: "Manrope_600SemiBold", letterSpacing: -0.16, lineHeight: 22 },
+  question: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 22 },
   options: { gap: 8 },
   option: { borderRadius: 8, borderWidth: 1, padding: 12, overflow: "hidden" },
   optionFill: { position: "absolute", left: 0, top: 0, bottom: 0 },
   optionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   optionLabelWrap: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
-  optionLabel: { fontSize: 13, fontFamily: "Manrope_500Medium", lineHeight: 20, flexShrink: 1 },
-  optionPct: { fontSize: 13, fontFamily: "Manrope_700Bold", marginLeft: 8 },
-  footnote: { fontSize: 11, fontFamily: "Manrope_500Medium", lineHeight: 16 },
+  optionLabel: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 18, flexShrink: 1 },
+  optionPct: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginLeft: 8 },
+  footnote: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 18 },
 });

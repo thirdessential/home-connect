@@ -233,7 +233,7 @@ export default function CreatePostScreen() {
               <Image source={{ uri: currentUser.profilePhotoUrl }} style={styles.avatar} />
             ) : (
               <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: t.colors.brandWeak }]}>
-                <Text style={{ color: t.colors.brandDark, fontFamily: "Manrope_700Bold" }}>
+                <Text style={{ color: t.colors.brandDark, fontFamily: "Roboto_700Bold" }}>
                   {(currentUser?.fullName || "U").slice(0, 1).toUpperCase()}
                 </Text>
               </View>
@@ -284,7 +284,7 @@ export default function CreatePostScreen() {
                 style={[styles.textArea, { color: t.colors.textPrimary }]}
               />
               {lengthError && (
-                <Text style={{ color: t.colors.error, fontSize: 12, marginTop: 4 }}>
+                <Text style={{ color: t.colors.error, fontSize: 12, letterSpacing: 0.25, marginTop: 4 }}>
                   You can't add more than 1000 characters in a post.
                 </Text>
               )}
@@ -319,7 +319,7 @@ export default function CreatePostScreen() {
                     style={[styles.chip, { borderColor: t.colors.border }]}
                   >
                     <Ionicons name="image-outline" size={16} color={t.colors.brand} />
-                    <Text style={[styles.chipText, { color: t.colors.textPrimary }]}>Photo</Text>
+                    <Text style={[styles.chipText, { color: t.colors.textSecondary }]}>Photo</Text>
                   </TouchableOpacity>
                 </View>
                 <Text style={[styles.counter, { color: t.colors.textSecondary }]}>
@@ -346,7 +346,7 @@ export default function CreatePostScreen() {
           <View style={[styles.section, { backgroundColor: t.colors.surface }]}>
             <View style={styles.dividerRow}>
               <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
-              <Text style={[styles.sectionTitle, { color: t.colors.textPrimary }]}>Do more</Text>
+              <Text style={[styles.sectionTitle, { color: "#1E3A8A" }]}>Do more</Text>
               <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
             </View>
 
@@ -367,14 +367,14 @@ export default function CreatePostScreen() {
                     <Text
                       style={[
                         styles.optionLabel,
-                        { color: t.colors.textPrimary },
+                        { color: t.colors.brand },
                       ]}
                       numberOfLines={1}
                     >
                       {opt.label}
                     </Text>
                     {disabled && (
-                      <Text style={{ color: t.colors.textSecondary, fontSize: 11, marginTop: 2 }}>
+                      <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25, marginTop: 2 }}>
                         Coming Soon
                       </Text>
                     )}
@@ -425,17 +425,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   headerBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 18, fontFamily: "Manrope_700Bold" },
+  headerTitle: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular" },
   postBtn: { marginTop: 16, alignItems: "center", paddingVertical: 14, borderRadius: 12 },
-  postBtnText: { color: "#fff", fontFamily: "Manrope_700Bold", fontSize: 16 },
+  postBtnText: { color: "#fff", fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25 },
   userRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16 },
   avatar: { width: 48, height: 48, borderRadius: 24 },
   avatarFallback: { alignItems: "center", justifyContent: "center" },
-  userName: { fontSize: 15, fontFamily: "Manrope_700Bold" },
+  userName: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular" },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 },
-  locationText: { fontFamily: "Manrope_400Regular", fontSize: 12, flexShrink: 1 },
+  locationText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, flexShrink: 1 },
   composer: { borderWidth: 1, borderRadius: 16, padding: 16, minHeight: 220 },
-  textArea: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: 16, textAlignVertical: "top" },
+  textArea: { flex: 1, fontFamily: "Roboto_400Regular", fontSize: 18, lineHeight: 27, letterSpacing: 0.25, textAlignVertical: "top" },
   imagePreview: {
     marginTop: 12,
     width: "100%",
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  retryText: { color: "#fff", fontSize: 12, fontFamily: "Manrope_600SemiBold", marginTop: 4 },
+  retryText: { color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginTop: 4 },
   removeImageBtn: { position: "absolute", top: 8, right: 8 },
   composerFooter: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 12 },
   composerActions: { flexDirection: "row", gap: 8 },
@@ -464,17 +464,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
-  chipText: { fontSize: 13, fontFamily: "Manrope_600SemiBold" },
-  counter: { fontFamily: "Manrope_400Regular", fontSize: 12 },
+  chipText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  counter: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25 },
   section: { paddingVertical: 20, paddingHorizontal: 16 },
   dividerRow: { flexDirection: "row", alignItems: "center", marginBottom: 20 },
   divider: { flex: 1, height: 1 },
-  sectionTitle: { fontSize: 14, fontFamily: "Manrope_700Bold", paddingHorizontal: 12 },
+  sectionTitle: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", paddingHorizontal: 12 },
   optionsGrid: { flexDirection: "row", justifyContent: "space-between" },
   optionItem: { flex: 1, alignItems: "center", gap: 6, marginBottom: 16 },
   optionCircle: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
-  optionLabel: { fontSize: 13, fontFamily: "Manrope_600SemiBold" },
+  optionLabel: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", textAlign: "center" },
   banner: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: 14, padding: 14 },
-  bannerTitle: { fontSize: 13, fontFamily: "Manrope_700Bold" },
-  bannerSubtitle: { fontFamily: "Manrope_400Regular", fontSize: 11, marginTop: 2 },
+  bannerTitle: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  bannerSubtitle: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginTop: 2 },
 });

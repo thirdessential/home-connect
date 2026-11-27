@@ -29,13 +29,13 @@ export default function UnderlineOTP({
             <View key={i} style={{ alignItems: "center", marginHorizontal: getWidth(8) }}>
               <Text
                 style={{
-                  fontSize: getWidth(24),
-                  fontFamily: "Manrope_600SemiBold",
+                  fontSize: 18, letterSpacing: 0.25,
+                  fontFamily: "Roboto_700Bold",
                   color: isFilled ? t.colors.textPrimary : t.colors.textSecondary,
                   width: getWidth(28),
                   textAlign: "center",
                   height: getHeight(32),
-                  lineHeight: getHeight(32),
+                  lineHeight: 27,
                 }}
               >
                 {ch}

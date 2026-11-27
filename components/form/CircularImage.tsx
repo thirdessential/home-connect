@@ -131,7 +131,7 @@ export default function CircularImage({
               }}
             >
               <Ionicons name="camera-outline" size={14} color="#fff" />
-              <Text style={{ color: "#fffefe", marginLeft: 4, fontSize: 12, fontFamily: "Manrope_500Medium" }}>
+              <Text style={{ color: "#fffefe", marginLeft: 4, fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" }}>
                 {PROFILE_CONSTANTS.PROFILE_EDIT_PHOTO}
               </Text>
             </View>

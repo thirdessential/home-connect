@@ -62,9 +62,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     flexWrap: "wrap",
     color: "#fff",
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    lineHeight: 18,
+    fontFamily: "Roboto_700Bold",
   },
   closeBtn: {
     flexShrink: 0,

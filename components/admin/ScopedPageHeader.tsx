@@ -77,11 +77,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 8 },
   iconBtn: { paddingVertical: 8 },
   text: { flex: 1 },
-  title: { fontFamily: "Manrope_600SemiBold", fontSize: 18, color: "#1F2937" },
-  sub: { fontFamily: "Manrope_400Regular", fontSize: 14, marginTop: 2 },
+  title: { fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, color: "#1F2937" },
+  sub: { fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, marginTop: 2 },
   searchBox: {
     flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 8,
     paddingHorizontal: 12, borderRadius: 12, borderWidth: 1,
   },
-  input: { flex: 1, paddingVertical: 10, fontFamily: "Manrope_400Regular", fontSize: 15 },
+  input: { flex: 1, paddingVertical: 10, fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25 },
 });

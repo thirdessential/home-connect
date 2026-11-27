@@ -57,7 +57,7 @@ export default function ImagePickerField({
   };
 
   const Count = () => (
-    <Text style={{ color: t.colors.textSecondary, fontSize: 12 }}>
+    <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>
       ({value.length}/{MAX})
     </Text>
   );
@@ -69,7 +69,7 @@ export default function ImagePickerField({
       >
         <Text
           style={{
-            fontFamily: "Manrope_700Bold",
+            fontFamily: "Roboto_700Bold",
             color: t.colors.textPrimary,
             marginRight: 6,
           }}
@@ -101,8 +101,8 @@ export default function ImagePickerField({
               <Text
                 style={{
                   color: t.colors.textSecondary,
-                  fontFamily: "Manrope_700Bold",
-                  fontSize: 18,
+                  fontFamily: "Roboto_700Bold",
+                  fontSize: 18, letterSpacing: 0.25,
                 }}
               >
                 ＋
@@ -110,7 +110,7 @@ export default function ImagePickerField({
               <Text
                 style={{
                   color: t.colors.textSecondary,
-                  fontSize: 12,
+                  fontSize: 12, letterSpacing: 0.25,
                   marginTop: 2,
                 }}
               >
@@ -145,7 +145,7 @@ export default function ImagePickerField({
                 }}
               >
                 <Text
-                  style={{ color: "#fff", fontSize: 12, fontFamily: "Manrope_700Bold" }}
+                  style={{ color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" }}
                 >
                   ×
                 </Text>

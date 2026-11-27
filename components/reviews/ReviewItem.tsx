@@ -33,7 +33,7 @@ export default function ReviewItem({
               justifyContent: "space-between",
             }}
           >
-            <Text style={{ color: t.colors.textPrimary, fontFamily: "Manrope_700Bold" }}>
+            <Text style={{ color: t.colors.textPrimary, fontFamily: "Roboto_700Bold" }}>
               {review.userName || "Anonymous"}
             </Text>
             <Stars value={review.rating ?? 0} />
@@ -42,7 +42,7 @@ export default function ReviewItem({
             <Text
               style={{
                 color: t.colors.textSecondary,
-                fontSize: 12,
+                fontSize: 12, letterSpacing: 0.25,
                 marginTop: 2,
               }}
             >

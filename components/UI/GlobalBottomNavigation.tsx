@@ -49,7 +49,7 @@ function TabItem({
   // Spec colors in light mode; dark mode keeps the theme tokens so the icons stay visible.
   const color = t.isDark
     ? active ? t.colors.textPrimary : t.colors.textSecondary
-    : active ? "#000000" : "#666666b2";
+    : active ? "#000000" : "#475569";
   const Icon = TAB_ICONS[item.key];
 
   // Light press feedback (scale) on top of the active-tab lift.
@@ -77,11 +77,14 @@ function TabItem({
       </Animated.View>
 
       <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
         style={{
-          ...t.typography.caption,
+          ...t.typography.body,
           color,
-          fontFamily: "Manrope_700Bold",
-          marginTop: 4,
+          fontFamily: active ? "Roboto_700Bold" : "Roboto_400Regular",
+          marginTop: 2,
         }}
       >
         {item.label}
@@ -239,7 +242,7 @@ const GlobalBottomNavigation = memo(function GlobalBottomNavigation({
               size={18}
               color="#fff"
             />
-            <Text style={{ color: "#fff", fontSize: 12, fontFamily: "Manrope_700Bold" }}>
+            <Text style={{ color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" }}>
               {banner.online ? "Internet Connected" : "No Internet Connection"}
             </Text>
           </View>

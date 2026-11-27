@@ -138,12 +138,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   textWrap: { flex: 1, minWidth: 0 },
-  title: { fontSize: getWidth(12), fontFamily: "Manrope_600SemiBold", color: TERRACE_COLORS.textMuted },
-  address: { fontSize: getWidth(14), fontFamily: "Manrope_600SemiBold", color: TERRACE_COLORS.textDark, marginTop: 1 },
-  muted: { fontFamily: "Manrope_400Regular", fontSize: getWidth(13), color: TERRACE_COLORS.textMuted },
+  title: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: TERRACE_COLORS.textMuted },
+  address: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: TERRACE_COLORS.textDark, marginTop: 1 },
+  muted: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: TERRACE_COLORS.textMuted },
   detectRow: { flexDirection: "row", alignItems: "center", gap: getWidth(8), marginTop: 2 },
   change: { paddingVertical: 4, paddingHorizontal: 4 },
-  changeText: { fontSize: getWidth(13), fontFamily: "Manrope_600SemiBold", color: TERRACE_COLORS.orange },
+  changeText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: TERRACE_COLORS.orange },
   retry: { alignSelf: "flex-start", marginTop: getHeight(6), marginLeft: getWidth(44) },
   editRow: { flexDirection: "row", alignItems: "center", gap: getWidth(8), marginTop: getHeight(10) },
   input: {
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     borderRadius: getWidth(10),
     paddingHorizontal: getWidth(12),
     paddingVertical: getHeight(8),
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: TERRACE_COLORS.textDark,
   },
   searchBtn: {
@@ -165,5 +165,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: getWidth(12),
     paddingVertical: getHeight(9),
   },
-  searchText: { color: "#fff", fontSize: getWidth(13), fontFamily: "Manrope_600SemiBold" },
+  searchText: { color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
 });

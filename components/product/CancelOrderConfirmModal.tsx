@@ -64,24 +64,24 @@ export default function CancelOrderConfirmModal({
       marginBottom: 20,
     },
     title: {
-      fontSize: 18,
-      fontFamily: "Manrope_700Bold",
+      fontSize: 18, letterSpacing: 0.25,
+      fontFamily: "Roboto_700Bold",
       color: t.colors.textPrimary,
       marginBottom: 8,
       textAlign: "center",
     },
     message: {
-      fontFamily: "Manrope_400Regular", fontSize: 14,
+      fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
       color: t.colors.textSecondary,
       textAlign: "center",
       marginBottom: 6,
     },
     details: {
-      fontSize: 13,
+      fontSize: 12, letterSpacing: 0.25,
       color: t.colors.textSecondary,
       textAlign: "center",
       marginBottom: 24,
-      fontFamily: "Manrope_500Medium",
+      fontFamily: "Roboto_400Regular",
     },
     buttonContainer: {
       width: "100%",
@@ -95,8 +95,8 @@ export default function CancelOrderConfirmModal({
     },
     confirmButtonText: {
       color: "#fff",
-      fontFamily: "Manrope_600SemiBold",
-      fontSize: 16,
+      fontFamily: "Roboto_700Bold",
+      fontSize: 15, letterSpacing: 0.25,
     },
     cancelButton: {
       borderRadius: 8,
@@ -107,8 +107,8 @@ export default function CancelOrderConfirmModal({
     },
     cancelButtonText: {
       color: t.colors.textPrimary,
-      fontFamily: "Manrope_500Medium",
-      fontSize: 16,
+      fontFamily: "Roboto_400Regular",
+      fontSize: 15, letterSpacing: 0.25,
     },
   });
 

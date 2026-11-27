@@ -9,6 +9,9 @@
 /** Aspect ratios the crop screen can offer. */
 export type CropRatioKey = "1:1" | "4:3" | "4:5" | "16:9" | "9:16";
 
+/** Crop screen options: a fixed ratio or unrestricted ("free"). */
+export type CropOption = CropRatioKey | "free";
+
 /** Where the raw image comes from. */
 export type ImageSourceKind = "camera" | "library";
 

@@ -76,33 +76,33 @@ export default function DirectoryHome() {
   }, [societyId, fetchBusinessBySocietyId, getAllApprovedDailyServices]);
 
   // Memoize the mapped business data to prevent unnecessary recalculations
-  // const mappedBusinessData = useMemo<ServiceProvider[]>(() => {
-  //   if (!businessList || !Array.isArray(businessList)) {
-  //     return [];
-  //   }
-  //   const approvedBusinesses = businessList.filter(
-  //     (business) =>
-  //       getVerificationStatus(business, "business") ===
-  //       verificationStatus.APPROVED,
-  //   );
+  const mappedBusinessData = useMemo<ServiceProvider[]>(() => {
+    if (!businessList || !Array.isArray(businessList)) {
+      return [];
+    }
+    const approvedBusinesses = businessList.filter(
+      (business) =>
+        getVerificationStatus(business, "business") ===
+        verificationStatus.APPROVED,
+    );
 
-  //   return approvedBusinesses.map(
-  //     (business: any): ServiceProvider => ({
-  //       businessPhone: business.businessPhone,
-  //       catalogue: business.catalogue || [],
-  //       category: business.category,
-  //       city: business.city,
-  //       completeAddress: business.completeAddress,
-  //       createdAt: business.createdAt,
-  //       id: business._id || business.id,
-  //       name: business.title || business.name || "Business",
-  //       rating: parseFloat(business.rating) || 4.5,
-  //       reviewCount: business.reviewCount || 0,
-  //       imageUrl: buildImageUrl(business.images?.[0] || business.imageUrl),
-  //       productType: "business",
-  //     }),
-  //   );
-  // }, [businessList]);
+    return approvedBusinesses.map(
+      (business: any): ServiceProvider => ({
+        businessPhone: business.businessPhone,
+        catalogue: business.catalogue || [],
+        category: business.category,
+        city: business.city,
+        completeAddress: business.completeAddress,
+        createdAt: business.createdAt,
+        id: business._id || business.id,
+        name: business.title || business.name || "Business",
+        rating: parseFloat(business.rating) || 4.5,
+        reviewCount: business.reviewCount || 0,
+        imageUrl: buildImageUrl(business.images?.[0] || business.imageUrl),
+        productType: "business",
+      }),
+    );
+  }, [businessList]);
 
   const { dailyHelpData, professionalServicesData } = useMemo<{
     dailyHelpData: ServiceProvider[];
@@ -136,12 +136,12 @@ export default function DirectoryHome() {
   }, [serviceList]);
 
   // View all handlers for each category
-  // const handleViewAllBusinesses = useCallback(() => {
-  //   router.push({
-  //     pathname: "/(tabs)/directory/all-services",
-  //     params: { type: "business" },
-  //   });
-  // }, [router]);
+  const handleViewAllBusinesses = useCallback(() => {
+    router.push({
+      pathname: "/(tabs)/directory/all-services",
+      params: { type: "business" },
+    });
+  }, [router]);
 
   const handleViewAllProfessionalServices = useCallback(() => {
     router.push({
@@ -167,10 +167,10 @@ export default function DirectoryHome() {
     >
       {/* Fixed Header (non-scrollable) */}
       <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }}>
-        <Text style={{ fontFamily: "Manrope_800ExtraBold", fontSize: 24, color: t.colors.textPrimary }}>
+        <Text style={{ fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, color: t.colors.textPrimary }}>
           Directory
         </Text>
-        <Text style={{ fontSize: 14, fontFamily: "Manrope_400Regular", color: t.colors.textSecondary, marginTop: 2 }}>
+        <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", color: t.colors.textSecondary, marginTop: 2 }}>
           Services and businesses in your society
         </Text>
       </View>
@@ -217,12 +217,12 @@ export default function DirectoryHome() {
               onViewAll={handleViewAllDailyHelp}
             />
 
-            {/* <Text style={styles.sectionLabel(t)}>BUSINESS</Text>
+            <Text style={styles.sectionLabel(t)}>BUSINESS</Text>
             <ServiceProviderCarousel
               title="Local Businesses"
               data={mappedBusinessData.slice(0, 5)}
               onViewAll={handleViewAllBusinesses}
-            /> */}
+            />
           </>
         )}
 
@@ -235,9 +235,8 @@ export default function DirectoryHome() {
 
 const styles = {
   sectionLabel: (t: ReturnType<typeof useTheme>) => ({
-    fontSize: 13,
-    fontFamily: "Manrope_700Bold" as const,
-    letterSpacing: 0.6,
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold" as const,
     color: t.colors.textSecondary,
     marginTop: 12,
     marginBottom: 4,

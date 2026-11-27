@@ -1,4 +1,4 @@
-import { Get, Patch } from "@/lib/httpMethods";
+import { Delete, Get, Patch } from "@/lib/httpMethods";
 import { create } from "zustand";
 
 export type AppNotification = {
@@ -21,11 +21,15 @@ type NotificationStore = {
     add: (n: Omit<AppNotification, "read" | "id"> & { id?: string }) => void;
     markRead: (id: string) => Promise<void>;
     markAllRead: () => Promise<void>;
+    /** Optimistic dismiss; resolves false (and restores the row) if the API fails. */
+    remove: (id: string) => Promise<boolean>;
 };
 
 // Bumped by clear() so a fetch that started under the previous account cannot
 // repopulate the list after logout or an account switch.
 let epoch = 0;
+// Ids with an in-flight DELETE — blocks duplicate requests from rapid swipes.
+const removing = new Set<string>();
 
 // Backend (GET/PATCH /api/notification/user...) is now the source of truth.
 // `add` only gives immediate UI feedback for a just-arrived push; the next
@@ -95,6 +99,34 @@ export const useNotificationStore = create<NotificationStore>()((set, get) => ({
             await Patch("/api/notification/user/read-all", {});
         } catch {
             set({ items: prev });
+        }
+    },
+
+    remove: async (id) => {
+        if (removing.has(id)) return true;
+        const startedAt = epoch;
+        const prev = get().items;
+        const index = prev.findIndex((i) => i.id === id);
+        if (index === -1) return true;
+        const removed = prev[index];
+        removing.add(id);
+        set({ items: prev.filter((i) => i.id !== id) });
+        try {
+            // Push-only rows that never reached the server have nothing to delete.
+            if (!removed.id.startsWith("local-")) await Delete(`/api/notification/user/${id}`);
+            return true;
+        } catch {
+            if (startedAt === epoch) {
+                set((s) => {
+                    if (s.items.some((i) => i.id === id)) return s;
+                    const items = [...s.items];
+                    items.splice(Math.min(index, items.length), 0, removed);
+                    return { items };
+                });
+            }
+            return false;
+        } finally {
+            removing.delete(id);
         }
     },
 }));

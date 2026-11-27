@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   searchIcon: { marginRight: 8 },
-  searchInput: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: 14 },
+  searchInput: { flex: 1, fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25 },
   list: { maxHeight: 420 },
   societyRow: {
     flexDirection: "row",
@@ -42,8 +42,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   societyInfo: { flex: 1 },
-  societyName: { fontSize: 15, fontFamily: "Manrope_600SemiBold" },
-  societyLocality: { fontFamily: "Manrope_400Regular", fontSize: 13, marginTop: 2 },
+  societyName: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  societyLocality: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginTop: 2 },
   empty: { padding: 24, alignItems: "center" },
 });
 

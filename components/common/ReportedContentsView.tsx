@@ -485,8 +485,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   tabLabel: {
-    fontSize: 13,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
   tabBadge: {
     borderRadius: 10,
@@ -496,8 +496,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   tabBadgeText: {
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   listContent: {
     paddingHorizontal: 16,
@@ -516,11 +516,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardTitle: {
-    fontSize: 15,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   cardSubtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     marginTop: 2,
   },
   countBadge: {
@@ -530,12 +530,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   countText: {
-    fontSize: 16,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#EF4444",
   },
   countLabel: {
-    fontFamily: "Manrope_400Regular", fontSize: 11,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#EF4444",
   },
   reasonsContainer: {
@@ -545,11 +545,10 @@ const styles = StyleSheet.create({
     borderTopColor: "#E5E7EB",
   },
   reasonsHeading: {
-    fontSize: 12,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 8,
     textTransform: "uppercase",
-    letterSpacing: 0.4,
   },
   reasonsRow: {
     flexDirection: "row",
@@ -570,6 +569,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   reasonText: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
 });

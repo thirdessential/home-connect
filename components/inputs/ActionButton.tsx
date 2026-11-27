@@ -40,7 +40,7 @@ function CTAButton({
     size === "sm" ? t.spacing.xs : size === "lg" ? t.spacing.l : t.spacing.m;
   const padH =
     size === "sm" ? t.spacing.m : size === "lg" ? t.spacing.xl : t.spacing.l;
-  const font = size === "sm" ? 14 : size === "lg" ? 16 : 15;
+  const font = size === "sm" ? 15 : 18;
   const icon = size === "sm" ? 16 : size === "lg" ? 20 : 18;
 
   const { bg, text, border } = useMemo(() => {

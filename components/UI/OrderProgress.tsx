@@ -43,8 +43,8 @@ function OrderProgressBar({
         {showLabel && (
           <Text
             style={{
-              fontSize: 12,
-              fontFamily: "Manrope_500Medium",
+              fontSize: 12, letterSpacing: 0.25,
+              fontFamily: "Roboto_400Regular",
               color: t.colors.textSecondary,
               marginTop: 4,
             }}

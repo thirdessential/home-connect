@@ -582,8 +582,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   profileInfoText: {
-    fontSize: 22,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 20,
   },
   contentContainerStyle: {
@@ -637,25 +637,25 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: "#FFF",
-    fontSize: 12,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   cardContent: {
     padding: 12,
   },
   title: {
-    fontSize: 15,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#22223B",
     marginBottom: 4,
   },
   price: {
-    fontSize: 15,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#222",
   },
   optionText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#374151",
   },
   gradientCard: {
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   },
   avatarInitials: {
     fontSize: 36,
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
     color: "#FFFFFF",
   },
   actionButtonsRow: {
@@ -729,13 +729,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   infoLabel: {
-    fontSize: 12,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     marginBottom: 2,
   },
   infoValue: {
-    fontSize: 15,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   profileInfo: {
     paddingBottom: 24,

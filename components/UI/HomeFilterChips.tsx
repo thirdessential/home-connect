@@ -55,7 +55,7 @@ function HomeFilterChips({ selected, onSelect }: Props) {
             <Text
               style={[
                 styles.chipLabel,
-                { color: isSelected ? t.colors.onBrand : t.colors.textPrimary },
+                { color: isSelected ? t.colors.onBrand : t.colors.textSecondary },
               ]}
             >
               {chip.label}
@@ -94,8 +94,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   chipLabel: {
-    fontSize: 12,
-    fontFamily: "Manrope_600SemiBold",
-    letterSpacing: 0.2,
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
 });

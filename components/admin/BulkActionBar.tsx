@@ -27,7 +27,7 @@ const BulkActionBar = memo(function BulkActionBar({
       <Text
         style={[
           t.typography.body,
-          { color: t.colors.textSecondary, fontFamily: "Manrope_500Medium" },
+          { color: t.colors.textSecondary, fontFamily: "Roboto_400Regular" },
         ]}
       >
         {selectedCount} Selected

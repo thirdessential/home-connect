@@ -122,8 +122,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   char: {
-    fontSize: getWidth(24),
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
   },
   hiddenInput: {

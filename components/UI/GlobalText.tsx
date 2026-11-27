@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Text, type StyleProp, type TextStyle } from "react-native";
+import { fontFamily } from "@/theme/fonts";
 import { useUiTheme } from "./useUiTheme";
 
 export type TextVariant = keyof ReturnType<typeof useUiTheme>["typography"];
@@ -32,7 +33,7 @@ const GlobalText = memo(function GlobalText({
       style={[
         t.typography[variant],
         { color: color ?? t.colors.textPrimary, textAlign: align },
-        weight ? { fontWeight: weight } : null,
+        weight ? { fontFamily: fontFamily(weight) } : null,
         style,
       ]}
     >

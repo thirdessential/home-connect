@@ -1,3 +1,4 @@
+import { useFeedsStore } from "@/store/useFeedsStore";
 import FormSheetModal from "@/components/modals/FormSheetModal";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import VerificationGateModal from "@/components/common/VerificationGateModal";
@@ -210,6 +211,8 @@ function FeedList({
         onClose={() => setCommentsFor(null)}
         comments={commentsFor ? (byId[commentsFor]?.comments ?? []) : []}
         feedId={commentsFor ?? undefined}
+        onRetry={(id) => commentsFor && void useFeedsStore.getState().retryComment(commentsFor, id)}
+        onDiscard={(id) => commentsFor && useFeedsStore.getState().discardComment(commentsFor, id)}
         onSubmit={async (text, parentCommentId) => {
           if (commentsFor) await actions.addComment(commentsFor, text, parentCommentId);
         }}
@@ -289,5 +292,5 @@ const styles = StyleSheet.create({
     minHeight: 56,
     paddingVertical: 14,
   },
-  moreLabel: { fontSize: 16, fontFamily: "Manrope_600SemiBold" },
+  moreLabel: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
 });

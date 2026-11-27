@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  retryText: { color: "#fff", fontSize: 11, fontFamily: "Manrope_600SemiBold", marginTop: 2 },
+  retryText: { color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginTop: 2 },
   removeBtn: { position: "absolute", top: 3, right: 3 },
   addRow: { flexDirection: "row", gap: 10 },
   addTile: {
@@ -218,8 +218,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
   },
-  addText: { fontSize: 11, fontFamily: "Manrope_600SemiBold" },
-  failedHint: { color: "#DC2626", fontFamily: "Manrope_400Regular", fontSize: 12, marginBottom: 8 },
+  addText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  failedHint: { color: "#DC2626", fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginBottom: 8 },
   submitButton: {
     backgroundColor: "#F97316",
     borderRadius: 12,
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   },
   submitButtonText: {
     color: "#fff",
-    fontFamily: "Manrope_700Bold",
-    fontSize: 18,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
   },
 });

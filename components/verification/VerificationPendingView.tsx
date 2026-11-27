@@ -40,8 +40,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   badge: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", marginBottom: 18 },
-  title: { fontSize: 20, fontFamily: "Manrope_700Bold", marginBottom: 8, textAlign: "center" },
-  message: { fontFamily: "Manrope_400Regular", fontSize: 14, lineHeight: 21, textAlign: "center", marginBottom: 24 },
+  title: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginBottom: 8, textAlign: "center" },
+  message: { fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, lineHeight: 22, textAlign: "center", marginBottom: 24 },
   btn: { borderRadius: 10, paddingVertical: 13, paddingHorizontal: 32 },
-  btnText: { color: "#fff", fontSize: 15, fontFamily: "Manrope_700Bold" },
+  btnText: { color: "#fff", fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
 });

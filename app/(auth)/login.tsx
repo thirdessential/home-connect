@@ -255,9 +255,9 @@ const styles = StyleSheet.create({
     paddingTop: getHeight(22),
   },
   cardTitle: {
-    fontSize: getWidth(24),
-    lineHeight: getWidth(27),
-    fontFamily: manropeFamily("700"),
+    fontSize: 18, letterSpacing: 0.25,
+    lineHeight: 27,
+    fontFamily: manropeFamily("400"),
     color: TERRACE_COLORS.textDark,
     textAlign: "center",
   },
@@ -268,10 +268,9 @@ const styles = StyleSheet.create({
   },
   sepLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "#D1D5DB" },
   sepText: {
-    fontSize: getWidth(12),
-    letterSpacing: 0.5,
-    fontFamily: manropeFamily("600"),
-    color: TERRACE_COLORS.textMuted,
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: manropeFamily("700"),
+    color: TERRACE_COLORS.textDark,
     marginHorizontal: getWidth(12),
   },
   inputRow: {
@@ -295,14 +294,14 @@ const styles = StyleSheet.create({
   },
   flag: { width: getWidth(30), aspectRatio: 27 / 19, marginRight: getWidth(10), borderRadius: getWidth(4) },
   ccText: {
-    fontSize: getWidth(16),
+    fontSize: 15, letterSpacing: 0.25,
     fontFamily: manropeFamily("500"),
     color: TERRACE_COLORS.textDark,
     // borderRadius: getWidth(4)
   },
   input: {
     flex: 1,
-    fontSize: getWidth(16),
+    fontSize: 18, letterSpacing: 0.25,
     color: TERRACE_COLORS.textDark,
     minWidth: 0,
     paddingHorizontal: getWidth(14),
@@ -313,7 +312,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: "#DC2626",
-    fontSize: getWidth(12),
+    fontSize: 12, letterSpacing: 0.25,
     marginTop: getHeight(6),
     marginLeft: getWidth(4),
     fontFamily: manropeFamily("600"),
@@ -341,14 +340,14 @@ const styles = StyleSheet.create({
   },
   tcText: {
     flex: 1,
-    fontSize: getWidth(13),
-    lineHeight: getWidth(20),
-    color: TERRACE_COLORS.textMuted,
-    fontFamily: manropeFamily("500"),
+    fontSize: 15, letterSpacing: 0.25,
+    lineHeight: 22.5,
+    color: TERRACE_COLORS.textDark,
+    fontFamily: manropeFamily("400"),
   },
   tcLink: {
     color: TERRACE_COLORS.textDark,
-    fontFamily: manropeFamily("700"),
+    fontFamily: manropeFamily("400"),
     textDecorationLine: "underline",
   },
   continueBtn: {

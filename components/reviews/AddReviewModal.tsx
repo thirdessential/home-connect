@@ -255,8 +255,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
   },
   content: {
@@ -267,13 +267,13 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   businessName: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
   },
   label: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 12,
     color: "#1F2937",
   },
@@ -288,8 +288,8 @@ const styles = StyleSheet.create({
   },
   ratingLabel: {
     textAlign: "center",
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     color: "#6B7280",
   },
   buttonContainer: {
@@ -304,8 +304,8 @@ const styles = StyleSheet.create({
   },
   submitButtonText: {
     color: "white",
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   cancelButton: {
     borderWidth: 1,
@@ -315,8 +315,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   cancelButtonText: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
   },
 });

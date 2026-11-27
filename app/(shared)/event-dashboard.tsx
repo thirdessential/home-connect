@@ -1,3 +1,4 @@
+import { buildShareUrl } from "@/lib/links";
 import UserAvatar from "@/components/UI/UserAvatar";
 import { COMMON_CONSTANTS } from "@/assets/constants/common.constant";
 import Heading from "@/components/UI/Heading";
@@ -176,7 +177,7 @@ function ParticipantRow({
       <Avatar p={{ name: item.name, profileImage: item.profileImage }} size={44} />
       <View style={{ flex: 1, marginLeft: 12 }}>
         <Text
-          style={[t.typography.body, { color: t.colors.text, fontFamily: "Manrope_700Bold" }]}
+          style={[t.typography.body, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]}
           numberOfLines={1}
         >
           {item.name}
@@ -424,7 +425,7 @@ export default function EventDashboardScreen() {
       .join(" • ");
     Share.share({
       title: event.title,
-      message: `Join "${event.title}"${when ? ` on ${when}` : ""} at ${event.venue}!`,
+      message: `Join "${event.title}"${when ? ` on ${when}` : ""} at ${event.venue}!\n${buildShareUrl("event", event.id ?? (event as any)._id, event.title) ?? ""}`.trim(),
     }).catch(() => {});
   };
 
@@ -447,7 +448,7 @@ export default function EventDashboardScreen() {
         <Ionicons name="alert-circle-outline" size={40} color={t.colors.secondaryText} />
         <Text style={{ color: t.colors.secondaryText, marginTop: 12 }}>Dashboard not available.</Text>
         <Pressable onPress={load} style={{ marginTop: 16 }}>
-          <Text style={{ color: t.colors.brandDark, fontFamily: "Manrope_700Bold" }}>Retry</Text>
+          <Text style={{ color: t.colors.brandDark, fontFamily: "Roboto_700Bold" }}>Retry</Text>
         </Pressable>
       </View>
     );
@@ -560,12 +561,12 @@ export default function EventDashboardScreen() {
 
         {event.status === "closed" && (
           <View style={[styles.cancelledBadge, { marginBottom: 16, backgroundColor: t.colors.brandWeak }]}>
-            <Text style={{ color: t.colors.brandDark, fontFamily: "Manrope_700Bold" }}>Registration is closed</Text>
+            <Text style={{ color: t.colors.brandDark, fontFamily: "Roboto_700Bold" }}>Registration is closed</Text>
           </View>
         )}
         {event.status === "completed" && (
           <View style={[styles.cancelledBadge, { marginBottom: 16, backgroundColor: t.colors.brandWeak }]}>
-            <Text style={{ color: t.colors.brandDark, fontFamily: "Manrope_700Bold" }}>This event has been completed</Text>
+            <Text style={{ color: t.colors.brandDark, fontFamily: "Roboto_700Bold" }}>This event has been completed</Text>
           </View>
         )}
         {!!event.delayMinutes && event.status !== "cancelled" && event.status !== "completed" && (
@@ -575,7 +576,7 @@ export default function EventDashboardScreen() {
         )}
         {isCancelled && (
           <View style={[styles.cancelledBadge, { marginBottom: 16 }]}>
-            <Text style={{ color: "#B91C1C", fontFamily: "Manrope_700Bold" }}>This event has been cancelled</Text>
+            <Text style={{ color: "#B91C1C", fontFamily: "Roboto_700Bold" }}>This event has been cancelled</Text>
           </View>
         )}
 
@@ -586,7 +587,7 @@ export default function EventDashboardScreen() {
           style={[styles.requestsBanner, { borderColor: t.colors.border, backgroundColor: pendingRequests > 0 ? t.colors.brand : t.colors.surface }]}
         >
           <Ionicons name="person-add-outline" size={20} color={pendingRequests > 0 ? t.colors.onBrand : t.colors.textPrimary} />
-          <Text style={{ flex: 1, fontFamily: "Manrope_700Bold", color: pendingRequests > 0 ? t.colors.onBrand : t.colors.textPrimary }}>
+          <Text style={{ flex: 1, fontFamily: "Roboto_700Bold", color: pendingRequests > 0 ? t.colors.onBrand : t.colors.textPrimary }}>
             {joinRequestsEntryLabel(pendingRequests, requestsCountFailed)}
           </Text>
           <Ionicons name="chevron-forward" size={18} color={pendingRequests > 0 ? t.colors.onBrand : t.colors.textSecondary} />
@@ -604,7 +605,7 @@ export default function EventDashboardScreen() {
                   style={[styles.opBtn, { borderColor: t.colors.brandDark, opacity: organizerOps.canSendReminder && !reminding ? 1 : 0.5 }]}
                 >
                   <Ionicons name="notifications-outline" size={18} color={t.colors.brandDark} />
-                  <Text style={{ fontFamily: "Manrope_700Bold", color: t.colors.brandDark }}>{reminding ? "Sending…" : "Send Reminder"}</Text>
+                  <Text style={{ fontFamily: "Roboto_700Bold", color: t.colors.brandDark }}>{reminding ? "Sending…" : "Send Reminder"}</Text>
                 </Pressable>
               )}
               {organizerOps.showEnd && (
@@ -615,7 +616,7 @@ export default function EventDashboardScreen() {
                   style={[styles.opBtn, { backgroundColor: "#DC2626", borderColor: "#DC2626", opacity: saving ? 0.5 : 1 }]}
                 >
                   <Ionicons name="stop-circle-outline" size={18} color="#fff" />
-                  <Text style={{ fontFamily: "Manrope_700Bold", color: "#fff" }}>End Event</Text>
+                  <Text style={{ fontFamily: "Roboto_700Bold", color: "#fff" }}>End Event</Text>
                 </Pressable>
               )}
               {organizerOps.showStart && (
@@ -626,11 +627,11 @@ export default function EventDashboardScreen() {
                   style={[styles.opBtn, { backgroundColor: t.colors.brandDark, borderColor: t.colors.brandDark, opacity: organizerOps.canStart ? 1 : 0.5 }]}
                 >
                   <Ionicons name="play-circle-outline" size={18} color="#fff" />
-                  <Text style={{ fontFamily: "Manrope_700Bold", color: "#fff" }}>Start Event</Text>
+                  <Text style={{ fontFamily: "Roboto_700Bold", color: "#fff" }}>Start Event</Text>
                 </Pressable>
               )}
             </View>
-            {organizerOps.startHint ? <Text style={{ fontSize: 12, color: t.colors.secondaryText }}>{organizerOps.startHint}</Text> : null}
+            {organizerOps.startHint ? <Text style={{ fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText }}>{organizerOps.startHint}</Text> : null}
           </View>
         )}
 
@@ -651,7 +652,7 @@ export default function EventDashboardScreen() {
                 ]}
               />
             </View>
-            <Text style={[t.typography.caption, { color: t.colors.brandDark, fontFamily: "Manrope_700Bold", marginTop: 4 }]}>
+            <Text style={[t.typography.caption, { color: t.colors.brandDark, fontFamily: "Roboto_700Bold", marginTop: 4 }]}>
               {statistics.percentageFilled}%
             </Text>
           </View>
@@ -751,7 +752,7 @@ export default function EventDashboardScreen() {
               style={[styles.moreParticipants, { backgroundColor: t.colors.surfaceAlt, borderColor: t.colors.border }]}
               onPress={() => setVisibleCount((c) => c + PARTICIPANTS_PAGE_SIZE)}
             >
-              <Text style={[t.typography.small, { color: t.colors.brandDark, fontFamily: "Manrope_700Bold" }]}>
+              <Text style={[t.typography.small, { color: t.colors.brandDark, fontFamily: "Roboto_700Bold" }]}>
                 {remainingCount} more participant{remainingCount === 1 ? "" : "s"}
               </Text>
               <Ionicons name="chevron-down" size={18} color={t.colors.brandDark} />
@@ -767,10 +768,10 @@ export default function EventDashboardScreen() {
             >
               <Ionicons name="megaphone-outline" size={26} color={t.colors.onBrand} />
               <View style={{ flex: 1, marginLeft: 14 }}>
-                <Text style={{ color: t.colors.onBrand, fontFamily: "Manrope_700Bold", fontSize: 15 }}>
+                <Text style={{ color: t.colors.onBrand, fontFamily: "Roboto_700Bold", fontSize: 15, letterSpacing: 0.25 }}>
                   Create a notification
                 </Text>
-                <Text style={{ color: "#DCEFE5", fontSize: 12, marginTop: 2 }}>
+                <Text style={{ color: "#DCEFE5", fontSize: 12, letterSpacing: 0.25, marginTop: 2 }}>
                   Remind or update all participants
                 </Text>
               </View>
@@ -783,10 +784,10 @@ export default function EventDashboardScreen() {
             >
               <Ionicons name="share-social-outline" size={26} color={t.colors.brandDark} />
               <View style={{ flex: 1, marginLeft: 14 }}>
-                <Text style={{ color: t.colors.brandDark, fontFamily: "Manrope_700Bold", fontSize: 15 }}>
+                <Text style={{ color: t.colors.brandDark, fontFamily: "Roboto_700Bold", fontSize: 15, letterSpacing: 0.25 }}>
                   Invite more participants
                 </Text>
-                <Text style={{ color: t.colors.secondaryText, fontSize: 12, marginTop: 2 }}>
+                <Text style={{ color: t.colors.secondaryText, fontSize: 12, letterSpacing: 0.25, marginTop: 2 }}>
                   Share with residents
                 </Text>
               </View>
@@ -809,10 +810,10 @@ export default function EventDashboardScreen() {
           style={styles.cancelOverlay}
         >
           <View style={[styles.cancelDialog, { backgroundColor: t.colors.white }]}>
-            <Text style={{ fontSize: 18, fontFamily: "Manrope_700Bold", color: t.colors.textPrimary }}>
+            <Text style={{ fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: t.colors.textPrimary }}>
               Cancel this event?
             </Text>
-            <Text style={{ fontSize: 14, lineHeight: 22, color: t.colors.textSecondary, marginTop: 8 }}>
+            <Text style={{ fontSize: 15, letterSpacing: 0.25, lineHeight: 22, color: t.colors.textSecondary, marginTop: 8 }}>
               This will cancel the event for all participants, who will see the title and reason below. This action cannot be undone.
             </Text>
 
@@ -857,14 +858,14 @@ export default function EventDashboardScreen() {
                 disabled={cancelling}
                 style={[styles.cancelDialogBtn, { borderWidth: 1, borderColor: t.colors.border }]}
               >
-                <Text style={{ fontSize: 16, fontFamily: "Manrope_600SemiBold", color: t.colors.textPrimary }}>Keep Event</Text>
+                <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: t.colors.textPrimary }}>Keep Event</Text>
               </Pressable>
               <Pressable
                 onPress={handleCancelEvent}
                 disabled={cancelling}
                 style={[styles.cancelDialogBtn, { backgroundColor: "#DC2626", opacity: cancelling ? 0.7 : 1 }]}
               >
-                <Text style={{ fontSize: 16, fontFamily: "Manrope_600SemiBold", color: "#fff" }}>
+                <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: "#fff" }}>
                   {cancelling ? "Cancelling…" : "Cancel Event"}
                 </Text>
               </Pressable>
@@ -987,11 +988,11 @@ const styles = StyleSheet.create({
 
   cancelOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center", paddingHorizontal: 16 },
   cancelDialog: { width: "100%", borderRadius: 12, paddingHorizontal: 20, paddingVertical: 24 },
-  cancelLabel: { fontSize: 13, fontFamily: "Manrope_700Bold", color: "#344054", marginTop: 16, marginBottom: 6 },
-  cancelInput: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontFamily: "Manrope_400Regular", fontSize: 14 },
+  cancelLabel: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: "#344054", marginTop: 16, marginBottom: 6 },
+  cancelInput: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25 },
   cancelHintRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 4 },
-  cancelError: { color: "#DC2626", fontFamily: "Manrope_400Regular", fontSize: 12, flex: 1 },
-  cancelCount: { color: "#667085", fontFamily: "Manrope_400Regular", fontSize: 12 },
+  cancelError: { color: "#DC2626", fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, flex: 1 },
+  cancelCount: { color: "#667085", fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25 },
   cancelDialogBtn: { flex: 1, paddingVertical: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   cancelledBadge: { backgroundColor: "#FEF2F2", padding: 10, borderRadius: 10 },
 
@@ -1005,7 +1006,7 @@ const styles = StyleSheet.create({
   cancelledLink: { flexDirection: "row", alignItems: "center", gap: 4 },
   participantRow: { flexDirection: "row", alignItems: "center", paddingVertical: 12, borderBottomWidth: 1 },
   cancelBtn: { height: 36, paddingHorizontal: 14, borderRadius: 9, borderWidth: 1.5, borderColor: "#F04438", alignItems: "center", justifyContent: "center" },
-  cancelBtnText: { color: "#D92D20", fontFamily: "Manrope_700Bold", fontSize: 13 },
+  cancelBtnText: { color: "#D92D20", fontFamily: "Roboto_700Bold", fontSize: 12, letterSpacing: 0.25 },
   moreParticipants: { marginTop: 8, height: 48, borderRadius: 11, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
 
   bottomActions: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 20 },

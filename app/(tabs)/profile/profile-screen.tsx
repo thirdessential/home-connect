@@ -41,7 +41,7 @@ const staticStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
-  logoutBtn: { borderRadius: 16, paddingVertical: 12, marginBottom: 8, fontFamily: "Manrope_500Medium" },
+  logoutBtn: { borderRadius: 16, paddingVertical: 12, marginBottom: 8, fontFamily: "Roboto_400Regular" },
   logoutSpacing: { marginTop: 20 },
   roleBadge: { paddingVertical: 4, paddingHorizontal: 10 },
   listRow: { flexDirection: "row", alignItems: "center", paddingVertical: 14, paddingHorizontal: 12 },
@@ -61,7 +61,7 @@ const staticStyles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 14,
   },
-  listLabel: { flex: 1, fontSize: 15, fontFamily: "Manrope_500Medium" },
+  listLabel: { flex: 1, fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
   cardPadding: { padding: 16 },
   quickLinksInner: {},
   infoRow: { flexDirection: "row", alignItems: "flex-start", marginBottom: 14 },
@@ -74,8 +74,8 @@ const staticStyles = StyleSheet.create({
     marginRight: 12,
   },
   infoRowText: { flex: 1, paddingTop: 2 },
-  infoLabel: { fontFamily: "Manrope_600SemiBold" },
-  infoValue: { fontSize: 14, fontFamily: "Manrope_600SemiBold" ,lineHeight: 20, marginTop: 2 },
+  infoLabel: { fontFamily: "Roboto_700Bold" },
+  infoValue: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" ,lineHeight: 22, marginTop: 2 },
   infoDivider: { height: 1, marginLeft: 48, marginBottom: 14 },
   flexOne: { flex: 1 },
 });
@@ -377,7 +377,7 @@ export default function ProfileScreen() {
                 {name}
               </Text>
               {phone ? (
-                <Text style={{ color: t.colors.textSecondary, marginTop: 4, fontSize: 15, fontFamily: "Manrope_500Medium", textAlign: "center" }}>
+                <Text style={{ color: t.colors.textSecondary, marginTop: 4, fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", textAlign: "center" }}>
                   {phone}
                 </Text>
               ) : null}

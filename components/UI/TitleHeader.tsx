@@ -359,12 +359,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontFamily: "Manrope_700Bold", // = typography.screenTitle
-    fontSize: 18,
+    fontFamily: "Roboto_700Bold", // = typography.screenTitle
+    fontSize: 18, letterSpacing: 0.25,
     color: "#1F2937",
   },
   subtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#6B7280",
     marginTop: 2,
   },
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#F3F4F6",
   },
   optionText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#374151",
   },
 });

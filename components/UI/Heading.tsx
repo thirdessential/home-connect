@@ -35,7 +35,7 @@ const Heading = memo(function Heading({
   // Family comes from the typography token (weight-specific Manrope file); a
   // per-usage fontWeight override is mapped to its file. fontWeight is dropped: with a custom family, Android/iOS look up
   // a "bold" variant of that family and fall back to the system font when only
-  // the weight-specific file (Manrope_700Bold / _800ExtraBold) is registered.
+  // the weight-specific file (Roboto_700Bold / _800ExtraBold) is registered.
   const { fontWeight, fontFamily, ...flat } = StyleSheet.flatten([
     t.typography[typographyKey],
     { color: color ?? t.colors[colorKey] },

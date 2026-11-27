@@ -48,5 +48,5 @@ export default memo(EventPhaseBadge);
 
 const styles = StyleSheet.create({
   pill: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  pillText: { fontSize: 11, letterSpacing: 0.4, fontFamily: "Manrope_700Bold" },
+  pillText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
 });

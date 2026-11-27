@@ -147,7 +147,7 @@ function VerificationSheetInner({
       description: (
         <Text>
           Complete your resident profile to continue with{" "}
-          <Text style={{ fontFamily: "Manrope_700Bold" }}>
+          <Text style={{ fontFamily: "Roboto_700Bold" }}>
             Resident/business registration
           </Text>
           . Please note that your residency details will be verified by the
@@ -412,8 +412,8 @@ function VerificationSheetInner({
                                 <Text
                                   style={{
                                     color: active ? "#fff" : "#6B7280",
-                                    fontFamily: "Manrope_700Bold",
-                                    fontSize: 12,
+                                    fontFamily: "Roboto_700Bold",
+                                    fontSize: 12, letterSpacing: 0.25,
                                   }}
                                 >
                                   {stepNum}
@@ -478,8 +478,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   feedbackMessage: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     textAlign: "center",
     color: "#1F2937",
     lineHeight: 22,
@@ -502,8 +502,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stepperLabel: {
-    fontSize: 11,
+    fontSize: 12, letterSpacing: 0.25,
     color: "#6B7280",
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
   },
 });

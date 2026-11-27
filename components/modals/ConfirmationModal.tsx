@@ -236,14 +236,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   content: {
     marginBottom: 24,
   },
   message: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     lineHeight: 22,
   },
   buttonContainer: {
@@ -266,8 +266,8 @@ const styles = StyleSheet.create({
   },
   cancelButtonText: {
     textAlign: "center",
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   confirmButton: {
     justifyContent: "center",
@@ -275,8 +275,8 @@ const styles = StyleSheet.create({
   },
   confirmButtonText: {
     textAlign: "center",
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#fff",
   },
   successIconContainer: {

@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   titleWrap: { flex: 1 },
-  title: { fontSize: 20, fontWeight: "800", fontFamily: "Manrope_800ExtraBold", letterSpacing: -0.3 },
+  title: { fontSize: 18, letterSpacing: 0.25,fontFamily: "Roboto_700Bold" },
   subRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
-  subtitle: { fontFamily: "Manrope_400Regular", fontSize: 14, flexShrink: 1 },
+  subtitle: { fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, flexShrink: 1 },
 });

@@ -229,7 +229,7 @@ const PendingRequestsSection = memo(function PendingRequestsSection({
               <Text
                 style={[
                   t.typography.body,
-                  { color: t.colors.primary, fontFamily: "Manrope_500Medium" },
+                  { color: t.colors.primary, fontFamily: "Roboto_400Regular" },
                 ]}
               >
                 {allRequestsSelected ? "Clear Selection" : "Select All"}
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 2,
   },
-  pendingBadgeText: { color: "#fff", fontSize: 13, fontFamily: "Manrope_700Bold" },
+  pendingBadgeText: { color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   tabsRow: {
     flexDirection: "row",
     gap: 6,
@@ -282,9 +282,9 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   tabPillActive: { backgroundColor: "#E4F3EA", borderColor: "#1B6E3C" },
-  tabLabel: { fontSize: 14, fontFamily: "Manrope_600SemiBold" },
+  tabLabel: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   tabCountBadge: { borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1 },
-  tabCountText: { fontSize: 11, fontFamily: "Manrope_700Bold" },
+  tabCountText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   toolbarRow: { flexDirection: "row", justifyContent: "space-between" },
   sortButton: {
     flexDirection: "row",
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E6E2D6",
   },
-  sortButtonText: { fontSize: 13, fontFamily: "Manrope_500Medium", color: "#374151" },
+  sortButtonText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", color: "#374151" },
   filterButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E6E2D6",
   },
-  filterButtonText: { fontSize: 13, fontFamily: "Manrope_500Medium", color: "#374151" },
+  filterButtonText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", color: "#374151" },
   filterButtonActive: { backgroundColor: "#DCFCE7", borderColor: "#1B6E3C" },
   filterPanel: {
     flexDirection: "row",
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F9FAFB",
   },
   filterChipActive: { backgroundColor: "#1B6E3C", borderColor: "#1B6E3C" },
-  filterChipText: { fontSize: 13, color: "#374151", fontFamily: "Manrope_500Medium" },
+  filterChipText: { fontSize: 12, letterSpacing: 0.25, color: "#374151", fontFamily: "Roboto_400Regular" },
   filterChipTextActive: { color: "#fff" },
   section: { marginBottom: 4 },
   sectionHeader: {

@@ -34,16 +34,16 @@ export default function DealsScreen() {
       }}
     >
       {/* Fixed Header (non-scrollable) */}
-      <Text style={{  fontFamily: "Manrope_700Bold", fontSize: 24, padding: 16 }}>
+      <Text style={{  fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, padding: 16 }}>
         Community Deals
       </Text>
 
       {/* Deals feature not live yet — content/API list hidden until launch */}
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
-        <Text style={{  fontFamily: "Manrope_700Bold", fontSize: 20, color: t.colors.textPrimary, marginBottom: 8 }}>
+        <Text style={{  fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, color: t.colors.textPrimary, marginBottom: 8 }}>
           Coming Soon
         </Text>
-        <Text style={{ fontSize: 14, color: t.colors.textSecondary, textAlign: "center", fontFamily: "Manrope_500Medium", }}>
+        <Text style={{ fontSize: 15, letterSpacing: 0.25, color: t.colors.textSecondary, textAlign: "center", fontFamily: "Roboto_400Regular", }}>
           Deals are coming soon to My Terrace.
         </Text>
       </View>

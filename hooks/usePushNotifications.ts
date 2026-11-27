@@ -70,7 +70,19 @@ export async function sendDevelopmentTestPushToCurrentDevice() {
   if (isExpoGo) {
     // Expo Go cannot create a remote Expo/APNs token, but it can still verify
     // that permission and on-device notification display work.
-    const Notifications = require("expo-notifications") as typeof NotificationsType;
+    let Notifications: typeof NotificationsType | undefined;
+    try {
+      Notifications = require("expo-notifications") as typeof NotificationsType;
+    } catch (e) {
+      // "Cannot find native module ..." — installed binary predates this dependency.
+      if (__DEV__) console.warn("[Push] expo-notifications failed to load:", (e as Error)?.message);
+    }
+    // Native module missing (stale dev build / unsupported client): skip push setup
+    // instead of crashing the app on startup.
+    if (!Notifications || typeof Notifications.setNotificationHandler !== "function") {
+      if (__DEV__) console.warn("[Push] expo-notifications unavailable in this build; push disabled");
+      return;
+    }
     const { status: existing } = await Notifications.getPermissionsAsync();
     const { status } = existing === "granted"
       ? { status: existing }
@@ -148,7 +160,19 @@ export function usePushNotifications() {
       return;
     }
 
-    const Notifications = require("expo-notifications") as typeof NotificationsType;
+    let Notifications: typeof NotificationsType | undefined;
+    try {
+      Notifications = require("expo-notifications") as typeof NotificationsType;
+    } catch (e) {
+      // "Cannot find native module ..." — installed binary predates this dependency.
+      if (__DEV__) console.warn("[Push] expo-notifications failed to load:", (e as Error)?.message);
+    }
+    // Native module missing (stale dev build / unsupported client): skip push setup
+    // instead of crashing the app on startup.
+    if (!Notifications || typeof Notifications.setNotificationHandler !== "function") {
+      if (__DEV__) console.warn("[Push] expo-notifications unavailable in this build; push disabled");
+      return;
+    }
 
     if (!configured) {
       configured = true;

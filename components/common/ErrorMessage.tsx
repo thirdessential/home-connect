@@ -102,8 +102,8 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     alignSelf: "center",
   },
 });

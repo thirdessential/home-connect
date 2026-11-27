@@ -48,11 +48,11 @@ const TowerGrid = memo(function TowerGrid({ towers, countFor, totalResidents, on
           borderColor: theme.colors.border,
         }}
       >
-        <Text style={{ fontSize: 26, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary, marginBottom: 10 }}>
+        <Text style={{ fontSize: 26, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary, marginBottom: 10 }}>
           {label}
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Text style={{ fontSize: 13, color: theme.colors.textSecondary }}>{sub}</Text>
+          <Text style={{ fontSize: 12, letterSpacing: 0.25, color: theme.colors.textSecondary }}>{sub}</Text>
           <Ionicons name="chevron-forward" size={16} color={theme.colors.textSecondary} />
         </View>
       </Card>
@@ -61,7 +61,7 @@ const TowerGrid = memo(function TowerGrid({ towers, countFor, totalResidents, on
 
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24 }}>
-      <Text style={[theme.typography.h5, { color: theme.colors.textPrimary, fontSize: 20, marginBottom: 12 }]}>Towers</Text>
+      <Text style={[theme.typography.h5, { color: theme.colors.textPrimary, fontSize: 18, letterSpacing: 0.25, marginBottom: 12 }]}>Towers</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
         {tile("all", "All", `All towers · ${countLabel(totalResidents)}`, onSelectAll)}
         {towers.map((tower) =>

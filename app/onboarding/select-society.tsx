@@ -277,14 +277,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: getWidth(28),
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     textAlign: "center",
     marginTop: getHeight(18),
   },
   subtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(15),
-    lineHeight: getHeight(22),
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
+    lineHeight: 22.5,
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
     marginTop: getHeight(8),
@@ -305,12 +305,12 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     padding: 0,
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: TERRACE_COLORS.textDark,
   },
   sectionLabel: {
-    fontSize: getWidth(16),
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     marginTop: getHeight(24),
     marginBottom: getHeight(12),
@@ -336,12 +336,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cantFindTitle: {
-    fontSize: getWidth(16),
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
   },
   cantFindSub: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
     marginTop: getHeight(2),
   },
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(22),
   },
   footerText: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(13),
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
     marginLeft: getWidth(8),
   },
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     marginTop: getHeight(24),
   },
   emptyStateText: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
   },
 });

@@ -35,7 +35,7 @@ function PostFeedCard({ item, onLike, onComment, onMore }: Props) {
       {!!item.description && (
         <ExpandableText
           text={item.description}
-          textStyle={[styles.body, { color: t.colors.textSecondary }]}
+          textStyle={[styles.body, { color: t.colors.textPrimary }]}
           linkColor={t.colors.brand}
         />
       )}
@@ -55,7 +55,7 @@ function PostFeedCard({ item, onLike, onComment, onMore }: Props) {
         commentCount={item.commentCount}
         shareTitle={item.title || "Post from HomeConnect"}
         shareBody={item.description}
-        shareUrl={buildShareUrl("post", item.id)}
+        shareUrl={buildShareUrl("post", item.id, item.title)}
         onLike={onLike}
         onComment={onComment}
       />
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#00000010"
   },
-  title: { fontSize: 16, fontFamily: "Manrope_600SemiBold", letterSpacing: -0.16, marginBottom: -8 },
-  body: { fontSize: 13, lineHeight: 20, fontFamily: "Manrope_500Medium", },
+  title: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginBottom: -8 },
+  body: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular", },
   image: { width: "100%", aspectRatio: 1.6, borderRadius: 8 },
 });

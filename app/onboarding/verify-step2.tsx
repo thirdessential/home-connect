@@ -122,14 +122,14 @@ const styles = StyleSheet.create({
     paddingBottom: getHeight(24),
   },
   title: {
-    fontSize: getWidth(24),
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     textAlign: "center",
     marginTop: getHeight(20),
   },
   subtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(14),
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
     textAlign: "center",
     marginTop: getHeight(6),
@@ -137,8 +137,8 @@ const styles = StyleSheet.create({
   },
   stepWrap: { marginBottom: getHeight(12) },
   question: {
-    fontSize: getWidth(16),
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     marginBottom: getHeight(12),
   },
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     borderColor: TERRACE_COLORS.green,
     backgroundColor: TERRACE_COLORS.greenTint,
   },
-  ownerOptionText: { fontSize: getWidth(15), fontFamily: "Manrope_600SemiBold", color: TERRACE_COLORS.textMuted },
+  ownerOptionText: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: TERRACE_COLORS.textMuted },
   ownerOptionTextSelected: { color: TERRACE_COLORS.orange },
 });
 

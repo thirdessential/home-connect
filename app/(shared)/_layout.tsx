@@ -13,7 +13,7 @@ export default function SharedLayout() {
         },
         headerTintColor: t.colors.textPrimary,
         headerTitleStyle: {
-          fontFamily: "Manrope_600SemiBold",
+          fontFamily: "Roboto_700Bold",
           fontSize: 18,
         },
         headerShadowVisible: false,

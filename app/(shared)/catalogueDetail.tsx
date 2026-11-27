@@ -288,15 +288,14 @@ const styles = StyleSheet.create({
     borderBottomColor: GALLERY_THEME.borderColor,
   },
   title: {
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
-    fontSize: 28,
-    fontWeight: "700",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: GALLERY_THEME.text,
     marginBottom: 8,
   },
   price: {
-    fontSize: 22,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: GALLERY_THEME.text,
     opacity: 0.9,
   },
@@ -306,15 +305,14 @@ const styles = StyleSheet.create({
     borderBottomColor: GALLERY_THEME.borderColor,
   },
   sectionTitle: {
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
-    fontSize: 20,
-    fontWeight: "700",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: GALLERY_THEME.text,
     marginBottom: 12,
   },
   artistNote: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
-    lineHeight: 24,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
+    lineHeight: 22,
     color: GALLERY_THEME.text,
     opacity: 0.9,
     fontStyle: "italic",
@@ -328,14 +326,14 @@ const styles = StyleSheet.create({
   },
   specLabel: {
     flex: 1,
-    fontSize: 15,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: GALLERY_THEME.text,
     opacity: 0.6,
   },
   specValue: {
     flex: 2,
-    fontFamily: "Manrope_400Regular", fontSize: 15,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: GALLERY_THEME.text,
   },
   tagsContainer: {
@@ -350,9 +348,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   tagText: {
-    fontSize: 14,
+    fontSize: 15, letterSpacing: 0.25,
     color: GALLERY_THEME.accent,
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
   },
   footer: {
     position: "absolute",
@@ -374,8 +372,8 @@ const styles = StyleSheet.create({
   },
   ctaButtonText: {
     color: GALLERY_THEME.bg,
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   emptyContainer: {
     flex: 1,
@@ -383,7 +381,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   emptyText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: GALLERY_THEME.text,
     opacity: 0.6,
   },

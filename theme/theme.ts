@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useMemo } from 'react';
 import { ColorSchemeName, useColorScheme, Dimensions } from 'react-native';
-import { manropeFamily } from './fonts';
+import { fontFamily } from './fonts';
 
 export type ColorRoles = {
     background: string;
@@ -145,36 +145,46 @@ const iconSizes: IconSizes = {
     xxl: getWidth(32)
 };
 
-// Typography matching HTML: font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif
-// fontFamily on each entry resolves to the Manrope weight that matches its
-// fontWeight (custom fonts don't reliably synthesize bold, so each weight
-// needs its own font file/family rather than relying on `fontWeight` alone).
+// Typography system (Roboto Regular/Bold). Reference design sizes 30/25/20 are
+// screenshot pixels at ~2x density, converted once to logical sizes:
+// 30 -> 18 (titles, headlines, primary buttons), 25 -> 15 (body, labels,
+// usernames), 20 -> 12 (metadata, timestamps, helper text). Line height is
+// 1.5x font size and letter spacing is 0.25 for every token.
+export const FONT_SIZE = { title: 18, body: 15, meta: 12 } as const;
+export const LETTER_SPACING = 0.25;
+const tk = (size: number, bold = false) => ({
+    fontSize: size,
+    lineHeight: size * 1.5,
+    letterSpacing: LETTER_SPACING,
+    fontFamily: fontFamily(bold ? '700' : '400'),
+}) as any;
+const TITLE = FONT_SIZE.title, BODY = FONT_SIZE.body, META = FONT_SIZE.meta;
 export const typography: Typography = {
-    h1: { fontSize: getWidth(24), lineHeight: getWidth(31), fontFamily: manropeFamily('700') } as any,
-    h2: { fontSize: getWidth(22), lineHeight: getWidth(29), fontFamily: manropeFamily('800') } as any,
-    h3: { fontSize: getWidth(18), lineHeight: getWidth(24), fontFamily: manropeFamily('700') } as any,
-    h4: { fontSize: getWidth(16), lineHeight: getWidth(22), fontFamily: manropeFamily('600') } as any,
-    h5: { fontSize: getWidth(15), lineHeight: getWidth(21), fontFamily: manropeFamily('600') } as any,
-    h6: { fontSize: getWidth(13), lineHeight: getWidth(18), fontFamily: manropeFamily('600') } as any,
-    body: { fontSize: getWidth(16), lineHeight: getHeight(22),  color: '#1F2937', fontFamily: manropeFamily('400') } as any, // color: var(--text)
-    bodySmall: { fontSize: getWidth(13), lineHeight: getHeight(19),  fontFamily: manropeFamily('400') } as any,
-    button1: { fontSize: getWidth(14), lineHeight: getHeight(20), fontFamily: manropeFamily('600') } as any,
-    buttonText: { fontSize: getWidth(14), lineHeight: getHeight(20), fontFamily: manropeFamily('600') } as any,
-    text: { fontSize: getWidth(14), lineHeight: getHeight(20),  fontFamily: manropeFamily('400') } as any,
-    label: { fontSize: getWidth(13), lineHeight: getHeight(18), fontFamily: manropeFamily('600') } as any,
-    caption: { fontSize: getWidth(11), lineHeight: getHeight(15),  fontFamily: manropeFamily('400') } as any,
-    small: { fontSize: getWidth(12), lineHeight: getHeight(18),  fontFamily: manropeFamily('400') } as any,
-    iconText: { fontSize: getWidth(12), lineHeight: getHeight(16), fontFamily: manropeFamily('600') } as any,
+    h1: tk(TITLE, true),
+    h2: tk(TITLE, true),
+    h3: tk(TITLE, true),
+    h4: tk(BODY, true),
+    h5: tk(BODY, true),
+    h6: tk(BODY, true),
+    body: { ...tk(BODY), color: '#000000' },
+    bodySmall: tk(META),
+    button1: tk(TITLE, true),
+    buttonText: tk(TITLE, true),
+    text: tk(BODY),
+    label: tk(BODY, true),
+    caption: tk(META),
+    small: tk(META),
+    iconText: tk(META, true),
     // Role tokens (single source of truth; uiTheme.typography derives from this object).
-    screenTitle: { fontSize: getWidth(18), lineHeight: getHeight(24), fontFamily: manropeFamily('700') } as any,
-    modalTitle: { fontSize: getWidth(18), lineHeight: getHeight(24), fontFamily: manropeFamily('700') } as any,
-    sectionTitle: { fontSize: getWidth(16), lineHeight: getHeight(22), fontFamily: manropeFamily('700') } as any,
-    cardTitle: { fontSize: getWidth(15), lineHeight: getHeight(21), fontFamily: manropeFamily('700') } as any,
-    input: { fontSize: getWidth(14), lineHeight: getHeight(20), fontFamily: manropeFamily('400') } as any,
-    error: { fontSize: getWidth(12), lineHeight: getHeight(16), fontFamily: manropeFamily('500') } as any,
-    tabLabel: { fontSize: getWidth(11), lineHeight: getHeight(14), fontFamily: manropeFamily('600') } as any,
-    timestamp: { fontSize: getWidth(11), lineHeight: getHeight(15), fontFamily: manropeFamily('400') } as any,
-    fontFamily: manropeFamily('400'), // default/base family (Heading/Label resolve their own per-weight family)
+    screenTitle: tk(BODY),
+    modalTitle: tk(TITLE, true),
+    sectionTitle: tk(BODY, true),
+    cardTitle: tk(TITLE, true),
+    input: tk(TITLE),
+    error: tk(META),
+    tabLabel: tk(META),
+    timestamp: tk(META),
+    fontFamily: fontFamily('400'),
 };
 
 const lightColors: ColorRoles = {
@@ -182,8 +192,8 @@ const lightColors: ColorRoles = {
     surface: '#FFFFFF', // var(--card) from HTML
     surfaceAlt: '#F1F5F9', // Slate 100 - from web app
     border: '#E2E8F0', // Slate 200 - from web app
-    textPrimary: '#1F2937', // var(--text) from HTML - exact match
-    textSecondary: '#6B7280', // var(--muted) from HTML - exact match
+    textPrimary: '#000000', // primary text: black
+    textSecondary: '#475569', // secondary text: dark grey-blue
     primary: '#15803D', // var(--accent) from HTML - exact match
     disablePrimary: '#FDBA74',
     themeTextColor: '#F97316',
@@ -203,18 +213,18 @@ const lightColors: ColorRoles = {
     white: '#FFFFFF',
     black: '#000000',
     cardBackground: '#FFFFFF',
-    text: '#1F2937',
-    secondaryText: '#6B7280',
+    text: '#000000',
+    secondaryText: '#475569',
     brand: '#15803D',
     brandDark: '#166534',
     brandWeak: '#E7F5EC',
     onBrand: '#FFFFFF',
-    heading1: '#1F2937',
-    heading2: '#1F2937',
-    heading3: '#1F2937',
-    heading4: '#1F2937',
-    heading5: '#1F2937',
-    heading6: '#1F2937',
+    heading1: '#000000',
+    heading2: '#000000',
+    heading3: '#000000',
+    heading4: '#000000',
+    heading5: '#000000',
+    heading6: '#000000',
 };
 
 const darkColors: ColorRoles = {
@@ -295,10 +305,10 @@ export const navFromTheme = (t: Theme) => ({
     },
     // Provide fonts expected by React Navigation v7
     fonts: {
-        regular: { fontFamily: manropeFamily('400'), fontWeight: '400' as const },
-        medium: { fontFamily: manropeFamily('500'), fontWeight: '500' as const },
-        bold: { fontFamily: manropeFamily('700'), fontWeight: '700' as const },
-        heavy: { fontFamily: manropeFamily('800'), fontWeight: '800' as const },
+        regular: { fontFamily: fontFamily('400'), fontWeight: '400' as const },
+        medium: { fontFamily: fontFamily('500'), fontWeight: '500' as const },
+        bold: { fontFamily: fontFamily('700'), fontWeight: '700' as const },
+        heavy: { fontFamily: fontFamily('800'), fontWeight: '800' as const },
     },
 });
 

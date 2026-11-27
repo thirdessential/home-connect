@@ -176,7 +176,7 @@ const DetailCard = memo(
               ]}
               textStyle={[
                 t.typography.small,
-                { color: request.type === "business" ? "#6E4FE8" : "#2F5FE0", fontFamily: "Manrope_700Bold", fontSize: 11 },
+                { color: request.type === "business" ? "#6E4FE8" : "#2F5FE0", fontFamily: "Roboto_700Bold", fontSize: 12, letterSpacing: 0.25 },
               ]}
             />
           </View>
@@ -298,7 +298,7 @@ const DetailCard = memo(
                 )
               }
             >
-              <Text style={[t.typography.small, { color: "#1B6E3C", fontFamily: "Manrope_700Bold" }]}>
+              <Text style={[t.typography.small, { color: "#1B6E3C", fontFamily: "Roboto_700Bold" }]}>
                 View on map
               </Text>
             </Pressable>
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   },
   agoText: {
     marginRight: 16,
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   statusBadge: {
     backgroundColor: "#DCFCE7",
@@ -429,8 +429,8 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     color: "#166534",
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   statusBadgeRejected: { backgroundColor: "#FEE2E2" },
   statusBadgeTextRejected: { color: "#DC2626" },
@@ -455,8 +455,8 @@ const styles = StyleSheet.create({
   },
   avatarLetters: {
     color: "#fff",
-    fontSize: 15,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   profileInfo: {
     flex: 1,
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
   },
-  attachmentsLabel: { color: "#9A9C90", fontFamily: "Manrope_600SemiBold", marginRight: 2 },
+  attachmentsLabel: { color: "#9A9C90", fontFamily: "Roboto_700Bold", marginRight: 2 },
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  attachmentMoreText: { color: "#fff", fontSize: 11, fontFamily: "Manrope_700Bold" },
+  attachmentMoreText: { color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   requestActions: {
     flexDirection: "row",
     gap: 8,

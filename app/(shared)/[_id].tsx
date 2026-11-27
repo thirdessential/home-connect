@@ -1,3 +1,4 @@
+import { buildShareUrl } from "@/lib/links";
 import { COMMON_CONSTANTS } from "@/assets/constants/common.constant";
 import { verificationStatus } from "@/assets/enums/common.enum";
 import { DEALS_OPTIONS } from "@/assets/mocks/category";
@@ -162,7 +163,7 @@ function ProductDetail() {
     // Build a deep link into this screen using expo-linking
     // Only deals are served by this screen — never mint a legacy flow=event link.
     const path = `/(shared)/${id}?flow=deal`;
-    const link = ExpoLinking.createURL(path);
+    const link = buildShareUrl("deal", id as string, name) ?? ExpoLinking.createURL(path);
     shareProduct({ name, description, price, link });
   }, [selectedProduct, id]);
 
@@ -777,8 +778,8 @@ function ProductDetail() {
                   >
                     <Text
                       style={{
-                        fontFamily: "Manrope_700Bold",
-                        fontSize: 12,
+                        fontFamily: "Roboto_700Bold",
+                        fontSize: 12, letterSpacing: 0.25,
                         color:
                           selectedProduct.dealStatus === "UNLOCKED"
                             ? "#10B981"
@@ -808,8 +809,8 @@ function ProductDetail() {
                       <Text
                         style={{
                           color: "#fff",
-                          fontSize: 12,
-                          fontFamily: "Manrope_700Bold",
+                          fontSize: 12, letterSpacing: 0.25,
+                          fontFamily: "Roboto_700Bold",
                         }}
                       >
                         🔥 Closing Soon
@@ -848,7 +849,7 @@ function ProductDetail() {
                 <Text
                   style={[
                     t.typography.text,
-                    { color: t.colors.textSecondary, fontFamily: "Manrope_500Medium" },
+                    { color: t.colors.textSecondary, fontFamily: "Roboto_400Regular" },
                   ]}
                 >
                   / {priceData.quantityUnit}
@@ -1130,8 +1131,8 @@ function ProductDetail() {
                 selectedProduct?.rsvps?.length > 0) && (
                   <Text
                     style={{
-                      fontFamily: "Manrope_600SemiBold",
-                      fontSize: 16,
+                      fontFamily: "Roboto_700Bold",
+                      fontSize: 15, letterSpacing: 0.25,
                       marginBottom: 12,
                     }}
                   >
@@ -1205,7 +1206,7 @@ function ProductDetail() {
                                   <Text
                                     style={{
                                       color: "#888",
-                                      fontSize: 12,
+                                      fontSize: 12, letterSpacing: 0.25,
                                       paddingLeft: 8,
                                     }}
                                   >
@@ -1265,18 +1266,18 @@ function ProductDetail() {
                         <Text
                           style={{
                             color: t.colors.textPrimary,
-                            fontSize: 14,
+                            fontSize: 15, letterSpacing: 0.25,
                             textAlign: "center",
                             backgroundColor: t.colors.lightBackground,
                             borderRadius: 6,
                             paddingHorizontal: 8,
                             paddingVertical: 12,
-                            fontFamily: "Manrope_500Medium",
+                            fontFamily: "Roboto_400Regular",
                           }}
                         >
                           <Text
                             style={{
-                              fontFamily: "Manrope_600SemiBold",
+                              fontFamily: "Roboto_700Bold",
                               color: t.colors.primary,
                             }}
                           >
@@ -1301,13 +1302,13 @@ function ProductDetail() {
                   <Text
                     style={{
                       color: t.colors.primary,
-                      fontSize: 18,
+                      fontSize: 18, letterSpacing: 0.25,
                       textAlign: "center",
                       backgroundColor: t.colors.lightBackground,
                       borderRadius: 6,
                       paddingHorizontal: 8,
                       paddingVertical: 20,
-                      fontFamily: "Manrope_600SemiBold",
+                      fontFamily: "Roboto_700Bold",
                     }}
                   >
                     Hurry up! be the first one to join
@@ -1321,8 +1322,8 @@ function ProductDetail() {
             <Text
               style={{
                 color: t.colors.textPrimary,
-                fontSize: 16,
-                fontFamily: "Manrope_600SemiBold",
+                fontSize: 15, letterSpacing: 0.25,
+                fontFamily: "Roboto_700Bold",
                 marginBottom: 6,
               }}
             >
@@ -1340,8 +1341,8 @@ function ProductDetail() {
               <Text
                 style={{
                   color: t.colors.textPrimary,
-                  fontSize: 16,
-                  fontFamily: "Manrope_600SemiBold",
+                  fontSize: 15, letterSpacing: 0.25,
+                  fontFamily: "Roboto_700Bold",
                   marginVertical: 12,
                 }}
               >
@@ -1357,11 +1358,11 @@ function ProductDetail() {
                   }}
                 >
                   <Text
-                    style={{ color: t.colors.textPrimary, fontFamily: "Manrope_500Medium" }}
+                    style={{ color: t.colors.textPrimary, fontFamily: "Roboto_400Regular" }}
                   >
                     Order Deadline
                   </Text>
-                  <Text style={{ color: t.colors.warning, fontFamily: "Manrope_700Bold" }}>
+                  <Text style={{ color: t.colors.warning, fontFamily: "Roboto_700Bold" }}>
                     {formatPostTime(selectedProduct?.orderDeadlineDate || "")}
                   </Text>
                   {selectedProduct?.orderDeadlineDate && (
@@ -1376,13 +1377,13 @@ function ProductDetail() {
                   <Text
                     style={{
                       color: t.colors.textSecondary,
-                      fontFamily: "Manrope_500Medium",
+                      fontFamily: "Roboto_400Regular",
                     }}
                   >
                     Est. Delivery
                   </Text>
                   <Text
-                    style={{ color: t.colors.textPrimary, fontFamily: "Manrope_700Bold" }}
+                    style={{ color: t.colors.textPrimary, fontFamily: "Roboto_700Bold" }}
                   >
                     {selectedProduct?.estimatedDeliveryDate
                       ? formatToReadableDate(
@@ -1542,7 +1543,7 @@ function ProductDetail() {
               <View style={{ alignItems: "center", gap: 8 }}>
                 <Text
                   style={{
-                    fontSize: 16,
+                    fontSize: 15, letterSpacing: 0.25,
                     textAlign: "center",
                     color: "#6B7280",
                   }}
@@ -1562,7 +1563,7 @@ function ProductDetail() {
                 >
                   <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
                   <Text
-                    style={{ fontSize: 14, color: "#374151", flexShrink: 1 }}
+                    style={{ fontSize: 15, letterSpacing: 0.25, color: "#374151", flexShrink: 1 }}
                   >
                     The organizer will contact you on WhatsApp.
                   </Text>
@@ -1575,7 +1576,7 @@ function ProductDetail() {
               <View style={{ alignItems: "center", gap: 8 }}>
                 <Text
                   style={{
-                    fontSize: 16,
+                    fontSize: 15, letterSpacing: 0.25,
                     textAlign: "center",
                     color: "#6B7280",
                   }}
@@ -1584,7 +1585,7 @@ function ProductDetail() {
                 </Text>
                 <Text
                   style={{
-                    fontSize: 14,
+                    fontSize: 15, letterSpacing: 0.25,
                     textAlign: "center",
                     color: "#9CA3AF",
                   }}
@@ -1631,8 +1632,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   reviewTitle: {
-    fontSize: 16,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 12,
     color: "#1F2937",
   },
@@ -1653,7 +1654,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   strikethroughPrice: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     textDecorationLine: "line-through",
     marginRight: 6,
   },
@@ -1671,8 +1672,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metricNumber: {
-    fontSize: 20,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   starContainer: {
     flexDirection: "row",
@@ -1721,8 +1722,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   hostedByName: {
-    fontFamily: "Manrope_700Bold",
-    fontSize: 16,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   hostedBySubtext: {
     marginTop: 2,
@@ -1756,14 +1757,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   assuranceName: {
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
   },
   assuranceSubtext: {
     marginTop: 2,
   },
   communityGoalTitle: {
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 16,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
     marginBottom: 12,
   },
   communityCard: {
@@ -1795,7 +1796,7 @@ const styles = StyleSheet.create({
   },
   joinedText: {
     color: "#888",
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     paddingLeft: 8,
   },
   ordersText: {
@@ -1806,35 +1807,35 @@ const styles = StyleSheet.create({
     height: 8,
   },
   goalText: {
-    fontSize: 14,
+    fontSize: 15, letterSpacing: 0.25,
     textAlign: "center",
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 12,
-    fontFamily: "Manrope_500Medium",
+    fontFamily: "Roboto_400Regular",
   },
   goalHighlight: {
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
   },
   hurryText: {
-    fontSize: 18,
+    fontSize: 18, letterSpacing: 0.25,
     textAlign: "center",
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 20,
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
   },
   sectionTitle: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 6,
   },
   description: {
     marginBottom: 12,
   },
   keyDatesTitle: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginVertical: 12,
   },
   keyDatesRow: {
@@ -1846,10 +1847,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   deadlineLabel: {
-    fontFamily: "Manrope_500Medium",
+    fontFamily: "Roboto_400Regular",
   },
   deadlineValue: {
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
   },
   deadlineDate: {
     marginTop: 4,

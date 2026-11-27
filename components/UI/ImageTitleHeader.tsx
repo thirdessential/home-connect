@@ -312,8 +312,8 @@ const styles = StyleSheet.create({
   verifiedIconWrap: { flexShrink: 0 },
   // username class styling
   username: {
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 15,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
     flexShrink: 1,
   },
   verifiedIcon: {
@@ -329,13 +329,12 @@ const styles = StyleSheet.create({
   },
   badgePillText: {
     color: "#002114",
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
-    letterSpacing: 0.5,
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   // text-sm text-gray-500
   subtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 14, // text-sm = 14px
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, // text-sm = 14px
   },
   optionsButton: {
     padding: 4,
@@ -347,7 +346,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   optionText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
   },
 });
 

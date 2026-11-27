@@ -888,8 +888,8 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: getWidth(20), paddingTop: getHeight(8), paddingBottom: getHeight(24) },
   stepperWrap: { marginTop: getHeight(12), marginBottom: getHeight(8) },
   title: {
-    fontSize: getWidth(20),
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     marginTop: getHeight(16),
     marginBottom: getHeight(14),
@@ -907,8 +907,8 @@ const styles = StyleSheet.create({
     paddingVertical: getHeight(14),
   },
   segItemSelected: { borderColor: TERRACE_COLORS.orange, backgroundColor: TERRACE_COLORS.greenTint },
-  segText: { fontSize: getWidth(16), fontFamily: "Manrope_600SemiBold", color: TERRACE_COLORS.textDark },
-  fieldError: { marginTop: -getHeight(8), marginBottom: getHeight(10), fontSize: getWidth(12), color: "#DC2626", fontFamily: "Manrope_500Medium" },
+  segText: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: TERRACE_COLORS.textDark },
+  fieldError: { marginTop: -getHeight(8), marginBottom: getHeight(10), fontSize: 12, letterSpacing: 0.25, color: "#DC2626", fontFamily: "Roboto_400Regular" },
   optionCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -921,8 +921,8 @@ const styles = StyleSheet.create({
     marginBottom: getHeight(12),
   },
   optionCardSelected: { borderColor: TERRACE_COLORS.orange, backgroundColor: TERRACE_COLORS.greenTint },
-  optionSubtitle: { marginTop: getHeight(4), fontSize: getWidth(13), color: TERRACE_COLORS.textMuted, fontFamily: "Manrope_400Regular" },
-  optionLabel: { fontSize: getWidth(16),  fontFamily: "Manrope_600SemiBold", color: TERRACE_COLORS.textDark },
+  optionSubtitle: { marginTop: getHeight(4), fontSize: 12, letterSpacing: 0.25, color: TERRACE_COLORS.textMuted, fontFamily: "Roboto_400Regular" },
+  optionLabel: { fontSize: 15, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold", color: TERRACE_COLORS.textDark },
   radio: {
     width: getWidth(22),
     height: getWidth(22),
@@ -954,14 +954,14 @@ const styles = StyleSheet.create({
     padding: getWidth(12),
     marginTop: getHeight(12),
   },
-  rejectedText: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: getWidth(13), lineHeight: getHeight(19), color: "#B42318" },
+  rejectedText: { flex: 1, fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, lineHeight: 18, color: "#B42318" },
 });
 
 const phoneStyles = StyleSheet.create({
   wrap: { marginBottom: getHeight(18) },
   label: {
-    fontSize: getWidth(13),
-     fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+     fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     marginBottom: getHeight(6),
   },
@@ -977,18 +977,18 @@ const phoneStyles = StyleSheet.create({
   },
   cc: {
     paddingHorizontal: getWidth(14),
-    fontSize: getWidth(16),
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: TERRACE_COLORS.textDark,
     borderRightWidth: 1.5,
     borderRightColor: TERRACE_COLORS.inputBorder,
     height: "100%",
     textAlignVertical: "center",
-    lineHeight: getHeight(50),
+    lineHeight: 22.5,
   },
   input: {
     flex: 1,
-    fontFamily: "Manrope_400Regular", fontSize: getWidth(16),
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: TERRACE_COLORS.textDark,
     paddingHorizontal: getWidth(12),
     height: "100%",

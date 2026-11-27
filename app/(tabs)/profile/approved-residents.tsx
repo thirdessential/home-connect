@@ -81,7 +81,7 @@ export default function ApprovedResidentsScreen() {
             />
           }
         >
-          <Text style={[t.typography.h5, { color: t.colors.textPrimary, fontSize: 20, marginVertical: 12 }]}>Towers</Text>
+          <Text style={[t.typography.h5, { color: t.colors.textPrimary, fontSize: 18, letterSpacing: 0.25, marginVertical: 12 }]}>Towers</Text>
           {showAll && row("all", "All Towers", residents.length, () => open("all", "All Towers"))}
           {visibleTowers.map((tw) =>
             row(tw._id, `Tower ${tw.name}`, byTower.get(tw._id)?.length ?? 0, () => open(tw._id, `Tower ${tw.name}`)),
@@ -100,6 +100,6 @@ const styles = StyleSheet.create({
   skeletons: { paddingHorizontal: 16, paddingTop: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
   iconWrap: { width: 42, height: 42, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  rowTitle: { fontSize: 16, fontFamily: "Manrope_700Bold" },
-  rowSub: { fontFamily: "Manrope_400Regular", fontSize: 13, marginTop: 2 },
+  rowTitle: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  rowSub: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginTop: 2 },
 });

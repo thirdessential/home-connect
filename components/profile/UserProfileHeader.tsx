@@ -64,9 +64,9 @@ export default UserProfileHeader;
 const styles = StyleSheet.create({
   wrap: { paddingTop: 8 },
   top: { alignItems: "center", gap: 8, paddingBottom: 20 },
-  userName: { fontSize: 22, fontFamily: "Manrope_700Bold", marginTop: 4 },
+  userName: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginTop: 4 },
   verified: { flexDirection: "row", alignItems: "center", gap: 4 },
-  verifiedText: { fontSize: 13, fontFamily: "Manrope_600SemiBold" },
-  sectionTitle: { fontSize: 16, fontFamily: "Manrope_700Bold", borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, marginBottom: 12 },
+  verifiedText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  sectionTitle: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, marginBottom: 12 },
   infoSection: { gap: 16, paddingBottom: 20 },
 });

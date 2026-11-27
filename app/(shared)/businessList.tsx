@@ -382,14 +382,14 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   addCtaIcon: {
-    fontSize: 20,
+    fontSize: 18, letterSpacing: 0.25,
     color: "#6B7280",
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
     marginTop: -2,
   },
   addCtaText: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#22223B",
   },
   gridContainer: {
@@ -397,8 +397,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#FCFBF8",
   },
   pageHeading: {
-    fontFamily: "Manrope_700Bold",
-    fontSize: 24,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
     padding: 16,
   },
   row: {
@@ -445,21 +445,21 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: "#FFF",
-    fontSize: 12,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   cardContent: {
     padding: 12,
   },
   title: {
-    fontSize: 15,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#22223B",
     marginBottom: 4,
   },
   price: {
-    fontSize: 15,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#222",
   },
 });

@@ -138,8 +138,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    fontSize: 20,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 16,
     textAlign: "center",
   },
@@ -155,8 +155,8 @@ const styles = StyleSheet.create({
     maxWidth: "100%",
   },
   societyName: {
-    fontSize: 15,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     flexShrink: 1,
   },
   warningBox: {
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   },
   warningText: {
     flex: 1,
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#92400E",
     lineHeight: 18,
   },
@@ -187,8 +187,8 @@ const styles = StyleSheet.create({
   },
   confirmButtonText: {
     color: "#FFFFFF",
-    fontSize: 16,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   notAResidentButton: {
     flexDirection: "row",
@@ -202,8 +202,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   notAResidentButtonText: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   changeLink: {
     flexDirection: "row",
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   changeLinkText: {
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
 });

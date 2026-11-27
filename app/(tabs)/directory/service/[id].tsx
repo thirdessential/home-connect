@@ -47,7 +47,7 @@ const RecommendationCard = memo(
         style={[styles.recommendationText, { color: theme.colors.textPrimary }]}
       >
         {isProfessionalService ? "Recomended" : "Added"} by
-        <Text style={{  fontFamily: "Manrope_700Bold" }}> {createdBy?.fullName}</Text>
+        <Text style={{  fontFamily: "Roboto_700Bold" }}> {createdBy?.fullName}</Text>
       </Text>
     </Card>
   ),
@@ -161,8 +161,8 @@ const DetailsCard = memo(
             </Text>
             {pricing.map((it, idx) => (
               <View key={idx} style={{ flexDirection: "row", alignItems: "flex-start", marginTop: 2 }}>
-                {!!it.amount && <Text style={{ fontFamily: "Manrope_700Bold", fontSize: 15, marginRight: 4, color: theme.colors.textPrimary }}>{it.amount}</Text>}
-                {!!it.label && <Text style={{ fontSize: 15, color: theme.colors.textPrimary, flexShrink: 1 }}>{it.label}</Text>}
+                {!!it.amount && <Text style={{ fontFamily: "Roboto_700Bold", fontSize: 15, letterSpacing: 0.25, marginRight: 4, color: theme.colors.textPrimary }}>{it.amount}</Text>}
+                {!!it.label && <Text style={{ fontSize: 15, letterSpacing: 0.25, color: theme.colors.textPrimary, flexShrink: 1 }}>{it.label}</Text>}
               </View>
             ))}
           </View>
@@ -183,11 +183,11 @@ const DetailsCard = memo(
               key={idx}
             >
               <Text
-                style={{  fontFamily: "Manrope_700Bold", fontSize: 15, marginRight: 4 }}
+                style={{  fontFamily: "Roboto_700Bold", fontSize: 15, letterSpacing: 0.25, marginRight: 4 }}
               >
                 {it.amount}
               </Text>
-              <Text style={{ fontSize: 15, color: theme.colors.textPrimary, flexShrink: 1 }}>
+              <Text style={{ fontSize: 15, letterSpacing: 0.25, color: theme.colors.textPrimary, flexShrink: 1 }}>
                 {it.label}
               </Text>
             </View>
@@ -470,8 +470,8 @@ export default function ServiceProfileScreen() {
           </Pressable>
           <Text
             style={{
-               fontFamily: "Manrope_700Bold",
-              fontSize: 24,
+               fontFamily: "Roboto_700Bold",
+              fontSize: 18, letterSpacing: 0.25,
               paddingLeft: 4,
             }}
           >
@@ -686,8 +686,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   reviewTitle: {
-    fontSize: 16,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 12,
     color: "#1F2937",
   },
@@ -720,13 +720,13 @@ const styles = StyleSheet.create({
     borderRadius: 48,
   },
   profileName: {
-    fontSize: 22,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
   },
   profileSubtitle: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 8,
   },
   ratingContainer: {
@@ -739,8 +739,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   ratingText: {
-    fontSize: 14,
-     fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+     fontFamily: "Roboto_400Regular",
   },
   actionButtonsRow: {
     flexDirection: "row",
@@ -760,8 +760,8 @@ const styles = StyleSheet.create({
   },
   callButtonText: {
     color: "white",
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 16,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   mapButton: {
     width: 50,
@@ -777,13 +777,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   recommendationText: {
-    fontSize: 14,
-     fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+     fontFamily: "Roboto_400Regular",
     flex: 1,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 12,
   },
   detailsCard: {
@@ -794,13 +794,13 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   detailLabel: {
-    fontSize: 12,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     marginBottom: 4,
   },
   detailValue: {
-    fontSize: 15,
-     fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+     fontFamily: "Roboto_700Bold",
   },
   optionModalContent: {
     paddingBottom: 20,
@@ -815,7 +815,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#F3F4F6",
   },
   optionText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#374151",
   },
 });

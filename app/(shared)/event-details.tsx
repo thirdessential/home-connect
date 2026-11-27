@@ -280,7 +280,7 @@ export default function EventDetailsScreen() {
     if (!currentEvent) return;
     Share.share({
       title: currentEvent.title,
-      message: [currentEvent.title, currentEvent.venue, buildShareUrl("event", eventId)].filter(Boolean).join("\n"),
+      message: [currentEvent.title, currentEvent.venue, buildShareUrl("event", eventId, currentEvent.title)].filter(Boolean).join("\n"),
     }).catch(() => {});
   };
 
@@ -373,7 +373,7 @@ export default function EventDetailsScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12} style={[styles.headerBtn, { backgroundColor: t.colors.surfaceAlt }]}>
           <Ionicons name="arrow-back" size={20} color={t.colors.text} />
         </Pressable>
-        <Text style={{ color: t.colors.brandDark, fontFamily: manropeFamily("800"), fontSize: 24, letterSpacing: -0.5 }}>Event Details</Text>
+        <Text style={{ color: t.colors.brandDark, fontFamily: manropeFamily("800"), fontSize: 18, letterSpacing: 0.25 }}>Event Details</Text>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Pressable onPress={onShare} hitSlop={12} style={[styles.headerBtn, { backgroundColor: t.colors.surfaceAlt }]}>
             <Ionicons name="share-outline" size={20} color={t.colors.text} />
@@ -503,16 +503,16 @@ export default function EventDetailsScreen() {
             <>
               <Avatar p={{ name: e.organizer.name, profileImage: e.organizer.profileImage }} size={54} />
               <View style={{ marginLeft: 12, flex: 1 }}>
-                <Text style={{ fontFamily: manropeFamily("500"), fontSize: 13, color: t.colors.secondaryText }}>Organised by</Text>
-                <Text style={{ fontFamily: manropeFamily("800"), fontSize: 18, lineHeight: 24, color: t.colors.brandDark }} numberOfLines={1}>{e.organizer.name}</Text>
-                {organizerLocation ? <Text style={{ fontFamily: manropeFamily("500"), fontSize: 14, color: t.colors.secondaryText }}>{organizerLocation}</Text> : null}
+                <Text style={{ fontFamily: manropeFamily("500"), fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText }}>Organised by</Text>
+                <Text style={{ fontFamily: manropeFamily("800"), fontSize: 18, letterSpacing: 0.25, lineHeight: 27, color: t.colors.brandDark }} numberOfLines={1}>{e.organizer.name}</Text>
+                {organizerLocation ? <Text style={{ fontFamily: manropeFamily("500"), fontSize: 15, letterSpacing: 0.25, color: t.colors.secondaryText }}>{organizerLocation}</Text> : null}
               </View>
             </>
           ) : <View style={{ flex: 1 }} />}
           {!!e.eventType && (
             <View style={[styles.typePill, { backgroundColor: t.colors.brandWeak }]}>
               <Ionicons name="pricetag-outline" size={18} color={t.colors.brandDark} />
-              <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: manropeFamily("600"), fontSize: 15, color: t.colors.brandDark }}>{e.eventType}</Text>
+              <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: manropeFamily("600"), fontSize: 15, letterSpacing: 0.25, color: t.colors.brandDark }}>{e.eventType}</Text>
             </View>
           )}
         </View>
@@ -520,15 +520,15 @@ export default function EventDetailsScreen() {
         {/* Participation card */}
         <View style={[styles.partCard, { backgroundColor: t.colors.brandWeak }]}>
           <View style={styles.partTop}>
-            <Text style={{ flex: 1, flexShrink: 1, marginRight: 12, fontFamily: manropeFamily("800"), fontSize: 20, lineHeight: 25, color: t.colors.brandDark }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>Do more together</Text>
+            <Text style={{ flex: 1, flexShrink: 1, marginRight: 12, fontFamily: manropeFamily("800"), fontSize: 18, letterSpacing: 0.25, lineHeight: 27, color: t.colors.brandDark }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>Do more together</Text>
            
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 0 }}>
             <View style={{ alignItems: "flex-end" }}>
                 <View style={{ flexDirection: "row", gap: 8}} > 
             <Ionicons name="people-outline" size={26} color={t.colors.brandDark} />
-              <Text style={{ fontFamily: manropeFamily("800"), fontSize: 14, lineHeight: 22, color: t.colors.brandDark }}>{e.joinedCount} / {e.maxParticipants} people</Text>
+              <Text style={{ fontFamily: manropeFamily("800"), fontSize: 15, letterSpacing: 0.25, lineHeight: 22, color: t.colors.brandDark }}>{e.joinedCount} / {e.maxParticipants} people</Text>
                 </View>
-              <Text style={{ fontFamily: manropeFamily("500"), fontSize: 12, color: t.colors.secondaryText }}>{e.maxParticipants} people maximum</Text>
+              <Text style={{ fontFamily: manropeFamily("500"), fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText }}>{e.maxParticipants} people maximum</Text>
             </View>
             </View>
           </View>
@@ -537,18 +537,18 @@ export default function EventDetailsScreen() {
               <View style={[styles.progressFill, { width: `${visualFilledPct}%`, backgroundColor: t.colors.brandDark }]} />
             </View>
             <Pressable onPress={openJoinedUsers} style={styles.seeAll} hitSlop={8}>
-              <Text style={{ fontFamily: manropeFamily("600"), fontSize: 14, color: t.colors.brandDark }}>See all</Text>
+              <Text style={{ fontFamily: manropeFamily("600"), fontSize: 15, letterSpacing: 0.25, color: t.colors.brandDark }}>See all</Text>
               <Ionicons name="chevron-forward" size={18} color={t.colors.brandDark} style={{ marginLeft: 4 }} />
             </Pressable>
           </View>
           <View style={styles.partLabels}>
-            <Text style={{ fontFamily: manropeFamily("500"), fontSize: 15, color: t.colors.text }}>{e.joinedCount} joined</Text>
-            <Text style={{ fontFamily: manropeFamily("500"), fontSize: 15, color: t.colors.text }}>{e.remainingCapacity} spots left</Text>
+            <Text style={{ fontFamily: manropeFamily("500"), fontSize: 15, letterSpacing: 0.25, color: t.colors.text }}>{e.joinedCount} joined</Text>
+            <Text style={{ fontFamily: manropeFamily("500"), fontSize: 15, letterSpacing: 0.25, color: t.colors.text }}>{e.remainingCapacity} spots left</Text>
           </View>
           {e.minParticipants > 0 && (
             <View style={[styles.confirmNote, { backgroundColor: t.colors.brandDark + "14" }]}>
               <Ionicons name="people-outline" size={22} color={t.colors.brandDark} />
-              <Text style={{ flex: 1, fontFamily: manropeFamily("500"), fontSize: 14, lineHeight: 20, color: t.colors.text }}>
+              <Text style={{ flex: 1, fontFamily: manropeFamily("500"), fontSize: 15, letterSpacing: 0.25, lineHeight: 22, color: t.colors.text }}>
                 {e.joinedCount >= e.minParticipants
                   ? "Minimum reached — this event is confirmed."
                   : `When ${e.minParticipants} ${e.minParticipants === 1 ? "person joins" : "people join"}, this event will be confirmed.`}
@@ -611,8 +611,8 @@ export default function EventDetailsScreen() {
         <View style={[styles.guidelines, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}>
           <Ionicons name="shield-checkmark-outline" size={24} color={t.colors.secondaryText} />
           <View style={{ flex: 1 }}>
-            <Text style={[ty.body, { color: t.colors.brandDark, fontFamily: "Manrope_700Bold" }]}>Community guidelines apply.</Text>
-            <Text style={[ty.small, { color: t.colors.secondaryText, fontFamily: "Manrope_400Regular" }]}>By joining, you agree to be a respectful and considerate neighbour.</Text>
+            <Text style={[ty.body, { color: t.colors.brandDark, fontFamily: "Roboto_700Bold" }]}>Community guidelines apply.</Text>
+            <Text style={[ty.small, { color: t.colors.secondaryText, fontFamily: "Roboto_400Regular" }]}>By joining, you agree to be a respectful and considerate neighbour.</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={t.colors.secondaryText} />
         </View>
@@ -631,13 +631,13 @@ export default function EventDetailsScreen() {
               style={[styles.joinedBadge, { backgroundColor: t.colors.brandDark }]}
             >
               <Ionicons name="people-outline" size={18} color="#fff" />
-              <Text style={[ty.body, { color: "#fff", marginLeft: 6, fontFamily: "Manrope_700Bold" }]}>
+              <Text style={[ty.body, { color: "#fff", marginLeft: 6, fontFamily: "Roboto_700Bold" }]}>
                 Event Dashboard
               </Text>
             </Pressable>
           <View style={[styles.joinedBadge, { backgroundColor: t.colors.brandWeak }]}>
             <Ionicons name="ribbon-outline" size={18} color={t.colors.brandDark} />
-            <Text style={[ty.body, { color: t.colors.brandDark, marginLeft: 6, fontFamily: "Manrope_700Bold" }]}>
+            <Text style={[ty.body, { color: t.colors.brandDark, marginLeft: 6, fontFamily: "Roboto_700Bold" }]}>
               {e.status === "cancelled"
                 ? "You organized this event · Cancelled"
                 : e.status === "completed"
@@ -649,7 +649,7 @@ export default function EventDetailsScreen() {
         ) : footerState === "joined" ? (
           <View style={[styles.joinedBadge, { backgroundColor: t.colors.brandWeak }]}>
             <Ionicons name="checkmark-circle" size={18} color={t.colors.brandDark} />
-            <Text style={[ty.body, { color: t.colors.brandDark, marginLeft: 6, fontFamily: "Manrope_700Bold" }]}>
+            <Text style={[ty.body, { color: t.colors.brandDark, marginLeft: 6, fontFamily: "Roboto_700Bold" }]}>
               You've joined this event
             </Text>
           </View>
@@ -662,7 +662,7 @@ export default function EventDetailsScreen() {
               : { bg: t.isDark ? "rgba(220,38,38,0.18)" : "rgba(153,27,27,0.10)", border: t.isDark ? "rgba(248,113,113,0.35)" : "rgba(153,27,27,0.25)", title: t.isDark ? "#FCA5A5" : "#991B1B", body: t.isDark ? "#FECACA" : "#7F1D1D" };
             return (
               <View style={[styles.joinedBadge, { flexDirection: "column", alignItems: "stretch", paddingHorizontal: 16, backgroundColor: tone.bg, borderWidth: 1, borderColor: tone.border }]}>
-                <Text style={[ty.body, { color: tone.title, fontFamily: "Manrope_700Bold", textAlign: "center" }]}>
+                <Text style={[ty.body, { color: tone.title, fontFamily: "Roboto_700Bold", textAlign: "center" }]}>
                   {joinRequestBadge(e.joinRequest?.status)}
                 </Text>
                 <Text style={[ty.small, { color: tone.body, marginTop: 4, textAlign: "center" }]}>
@@ -675,7 +675,7 @@ export default function EventDetailsScreen() {
           })()
         ) : footerState === "event_full" ? (
           <View>
-            <Text style={[ty.body, { color: t.colors.text, fontFamily: "Manrope_700Bold" }]}>EVENT FULL</Text>
+            <Text style={[ty.body, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]}>EVENT FULL</Text>
             <Text style={[ty.small, { color: t.colors.secondaryText, marginVertical: 4 }]}>
               {e.joinedCount} / {e.maxParticipants} places taken. This event is housefull. If you want to join, request approval from the event creator.
             </Text>
@@ -694,7 +694,7 @@ export default function EventDetailsScreen() {
           // user tap into a guaranteed error.
           <View style={[styles.joinedBadge, { backgroundColor: t.colors.surfaceAlt }]}>
             <Ionicons name="lock-closed-outline" size={18} color={t.colors.secondaryText} />
-            <Text style={[ty.body, { color: t.colors.secondaryText, marginLeft: 6, fontFamily: "Manrope_700Bold" }]}>
+            <Text style={[ty.body, { color: t.colors.secondaryText, marginLeft: 6, fontFamily: "Roboto_700Bold" }]}>
               {joinBlockedReason}
             </Text>
           </View>
@@ -730,7 +730,7 @@ export default function EventDetailsScreen() {
             </View>
             {e.participationType === "paid" ? (
               <View style={[styles.feeNotice, { backgroundColor: t.colors.surfaceAlt }]}>
-                <Text style={[ty.body, { color: t.colors.text, fontFamily: "Manrope_700Bold" }]}>₹{e.feeAmount} per participant</Text>
+                <Text style={[ty.body, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]}>₹{e.feeAmount} per participant</Text>
                 <Text style={[ty.small, { color: t.colors.secondaryText, marginTop: 2 }]}>
                   Terrace doesn't process payments. Please pay the organiser directly.
                 </Text>
@@ -758,7 +758,7 @@ export default function EventDetailsScreen() {
               <Heading level={4}>Residents joining this event</Heading>
               <Pressable onPress={() => setJoinedUsersOpen(false)}><Ionicons name="close" size={22} color={t.colors.text} /></Pressable>
             </View>
-            <Text style={[ty.small, { color: t.colors.brandDark, fontFamily: "Manrope_700Bold", marginBottom: 8 }]}>
+            <Text style={[ty.small, { color: t.colors.brandDark, fontFamily: "Roboto_700Bold", marginBottom: 8 }]}>
               {e.joinedCount} of {e.maxParticipants} spots filled
             </Text>
             <FlatList
@@ -769,7 +769,7 @@ export default function EventDetailsScreen() {
                 <View style={styles.participantRow}>
                   <Avatar p={item} />
                   <View style={{ marginLeft: 10 }}>
-                    <Text style={[ty.body, { color: t.colors.text, fontFamily: "Manrope_700Bold" }]}>{item.name}</Text>
+                    <Text style={[ty.body, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]}>{item.name}</Text>
                     <Text style={[ty.small, { color: t.colors.secondaryText }]}>
                       {[cleanLocationPart(item.tower), cleanLocationPart(item.unit)].filter(Boolean).join(" • ") || "—"}
                     </Text>
@@ -845,15 +845,15 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.6)", borderRadius: 999,
     paddingHorizontal: 12, paddingVertical: 6,
   },
-  categoryPillText: { color: "#fff", fontFamily: "Manrope_700Bold", fontSize: 12 },
+  categoryPillText: { color: "#fff", fontFamily: "Roboto_700Bold", fontSize: 12, letterSpacing: 0.25 },
   card: { padding: 16, borderRadius: 24, borderWidth: 1, gap: 12 },
   organizerCard: { gap: 0 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   iconCircle: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   iconCircleSm: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   dtRow: { flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 4 },
-  dtLabel: { width: 44, fontFamily: "Manrope_600SemiBold" },
-  dtValue: { flex: 1, fontFamily: "Manrope_600SemiBold" },
+  dtLabel: { width: 44, fontFamily: "Roboto_700Bold" },
+  dtValue: { flex: 1, fontFamily: "Roboto_700Bold" },
   dtDivider: { height: 1, marginTop: 6 },
   detailRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
   pairRow: { flexDirection: "row", gap: 12, borderBottomWidth: 1, borderBottomColor: "rgba(128,128,128,0.2)" },

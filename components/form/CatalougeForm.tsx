@@ -384,16 +384,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   heading: {
-    fontSize: 20,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     textAlign: "center",
     marginBottom: 18,
     marginTop: 8,
     color: "#111827",
   },
   stepTitle: {
-    fontSize: 20,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 20,
     color: "#111827",
   },
@@ -431,8 +431,8 @@ const styles = StyleSheet.create({
   },
   circleText: {
     color: "#6B7280",
-    fontFamily: "Manrope_700Bold",
-    fontSize: 15,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   activeCircleText: {
     color: "#fff",
@@ -441,8 +441,8 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     marginRight: 8,
     color: "#6B7280",
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 14,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   activeStepLabel: {
     color: "#F97316",
@@ -459,8 +459,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   label: {
-    fontSize: 15,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 6,
     color: "#111827",
   },
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
     borderColor: "#E5E7EB",
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontFamily: "Manrope_400Regular", fontSize: 15,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     marginBottom: 14,
     color: "#22223B",
   },
@@ -502,13 +502,13 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     color: "#111827",
-    fontFamily: "Manrope_400Regular", fontSize: 15,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
   },
   errorText: {
     color: "#EF4444",
     marginBottom: 8,
     marginLeft: 4,
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   backButton: {
     flex: 1,

@@ -181,10 +181,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
           >
             <Ionicons name={STATUS_TONES[status.tone].name} size={getWidth(26)} color={STATUS_TONES[status.tone].icon} />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: "Manrope_700Bold", fontSize: getWidth(15), color: STATUS_TONES[status.tone].title }}>
+              <Text style={{ fontFamily: "Roboto_700Bold", fontSize: 15, letterSpacing: 0.25, color: STATUS_TONES[status.tone].title }}>
                 {status.title}
               </Text>
-              <Text style={{ fontFamily: "Manrope_500Medium", fontSize: getWidth(13), color: STATUS_TONES[status.tone].text, marginTop: 2 }} numberOfLines={2}>
+              <Text style={{ fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: STATUS_TONES[status.tone].text, marginTop: 2 }} numberOfLines={2}>
                 {status.message}
               </Text>
             </View>
@@ -265,8 +265,8 @@ const styles = StyleSheet.create({
   },
   text: {
     color: "#fff",
-    fontSize: getWidth(14),
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginLeft: getWidth(10),
     flex: 1,
     flexShrink: 1,

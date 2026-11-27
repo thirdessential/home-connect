@@ -57,7 +57,7 @@ function UserAvatar({ uri, name, userId, size = 40, style }: Props) {
         allowFontScaling={false}
         style={{
           color: "#FFFFFF",
-          fontFamily: "Manrope_700Bold",
+          fontFamily: "Roboto_700Bold",
           // fontWeight: "700",
           fontSize: Math.max(10, size * 0.38),
           includeFontPadding: false,

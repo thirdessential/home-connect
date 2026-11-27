@@ -81,7 +81,7 @@ const BusinessCardItem = memo(
 
           <View style={styles.actionsRow}>
             <View style={[styles.viewBtn, { borderColor: theme.colors.border }]}>
-              <Text style={{ fontSize: 13, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>View details</Text>
+              <Text style={{ fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary }}>View details</Text>
             </View>
           </View>
         </Pressable>
@@ -180,7 +180,7 @@ const ApprovedBusinessView: React.FC<ApprovedBusinessViewProps> = ({
           style={[styles.filterBtn, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}
         >
           <Ionicons name="options-outline" size={16} color={theme.colors.textPrimary} />
-          <Text style={{ fontSize: 14, fontFamily: "Manrope_600SemiBold", color: theme.colors.textPrimary }}>Filter</Text>
+          <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary }}>Filter</Text>
           {activeFilterCount > 0 ? (
             <View style={[styles.filterBadge, { backgroundColor: theme.colors.brand }]}>
               <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
@@ -193,7 +193,7 @@ const ApprovedBusinessView: React.FC<ApprovedBusinessViewProps> = ({
       {filteredBusinesses.length === 0 ? (
         <View style={styles.emptyState}>
           <Ionicons name="search" size={26} color={theme.colors.textSecondary} />
-          <Text style={{ marginTop: 8, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>
+          <Text style={{ marginTop: 8, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary }}>
             No businesses match your filters
           </Text>
         </View>
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 40,
   },
-  searchInput: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: 14 },
+  searchInput: { flex: 1, fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25 },
   filterBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 4,
   },
-  filterBadgeText: { color: "#fff", fontSize: 11, fontFamily: "Manrope_700Bold" },
+  filterBadgeText: { color: "#fff", fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   emptyState: { alignItems: "center", paddingVertical: 40 },
   card: {
     marginBottom: 12,
@@ -321,19 +321,19 @@ const styles = StyleSheet.create({
   },
   headingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   businessTitle: {
-    fontFamily: "Manrope_700Bold",
-    fontSize: 15,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
     flexShrink: 1,
   },
   secondaryText: {
     marginTop: 2,
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
   categoryChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  categoryChipText: { fontSize: 12, fontFamily: "Manrope_600SemiBold" },
+  categoryChipText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 8 },
-  metaText: { fontFamily: "Manrope_400Regular", fontSize: 13, flexShrink: 1 },
+  metaText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, flexShrink: 1 },
   actionsRow: { flexDirection: "row", justifyContent: "flex-end", marginTop: 10 },
   viewBtn: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, borderWidth: 1 },
   approvedBadge: {
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   },
   approvedText: {
     color: "#1B6E3C",
-    fontFamily: "Manrope_700Bold",
-    fontSize: 11,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
   },
 });

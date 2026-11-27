@@ -31,7 +31,7 @@ const GlobalIconButton = memo(function GlobalIconButton({ icon, onPress, badgeCo
             paddingHorizontal: 3,
           }}
         >
-          <Text style={{ color: t.colors.white, fontSize: 11, fontFamily: "Manrope_700Bold" }}>{badgeCount}</Text>
+          <Text style={{ color: t.colors.white, fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" }}>{badgeCount}</Text>
         </View>
       ) : null}
     </Pressable>

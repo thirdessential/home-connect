@@ -50,7 +50,7 @@ const Chip = memo(function Chip({ label, variant = "default", onPress, style, di
         style,
       ]}
     >
-      <Text style={[t.typography.small, { color: c.text, fontFamily: "Manrope_600SemiBold" }]}>{label}</Text>
+      <Text style={[t.typography.small, { color: c.text, fontFamily: "Roboto_700Bold" }]}>{label}</Text>
     </Pressable>
   );
 });

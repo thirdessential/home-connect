@@ -450,8 +450,8 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   title: {
-    fontSize: 24,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     textAlign: "left",
     marginBottom: 32,
   },
@@ -459,13 +459,13 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   subtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     textAlign: "center",
     marginBottom: 8,
   },
   eventTitle: {
-    fontSize: 20,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     textAlign: "center",
     marginBottom: 8,
   },
@@ -477,8 +477,8 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.02)",
   },
   participantLabel: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 12,
     textAlign: "center",
   },
@@ -497,18 +497,18 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
   participantButtonText: {
-    fontSize: 20,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   participantCount: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginHorizontal: 16,
     minWidth: 30,
     textAlign: "center",
   },
   pricePerUnit: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     textAlign: "center",
     fontStyle: "italic",
   },
@@ -517,12 +517,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   priceLabel: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     marginBottom: 4,
   },
   totalLabel: {
     fontSize: 28,
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
     textAlign: "center",
   },
   successIconContainer: {
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   successMessage: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     textAlign: "center",
   },
 });

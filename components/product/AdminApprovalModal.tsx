@@ -98,13 +98,13 @@ export default function AdminApprovalModal({
       marginBottom: 16,
     },
     title: {
-      fontSize: 18,
-      fontFamily: "Manrope_700Bold",
+      fontSize: 18, letterSpacing: 0.25,
+      fontFamily: "Roboto_700Bold",
       color: t.colors.textPrimary,
       marginBottom: 8,
     },
     dealInfo: {
-      fontFamily: "Manrope_400Regular", fontSize: 13,
+      fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
       color: t.colors.textSecondary,
       marginBottom: 4,
     },
@@ -117,8 +117,8 @@ export default function AdminApprovalModal({
       marginBottom: 16,
     },
     sectionTitle: {
-      fontSize: 14,
-      fontFamily: "Manrope_600SemiBold",
+      fontSize: 15, letterSpacing: 0.25,
+      fontFamily: "Roboto_700Bold",
       color: t.colors.textPrimary,
       marginBottom: 12,
     },
@@ -137,7 +137,7 @@ export default function AdminApprovalModal({
       borderColor: "#EF4444",
     },
     reasonLabel: {
-      fontFamily: "Manrope_400Regular", fontSize: 14,
+      fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
       color: t.colors.textPrimary,
       flex: 1,
       marginLeft: 8,
@@ -149,7 +149,7 @@ export default function AdminApprovalModal({
       padding: 12,
       minHeight: 80,
       color: t.colors.textPrimary,
-      fontFamily: "Manrope_400Regular", fontSize: 14,
+      fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
       textAlignVertical: "top",
     },
     buttonContainer: {
@@ -164,8 +164,8 @@ export default function AdminApprovalModal({
     },
     approveButtonText: {
       color: "#fff",
-      fontFamily: "Manrope_600SemiBold",
-      fontSize: 15,
+      fontFamily: "Roboto_700Bold",
+      fontSize: 15, letterSpacing: 0.25,
     },
     rejectButton: {
       backgroundColor: "#EF4444",
@@ -175,8 +175,8 @@ export default function AdminApprovalModal({
     },
     rejectButtonText: {
       color: "#fff",
-      fontFamily: "Manrope_600SemiBold",
-      fontSize: 15,
+      fontFamily: "Roboto_700Bold",
+      fontSize: 15, letterSpacing: 0.25,
     },
     cancelButton: {
       borderRadius: 8,
@@ -187,8 +187,8 @@ export default function AdminApprovalModal({
     },
     cancelButtonText: {
       color: t.colors.textPrimary,
-      fontFamily: "Manrope_500Medium",
-      fontSize: 15,
+      fontFamily: "Roboto_400Regular",
+      fontSize: 15, letterSpacing: 0.25,
     },
     backButton: {
       flexDirection: "row",
@@ -198,8 +198,8 @@ export default function AdminApprovalModal({
     },
     backButtonText: {
       color: t.colors.primary,
-      fontFamily: "Manrope_600SemiBold",
-      fontSize: 14,
+      fontFamily: "Roboto_700Bold",
+      fontSize: 15, letterSpacing: 0.25,
       marginLeft: 8,
     },
   });
@@ -302,7 +302,7 @@ export default function AdminApprovalModal({
                     />
                     <Text
                       style={{
-                        fontSize: 12,
+                        fontSize: 12, letterSpacing: 0.25,
                         color: t.colors.textSecondary,
                         marginTop: 8,
                         textAlign: "right",

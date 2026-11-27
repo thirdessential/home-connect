@@ -7,14 +7,15 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import "../global.css";
 import { manropeAssets } from "../theme/fonts";
+import { hasPendingLink, takePendingLink } from "../lib/links";
 
 // App-wide default so any raw <Text>/<TextInput> without an explicit
 // fontFamily (i.e. not going through theme.typography/uiTheme tokens) still
-// renders Manrope instead of falling back to the platform system font.
+// renders Roboto instead of falling back to the platform system font.
 (Text as any).defaultProps = (Text as any).defaultProps || {};
-(Text as any).defaultProps.style = [{ fontFamily: "Manrope_400Regular" }, (Text as any).defaultProps.style];
+(Text as any).defaultProps.style = [{ fontFamily: "Roboto_400Regular" }, (Text as any).defaultProps.style];
 (TextInput as any).defaultProps = (TextInput as any).defaultProps || {};
-(TextInput as any).defaultProps.style = [{ fontFamily: "Manrope_400Regular" }, (TextInput as any).defaultProps.style];
+(TextInput as any).defaultProps.style = [{ fontFamily: "Roboto_400Regular" }, (TextInput as any).defaultProps.style];
 
 import {
   ThemeProvider as AppThemeProvider,
@@ -36,7 +37,7 @@ import { UserRole } from "../types/roles";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(manropeAssets);
-  if (!fontsLoaded) return null; // keep native splash up until Manrope is ready
+  if (!fontsLoaded) return null; // keep native splash up until Roboto is ready
 
   return (
     <AppThemeProvider forceScheme="light">
@@ -158,6 +159,7 @@ function NavLinker() {
         <SafeAreaProvider>
           <ToastProvider>
           <SessionWatcher />
+          <PendingLinkOpener />
           <ImageUploadProvider>
               {/* <StatusBarBackdrop /> */}
           <Stack
@@ -187,6 +189,22 @@ function NavLinker() {
       </GestureHandlerRootView>
     </NavigationThemeProvider>
   );
+}
+
+// Opens a shared link that arrived before the user was signed in / onboarded.
+function PendingLinkOpener() {
+  const token = useAuthStore((s) => s.token);
+  const hydrated = useAuthStore((s) => s._hasHydrated) && useUserStore((s) => s._hasHydrated);
+  const ready = useUserStore((s) => !!s.user?.societyId);
+  useEffect(() => {
+    if (!hydrated || !token || !ready || !hasPendingLink()) return;
+    const t = setTimeout(() => {
+      const r = takePendingLink();
+      if (r) router.push(r as any);
+    }, 400); // let the post-login home redirect settle first
+    return () => clearTimeout(t);
+  }, [hydrated, token, ready]);
+  return null;
 }
 
 // Sends the user to Login whenever a signed-in session ends (token goes from

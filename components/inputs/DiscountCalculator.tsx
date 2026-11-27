@@ -253,24 +253,24 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   discountButtonText: {
-    fontSize: 15,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   discountResultContainer: {
     gap: 2,
   },
   discountPercentText: {
-    fontSize: 16,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   discountSaveText: {
-    fontSize: 12,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
   errorText: {
-    fontSize: 13,
+    fontSize: 12, letterSpacing: 0.25,
     color: "#EF4444",
-    fontFamily: "Manrope_500Medium",
+    fontFamily: "Roboto_400Regular",
   },
 });
 

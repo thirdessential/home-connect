@@ -10,8 +10,8 @@ export const styles = StyleSheet.create({
     marginBottom: 20,
   },
   selectTitle: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   reasonCard: {
     borderRadius: 8,
@@ -23,8 +23,8 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   reasonLabel: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   confirmIconCircle: {
     width: 80,
@@ -37,20 +37,20 @@ export const styles = StyleSheet.create({
     alignSelf: "center",
   },
   confirmTitle: {
-    fontSize: 24,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     textAlign: "center",
     marginBottom: 12,
   },
   confirmMessage: {
-    fontFamily: "Manrope_400Regular", fontSize: 15,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     textAlign: "center",
     lineHeight: 22,
     marginBottom: 24,
   },
   warningText: {
     color: "#EF4444",
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -61,8 +61,8 @@ export const styles = StyleSheet.create({
   },
   agreeText: {
     flex: 1,
-    fontFamily: "Manrope_400Regular", fontSize: 14,
-    lineHeight: 20,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
+    lineHeight: 22,
   },
   checkbox: {
     width: 25,

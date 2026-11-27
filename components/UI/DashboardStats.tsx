@@ -27,8 +27,8 @@ export default function DashboardStats({
           <Ionicons name={firstIconName} size={24} color={t.colors.primary} />
           <Text
             style={{
-              fontSize: 24,
-              fontFamily: "Manrope_700Bold",
+              fontSize: 18, letterSpacing: 0.25,
+              fontFamily: "Roboto_700Bold",
               marginTop: 8,
               color: t.colors.textPrimary,
             }}
@@ -37,7 +37,7 @@ export default function DashboardStats({
           </Text>
           <Text
             style={{
-              fontSize: 12,
+              fontSize: 12, letterSpacing: 0.25,
               marginTop: 4,
               color: t.colors.textSecondary,
             }}
@@ -56,8 +56,8 @@ export default function DashboardStats({
           <Ionicons name={secondIconName} size={24} color="#4CAF50" />
           <Text
             style={{
-              fontSize: 24,
-              fontFamily: "Manrope_700Bold",
+              fontSize: 18, letterSpacing: 0.25,
+              fontFamily: "Roboto_700Bold",
               marginTop: 8,
               color: t.colors.textPrimary,
             }}
@@ -66,7 +66,7 @@ export default function DashboardStats({
           </Text>
           <Text
             style={{
-              fontSize: 12,
+              fontSize: 12, letterSpacing: 0.25,
               marginTop: 4,
               color: t.colors.textSecondary,
             }}

@@ -608,8 +608,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   headerText: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   stepperRow: {
     flexDirection: "row",
@@ -647,8 +647,8 @@ const styles = StyleSheet.create({
   },
   circleText: {
     color: "#6B7280",
-    fontFamily: "Manrope_700Bold",
-    fontSize: 15,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   activeCircleText: {
     color: "#fff",
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
   stepLabel: {
     marginLeft: 8,
     color: "#6B7280",
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
   },
   activeStepLabel: {
     color: "#F97316",
@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
   label: {
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
     marginTop: 8,
     color: "#111827",
@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     backgroundColor: "#fff",
     color: "#111827",
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
   },
   inputError: {
     borderColor: "#EF4444",
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
     color: "#EF4444",
     marginBottom: 8,
     marginLeft: 4,
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   optionsGrid: {
     flexDirection: "row",
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     color: "#111827",
-    fontFamily: "Manrope_400Regular", fontSize: 15,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
   },
   backButton: {
     flex: 1,

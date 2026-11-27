@@ -72,7 +72,7 @@ function ReviewSection({ title, children }: { title: string; children: React.Rea
   const t = useTheme();
   return (
     <View style={[styles.reviewSection, { borderColor: t.colors.border, backgroundColor: t.colors.cardBackground }]}>
-      <Text style={[t.typography.small, { color: t.colors.brandDark, fontFamily: "Manrope_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }]}>{title}</Text>
+      <Text style={[t.typography.small, { color: t.colors.brandDark, fontFamily: "Roboto_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }]}>{title}</Text>
       {children}
     </View>
   );
@@ -106,7 +106,7 @@ function FieldError({ message }: { message?: string }) {
     <Text
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      style={{ color: t.colors.error, fontSize: 12, marginTop: -(t.spacing.l - 4), marginBottom: t.spacing.m }}
+      style={{ color: t.colors.error, fontSize: 12, letterSpacing: 0.25, marginTop: -(t.spacing.l - 4), marginBottom: t.spacing.m }}
     >
       {message}
     </Text>
@@ -294,7 +294,7 @@ export default function CreateEventScreen() {
 
       {/* Stepper */}
       
-      <Text style={[t.typography.h4, { color: t.colors.brandDark, textAlign: "center", fontFamily: "Manrope_700Bold", marginBottom: 8, marginTop: 15 }]}>
+      <Text style={[t.typography.h4, { color: t.colors.brandDark, textAlign: "center", fontFamily: "Roboto_700Bold", marginBottom: 8, marginTop: 15 }]}>
         {STEP_LABELS[step - 1]}
       </Text>
 
@@ -306,7 +306,7 @@ export default function CreateEventScreen() {
             <View {...anchor("title")}>
               <GlobalInput label="Event Title *" placeholder="e.g. Weekend Cricket Match" value={title} onChangeText={setTitle} maxLength={70} error={errors.title} />
             </View>
-            <Text style={{ alignSelf: "flex-end", fontSize: 12, color: t.colors.secondaryText, marginTop: -8, marginBottom: 8 }}>{title.length}/70</Text>
+            <Text style={{ alignSelf: "flex-end", fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText, marginTop: -8, marginBottom: 8 }}>{title.length}/70</Text>
             <View {...anchor("eventType")}>
               <Select label="Event Type *" options={EVENT_TYPES} selectedId={eventType} onChange={setEventType} placeholder="Select event type" leftIcon="pricetag-outline" error={!!errors.eventType} />
               <FieldError message={errors.eventType} />
@@ -314,7 +314,7 @@ export default function CreateEventScreen() {
             <View {...anchor("description")}>
               <GlobalInput textArea label="Description *" placeholder="Tell your neighbours what this event is about…" value={description} onChangeText={setDescription} maxLength={300} multiline numberOfLines={5} error={errors.description} />
             </View>
-            <Text style={{ alignSelf: "flex-end", fontSize: 12, color: t.colors.secondaryText, marginTop: -8, marginBottom: 8 }}>{description.length}/300</Text>
+            <Text style={{ alignSelf: "flex-end", fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText, marginTop: -8, marginBottom: 8 }}>{description.length}/300</Text>
             <View {...anchor("images")}>
               <ImagePickerField
                 label="Event Images (Optional, max 5)"
@@ -353,7 +353,7 @@ export default function CreateEventScreen() {
                 <FieldError message={errors.endTime} />
               </View>
             </View>
-            <Text style={{ fontSize: 12, color: t.colors.secondaryText, marginTop: -8, marginBottom: 12 }}>
+            <Text style={{ fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText, marginTop: -8, marginBottom: 12 }}>
               Ends {fmtDateTime(endDate, endTime)}
             </Text>
 
@@ -365,7 +365,7 @@ export default function CreateEventScreen() {
             <View {...anchor("venue")}>
               <GlobalInput label="Venue *" placeholder="e.g. Central Ground, Life Republic" value={venue} onChangeText={setVenue} maxLength={EVENT_FORM_LIMITS.VENUE_MAX} leftIcon="location-outline" error={errors.venue} />
             </View>
-            <Text style={{ alignSelf: "flex-end", fontSize: 12, color: t.colors.secondaryText, marginTop: -8, marginBottom: 8 }}>{venue.length}/{EVENT_FORM_LIMITS.VENUE_MAX}</Text>
+            <Text style={{ alignSelf: "flex-end", fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText, marginTop: -8, marginBottom: 8 }}>{venue.length}/{EVENT_FORM_LIMITS.VENUE_MAX}</Text>
           </View>
         )}
 
@@ -454,7 +454,7 @@ export default function CreateEventScreen() {
               {errors.maxParticipants ? (
                 <FieldError message={errors.maxParticipants} />
               ) : (
-                <Text style={{ fontSize: 12, color: t.colors.secondaryText, marginTop: -8, marginBottom: 12 }}>
+                <Text style={{ fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText, marginTop: -8, marginBottom: 12 }}>
                   Between {MIN_EVENT_PARTICIPANTS} and {MAX_EVENT_PARTICIPANTS} participants
                 </Text>
               )}
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
   stepperBtn: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", alignItems: "center", justifyContent: "center" },
   stepperBtnError: { borderWidth: 1.5, borderColor: "#EF4444" },
   stepperBtnOff: { opacity: 0.35 },
-  stepperBtnText: { fontSize: 20, fontFamily: "Manrope_700Bold" },
+  stepperBtnText: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   previewCard: { borderRadius: 16, borderWidth: 1, overflow: "hidden", marginBottom: 16 },
   previewImage: { width: "100%", height: 160 },
   metaRow: { flexDirection: "row", alignItems: "center", marginTop: 6 },

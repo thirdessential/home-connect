@@ -475,8 +475,8 @@ const styles = StyleSheet.create({
     // textAlign: 'center'
   },
   fabLabel: {
-    fontSize: 13,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   lockStrip: {
     position: "absolute",
@@ -491,11 +491,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   lockStripTitle: {
-    fontSize: 13,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   lockStripSubtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     marginTop: 1,
   },
 });

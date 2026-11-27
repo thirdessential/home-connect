@@ -49,8 +49,8 @@ export default DrillDownHeader;
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   back: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 14, alignSelf: "flex-start" },
-  backText: { fontSize: 15, fontFamily: "Manrope_700Bold" },
-  title: { fontFamily: "Manrope_400Regular", fontSize: 20 },
-  sub: { fontFamily: "Manrope_400Regular", fontSize: 14, marginTop: 2 },
-  count: { fontSize: 13, marginTop: 2, fontFamily: "Manrope_600SemiBold" },
+  backText: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  title: { fontFamily: "Roboto_400Regular", fontSize: 18, letterSpacing: 0.25 },
+  sub: { fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, marginTop: 2 },
+  count: { fontSize: 12, letterSpacing: 0.25, marginTop: 2, fontFamily: "Roboto_700Bold" },
 });

@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   avatar: { width: 36, height: 36, borderRadius: 18 },
   fallback: { alignItems: "center", justifyContent: "center" },
-  initial: { fontSize: 13, fontFamily: "Manrope_700Bold" },
-  name: { fontSize: 14, fontFamily: "Manrope_500Medium" },
+  initial: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  name: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
 });

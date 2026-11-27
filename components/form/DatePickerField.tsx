@@ -67,7 +67,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
     <View style={{ marginBottom: 12 }}>
       <Text
         style={{
-          fontFamily: "Manrope_700Bold",
+          fontFamily: "Roboto_700Bold",
           marginBottom: 4,
           color: theme.colors.textPrimary,
         }}
@@ -101,7 +101,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
         <Text
           style={{
             color: theme.colors.textSecondary,
-            fontSize: 12,
+            fontSize: 12, letterSpacing: 0.25,
             marginTop: 2,
           }}
         >
@@ -109,7 +109,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
         </Text>
       )}
       {error && (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: theme.colors.error, fontSize: 12, marginTop: 2 }}>
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: theme.colors.error, fontSize: 12, letterSpacing: 0.25, marginTop: 2 }}>
           {error}
         </Text>
       )}
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   doneText: {
-    fontFamily: "Manrope_700Bold",
-    fontSize: 16,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
 });

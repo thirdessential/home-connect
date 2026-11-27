@@ -60,16 +60,16 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   iconBox: { width: 28, height: 28, borderRadius: 9, backgroundColor: dir.lime, alignItems: "center", justifyContent: "center" },
-  eyebrow: { fontFamily: dir.font.bold, fontSize: 12, letterSpacing: 0.6, color: dir.lime },
+  eyebrow: { fontFamily: dir.font.bold, fontSize: 12, letterSpacing: 0.25, color: dir.lime },
   pill: { minHeight: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.14)", flexDirection: "row", alignItems: "center", gap: 4 },
-  pillText: { fontFamily: dir.font.semi, fontSize: 12, color: "#fff" },
-  name: { fontFamily: dir.font.extra, fontSize: 20, color: "#fff", letterSpacing: -0.2 },
-  address: { fontFamily: dir.font.medium, fontSize: 13, lineHeight: 18, color: dir.soft },
+  pillText: { fontFamily: dir.font.semi, fontSize: 12, letterSpacing: 0.25, color: "#fff" },
+  name: { fontFamily: dir.font.extra, fontSize: 18, letterSpacing: 0.25, color: "#fff" },
+  address: { fontFamily: dir.font.medium, fontSize: 12, letterSpacing: 0.25, lineHeight: 18, color: dir.soft },
   stats: { flexDirection: "row", backgroundColor: "rgba(255,255,255,0.09)", borderRadius: 18, paddingVertical: 12 },
   stat: { flex: 1, alignItems: "center", gap: 2, marginVertical: 4 },
   divider: { borderLeftWidth: 1, borderLeftColor: "rgba(255,255,255,0.18)" },
-  statValue: { fontFamily: dir.font.extra, fontSize: 20, color: "#fff" },
-  statLabel: { fontFamily: dir.font.medium, fontSize: 12, color: dir.soft },
+  statValue: { fontFamily: dir.font.extra, fontSize: 18, letterSpacing: 0.25, color: "#fff" },
+  statLabel: { fontFamily: dir.font.medium, fontSize: 12, letterSpacing: 0.25, color: dir.soft },
 });
 
 export default SocietyCard;

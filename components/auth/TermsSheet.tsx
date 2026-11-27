@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     borderBottomColor: TERRACE_COLORS.inputBorder,
   },
   title: {
-    fontSize: getWidth(18),
+    fontSize: 18, letterSpacing: 0.25,
     // fontWeight: "800",
     fontFamily: manropeFamily('800'), 
     color: TERRACE_COLORS.textDark,
@@ -206,8 +206,8 @@ const styles = StyleSheet.create({
     paddingBottom: getHeight(24),
   },
   bodyText: {
-    fontSize: getWidth(14),
-    lineHeight: getHeight(22),
+    fontSize: 15, letterSpacing: 0.25,
+    lineHeight: 22.5,
     color: "#374151",
     fontFamily: manropeFamily('400'), 
   },

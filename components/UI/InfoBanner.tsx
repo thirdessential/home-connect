@@ -102,14 +102,14 @@ export default function InfoBanner({
         <View style={{ flex: 1 }}>
           {title && (
             <Text
-              style={{ fontSize: 15, fontFamily: "Manrope_700Bold", color: "#1F2937", marginBottom: 2 }}
+              style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: "#1F2937", marginBottom: 2 }}
               numberOfLines={1}
             >
               {title}
             </Text>
           )}
           {description && (
-            <Text style={{ fontSize: 13, lineHeight: 17, color: "#6B7280" }} numberOfLines={2}>
+            <Text style={{ fontSize: 12, letterSpacing: 0.25, lineHeight: 18, color: "#6B7280" }} numberOfLines={2}>
               {description}
             </Text>
           )}
@@ -123,7 +123,7 @@ export default function InfoBanner({
   const textBlock = (
     <View style={icon ? { flex: 1 } : undefined}>
       {title && (
-        <Text style={{ fontFamily: "Manrope_700Bold", color: tColor }}>{title}</Text>
+        <Text style={{ fontFamily: "Roboto_700Bold", color: tColor }}>{title}</Text>
       )}
       {description && (
         <Text style={{ marginTop: 4, color: dColor }}>{description}</Text>

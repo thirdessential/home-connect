@@ -64,13 +64,13 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1 },
   title: {
-    fontSize: 15,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 2,
   },
   description: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
-    lineHeight: 17,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
+    lineHeight: 18,
   },
   ctaRow: {
     flexDirection: "row",
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   ctaText: {
-    fontSize: 13,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
 });

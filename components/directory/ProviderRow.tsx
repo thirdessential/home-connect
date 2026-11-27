@@ -53,13 +53,13 @@ const ProviderRow = memo(function ProviderRow({ provider }: { provider: ServiceP
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: dir.radius.card, padding: 12, borderWidth: 1, borderColor: dir.rowBorder },
   avatar: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontFamily: dir.font.extra, fontSize: 15 },
+  avatarText: { fontFamily: dir.font.extra, fontSize: 15, letterSpacing: 0.25 },
   mid: { flex: 1, minWidth: 0, gap: 5 },
-  name: { fontFamily: dir.font.bold, fontSize: 15, color: dir.ink },
+  name: { fontFamily: dir.font.bold, fontSize: 15, letterSpacing: 0.25, color: dir.ink },
   meta: { flexDirection: "row", alignItems: "center", gap: 4 },
-  tag: { fontFamily: dir.font.semi, fontSize: 12, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: "hidden", flexShrink: 1, marginRight: 4 },
-  rating: { fontFamily: dir.font.bold, fontSize: 12, color: dir.ink },
-  count: { fontFamily: dir.font.medium, fontSize: 12, color: dir.muted },
+  tag: { fontFamily: dir.font.semi, fontSize: 12, letterSpacing: 0.25, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: "hidden", flexShrink: 1, marginRight: 4 },
+  rating: { fontFamily: dir.font.bold, fontSize: 12, letterSpacing: 0.25, color: dir.ink },
+  count: { fontFamily: dir.font.medium, fontSize: 12, letterSpacing: 0.25, color: dir.muted },
   go: { width: 44, height: 44, borderRadius: 22, backgroundColor: dir.green, alignItems: "center", justifyContent: "center" },
 });
 

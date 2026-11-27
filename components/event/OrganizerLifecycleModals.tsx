@@ -74,7 +74,7 @@ export function OrganizerMenu({
         .map((i) => (
           <Pressable key={i.key} style={s.row} onPress={() => onSelect(i.key)}>
             <Ionicons name={i.icon} size={20} color={i.danger ? "#DC2626" : t.colors.brandDark} />
-            <Text style={{ marginLeft: 12, fontSize: 15, color: i.danger ? "#DC2626" : t.colors.textPrimary }}>
+            <Text style={{ marginLeft: 12, fontSize: 15, letterSpacing: 0.25, color: i.danger ? "#DC2626" : t.colors.textPrimary }}>
               {i.label}
             </Text>
           </Pressable>
@@ -106,7 +106,7 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
       disabled={disabled}
       style={[s.chip, { borderColor: on ? t.colors.brandDark : t.colors.border, backgroundColor: on ? t.colors.brandWeak : "transparent" }]}
     >
-      <Text style={{ color: t.colors.textPrimary, fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: t.colors.textPrimary, fontSize: 15, letterSpacing: 0.25 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -260,9 +260,9 @@ export function EventReportsModal({ visible, eventId, onClose }: { visible: bool
       ) : (
         reports.map((r) => (
           <View key={r.id} style={[s.report, { borderColor: t.colors.border }]}>
-            <Text style={{ fontFamily: "Manrope_700Bold", color: t.colors.textPrimary }}>{r.title}</Text>
+            <Text style={{ fontFamily: "Roboto_700Bold", color: t.colors.textPrimary }}>{r.title}</Text>
             <Text style={[s.help, { color: t.colors.secondaryText }]}>{r.description}</Text>
-            <Text style={{ fontSize: 12, color: t.colors.secondaryText }}>
+            <Text style={{ fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText }}>
               {r.reporter?.name ?? "Resident"} · {STATUS_LABEL[r.status] ?? r.status}
             </Text>
             <View style={s.chips}>
@@ -280,20 +280,20 @@ export function EventReportsModal({ visible, eventId, onClose }: { visible: bool
 const s = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", paddingHorizontal: 16 },
   card: { borderRadius: 12, paddingHorizontal: 20, paddingVertical: 22, maxHeight: "85%" },
-  title: { fontSize: 18, fontFamily: "Manrope_700Bold", marginBottom: 12 },
+  title: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginBottom: 12 },
   headerRow: { flexDirection: "row", alignItems: "center", marginBottom: 4 },
   row: { flexDirection: "row", alignItems: "center", paddingVertical: 13 },
-  help: { fontFamily: "Manrope_400Regular", fontSize: 13, lineHeight: 19, marginVertical: 6 },
+  help: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, lineHeight: 18, marginVertical: 6 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 10 },
   chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 6, fontFamily: "Manrope_400Regular", fontSize: 15 },
-  error: { color: "#DC2626", fontFamily: "Manrope_400Regular", fontSize: 13, marginBottom: 8 },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 6, fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25 },
+  error: { color: "#DC2626", fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginBottom: 8 },
   primary: { paddingVertical: 12, borderRadius: 8, alignItems: "center", marginTop: 4 },
-  primaryText: { color: "#fff", fontSize: 16, fontFamily: "Manrope_600SemiBold" },
+  primaryText: { color: "#fff", fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   report: { borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 10 },
   decisionRow: { flexDirection: "row", gap: 10, marginTop: 12 },
   decisionBtn: { flex: 1, minHeight: 42, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  decisionText: { color: "#fff", fontSize: 14, fontFamily: "Manrope_700Bold" },
+  decisionText: { color: "#fff", fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
 });
 
 /** TextInput whose border turns the theme's brand green while focused (error state keeps priority). */
@@ -435,7 +435,7 @@ export function JoinRequestsModal({
         <View>
           <Text style={s.error}>{error}</Text>
           <Pressable onPress={() => { setRequests(null); load(); }} style={{ paddingVertical: 10 }}>
-            <Text style={{ fontFamily: "Manrope_700Bold", color: t.colors.brand }}>Retry</Text>
+            <Text style={{ fontFamily: "Roboto_700Bold", color: t.colors.brand }}>Retry</Text>
           </Pressable>
         </View>
       ) : requests === null ? (
@@ -453,13 +453,13 @@ export function JoinRequestsModal({
             <View key={r.id} style={[s.report, { borderColor: t.colors.border }]}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <UserAvatar uri={r.user?.profileImage} name={r.user?.name} userId={r.user?.userId} size={36} />
-                <Text style={{ fontFamily: "Manrope_700Bold", color: t.colors.textPrimary }}>{r.user?.name || "Resident"}</Text>
+                <Text style={{ fontFamily: "Roboto_700Bold", color: t.colors.textPrimary }}>{r.user?.name || "Resident"}</Text>
               </View>
-              <Text style={{ fontSize: 12, color: t.colors.secondaryText }}>
+              <Text style={{ fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText }}>
                 {[r.user?.tower, r.user?.unit].filter(Boolean).join(" • ")}{" "}
                 · requested {new Date(r.createdAt).toLocaleString()}
               </Text>
-              <Text style={{ fontSize: 12, color: t.colors.secondaryText, marginTop: 2 }}>Status: Pending</Text>
+              <Text style={{ fontSize: 12, letterSpacing: 0.25, color: t.colors.secondaryText, marginTop: 2 }}>Status: Pending</Text>
               {canDecide && canDecideJoinRequest(r.status) && (
                 <View style={s.decisionRow}>
                   <Pressable

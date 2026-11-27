@@ -46,9 +46,9 @@ export default function FilterChips({
           <Text
             style={{
               color: selected === opt.id ? "#15803D" : "#374151",
-              fontSize: 14,
-              fontFamily: "Manrope_500Medium",
-              lineHeight: 21,
+              fontSize: 15, letterSpacing: 0.25,
+              fontFamily: "Roboto_400Regular",
+              lineHeight: 22,
             }}
           >
             {opt.name}

@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
   },
   trigger: {
@@ -176,11 +176,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   helpText: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     marginTop: 2,
   },
   errorText: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     marginTop: 2,
   },
 });

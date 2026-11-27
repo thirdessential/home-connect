@@ -78,8 +78,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   info: { flex: 1, minWidth: 0 },
-  name: { fontSize: getWidth(15), fontFamily: "Manrope_700Bold", color: TERRACE_COLORS.textDark },
+  name: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: TERRACE_COLORS.textDark },
   metaRow: { flexDirection: "row", alignItems: "center", gap: getWidth(4), marginTop: getHeight(3) },
-  meta: { flex: 1, fontFamily: "Manrope_400Regular", fontSize: getWidth(13), color: TERRACE_COLORS.textMuted },
-  distance: { fontSize: getWidth(12), fontFamily: "Manrope_600SemiBold", color: TERRACE_COLORS.orange, marginTop: getHeight(2) },
+  meta: { flex: 1, fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, color: TERRACE_COLORS.textMuted },
+  distance: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: TERRACE_COLORS.orange, marginTop: getHeight(2) },
 });

@@ -528,9 +528,9 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
                 >
                   <Text
                     style={{
-                      fontSize: 14,
+                      fontSize: 15, letterSpacing: 0.25,
                       color: "#1F2937",
-                      fontFamily: "Manrope_500Medium",
+                      fontFamily: "Roboto_400Regular",
                     }}
                   >
                     {slot.displayText}
@@ -553,7 +553,7 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
           )}
 
           {/* Day Presets */}
-          <Text style={{ fontSize: 13, color: "#6B7280", marginBottom: 8 }}>
+          <Text style={{ fontSize: 12, letterSpacing: 0.25, color: "#6B7280", marginBottom: 8 }}>
             Select Days
           </Text>
           <View
@@ -583,7 +583,7 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
               >
                 <Text
                   style={{
-                    fontSize: 13,
+                    fontSize: 12, letterSpacing: 0.25,
                     color: selectedDayPreset === day.id ? TERRACE_COLORS.green : "#6B7280",
                     fontWeight: selectedDayPreset === day.id ? "600" : "500",
                   }}
@@ -595,7 +595,7 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
           </View>
 
           {/* Time Slots */}
-          <Text style={{ fontSize: 13, color: "#6B7280", marginBottom: 8 }}>
+          <Text style={{ fontSize: 12, letterSpacing: 0.25, color: "#6B7280", marginBottom: 8 }}>
             Select Time Slot
           </Text>
 
@@ -612,9 +612,9 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
                 <View style={{ marginBottom: 12, flex: 1, marginRight: 8 }}>
                   <Text
                     style={{
-                      fontSize: 13,
+                      fontSize: 12, letterSpacing: 0.25,
                       color: "#1F2937",
-                      fontFamily: "Manrope_500Medium",
+                      fontFamily: "Roboto_400Regular",
                       marginBottom: 8,
                     }}
                   >
@@ -634,7 +634,7 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
                       justifyContent: "space-between",
                     }}
                   >
-                    <Text style={{ fontSize: 14, color: "#1F2937" }}>
+                    <Text style={{ fontSize: 15, letterSpacing: 0.25, color: "#1F2937" }}>
                       {startTime.toLocaleTimeString("en-US", {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -662,9 +662,9 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
                 <View style={{ marginBottom: 12, flex: 1, marginLeft: 8 }}>
                   <Text
                     style={{
-                      fontSize: 13,
+                      fontSize: 12, letterSpacing: 0.25,
                       color: "#1F2937",
-                      fontFamily: "Manrope_500Medium",
+                      fontFamily: "Roboto_400Regular",
                       marginBottom: 8,
                     }}
                   >
@@ -684,7 +684,7 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
                       justifyContent: "space-between",
                     }}
                   >
-                    <Text style={{ fontSize: 14, color: "#1F2937" }}>
+                    <Text style={{ fontSize: 15, letterSpacing: 0.25, color: "#1F2937" }}>
                       {endTime.toLocaleTimeString("en-US", {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -757,7 +757,7 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
                   alignItems: "center",
                 }}
               >
-                <Text style={{ color: "#fff", fontFamily: "Manrope_600SemiBold" }}>
+                <Text style={{ color: "#fff", fontFamily: "Roboto_700Bold" }}>
                   Add Working Hours
                 </Text>
               </Pressable>
@@ -804,8 +804,8 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
 
 const styles = StyleSheet.create({
   header: {
-    fontSize: 20,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 24,
     textAlign: "center",
     color: "#22223B",
@@ -814,7 +814,7 @@ const styles = StyleSheet.create({
     color: "#EF4444",
     marginBottom: 8,
     marginLeft: 4,
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   submitButton: {
     backgroundColor: TERRACE_COLORS.green,
@@ -855,8 +855,8 @@ const styles = StyleSheet.create({
   },
   circleText: {
     color: "#6B7280",
-    fontFamily: "Manrope_700Bold",
-    fontSize: 15,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   activeCircleText: {
     color: "#fff",
@@ -865,8 +865,8 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     marginRight: 8,
     color: "#6B7280",
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 14,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   activeStepLabel: {
     color: "#F97316",
@@ -887,8 +887,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   labelText: {
-    fontSize: 16,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
     marginBottom: 8,
   },
@@ -905,7 +905,7 @@ const styles = StyleSheet.create({
   },
   addRowButtonText: {
     color: TERRACE_COLORS.green,
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 14,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
 });

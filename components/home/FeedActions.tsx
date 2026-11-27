@@ -2,6 +2,7 @@ import { useToast } from "@/components/common/Toast";
 import { hapticLight } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
 import { Heart, MessageSquare, Share2 } from "lucide-react-native";
+import HeartBounce from "@/components/inputs/HeartBounce";
 import { memo, useCallback } from "react";
 import { Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -70,13 +71,15 @@ function FeedActions({
         accessibilityLabel={`${isLiked ? "Unlike" : "Like"}, ${likeCount} ${likeCount === 1 ? "like" : "likes"}`}
         accessibilityState={{ selected: isLiked }}
       >
-        <Heart
-          size={24}
-          strokeWidth={1.75}
-          color={isLiked ? "#c1121f" : t.colors.textPrimary}
-          fill={isLiked ? "#c1121f" : "none"}
-        />
-        <Text style={[styles.label, { color: t.colors.textPrimary }]}>{likeCount}</Text>
+        <HeartBounce liked={isLiked}>
+          <Heart
+            size={24}
+            strokeWidth={1.75}
+            color={isLiked ? "#c1121f" : t.colors.textPrimary}
+            fill={isLiked ? "#c1121f" : "none"}
+          />
+        </HeartBounce>
+        <Text style={[styles.label, { color: t.colors.textSecondary }]}>{likeCount}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -87,7 +90,7 @@ function FeedActions({
         accessibilityLabel={`Comments, ${commentCount}`}
       >
         <MessageSquare size={24} strokeWidth={1.75} color={t.colors.textPrimary} />
-        <Text style={[styles.label, { color: t.colors.textPrimary }]}>{commentCount}</Text>
+        <Text style={[styles.label, { color: t.colors.textSecondary }]}>{commentCount}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -98,7 +101,7 @@ function FeedActions({
         accessibilityLabel="Share"
       >
         <Share2 size={24} strokeWidth={1.75} color={t.colors.textPrimary} />
-        <Text style={[styles.label, { color: t.colors.textPrimary }]}>Share</Text>
+        <Text style={[styles.label, { color: t.colors.textSecondary }]}>Share</Text>
       </TouchableOpacity>
     </View>
   );
@@ -119,5 +122,5 @@ const styles = StyleSheet.create({
   actionStart: { justifyContent: "flex-start" },
   actionCenter: { justifyContent: "center" },
   actionEnd: { justifyContent: "flex-end" },
-  label: { fontSize: 16, fontFamily: "Manrope_500Medium" },
+  label: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
 });

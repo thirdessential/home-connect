@@ -180,16 +180,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   title: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   viewAllButton: {
     paddingVertical: 4,
     paddingHorizontal: 8,
   },
   viewAllText: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   cardContainer: {
     marginRight: 16,
@@ -214,13 +214,13 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   providerNameText: {
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 14,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
     marginBottom: 0,
     color: "#1F2937",
   },
   providerCategoryText: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#6B7280",
     marginBottom: 0,
   },
@@ -233,13 +233,13 @@ const styles = StyleSheet.create({
   },
   ratingValue: {
     marginLeft: 4,
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 12,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
     color: "#374151",
   },
   ratingCountText: {
     marginLeft: 4,
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#9CA3AF",
   },
   cardFooter: {
@@ -255,8 +255,8 @@ const styles = StyleSheet.create({
   },
   viewProfileText: {
     color: "#15803D",
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 13,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
     marginRight: 2,
   },
 });

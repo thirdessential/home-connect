@@ -34,9 +34,9 @@ const ApprovedResidentsView: React.FC<ApprovedResidentsViewProps> = ({
       {residents.length === 0 ? (
         <View style={{ alignItems: "center", padding: 40, borderWidth: 1, borderStyle: "dashed", borderColor: theme.colors.border, borderRadius: 18 }}>
           <Ionicons name="people-outline" size={28} color={theme.colors.textSecondary} />
-          <Text style={{ marginTop: 10, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>{emptyTitle}</Text>
+          <Text style={{ marginTop: 10, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary }}>{emptyTitle}</Text>
           {emptySubtitle ? (
-            <Text style={{ marginTop: 4, fontSize: 13, color: theme.colors.textSecondary, textAlign: "center" }}>{emptySubtitle}</Text>
+            <Text style={{ marginTop: 4, fontSize: 12, letterSpacing: 0.25, color: theme.colors.textSecondary, textAlign: "center" }}>{emptySubtitle}</Text>
           ) : null}
         </View>
       ) : (
@@ -72,22 +72,22 @@ const ApprovedResidentsView: React.FC<ApprovedResidentsViewProps> = ({
                   mode="view"
                 />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 15, fontFamily: "Manrope_700Bold", color: theme.colors.textPrimary }}>
+                  <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: theme.colors.textPrimary }}>
                     {user.fullName}
                   </Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 3 }}>
-                    <Text style={{ fontSize: 13, color: theme.colors.textSecondary }}>
+                    <Text style={{ fontSize: 12, letterSpacing: 0.25, color: theme.colors.textSecondary }}>
                       Flat {user.flatNo}
                     </Text>
                     {showTower && towerName(user) ? (
-                      <Text style={{ fontSize: 13, color: theme.colors.textSecondary }}>
+                      <Text style={{ fontSize: 12, letterSpacing: 0.25, color: theme.colors.textSecondary }}>
                         Tower {towerName(user)}
                       </Text>
                     ) : null}
                   </View>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 }}>
                     <Ionicons name="checkmark-circle" size={14} color={theme.colors.brand} />
-                    <Text style={{ fontSize: 12, fontFamily: "Manrope_600SemiBold", color: theme.colors.brand }}>
+                    <Text style={{ fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: theme.colors.brand }}>
                       Verified resident
                     </Text>
                   </View>

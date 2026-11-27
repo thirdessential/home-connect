@@ -447,8 +447,8 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: "800", fontFamily: "Manrope_800ExtraBold",
+    fontSize: 18, letterSpacing: 0.25,
+fontFamily: "Roboto_700Bold",
     textAlign: "center",
   },
   flatListContent: {
@@ -475,8 +475,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   statusText: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   profileSection: {
     flexDirection: "row",
@@ -498,12 +498,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   userName: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   subText: {
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
   detailSection: {
     paddingVertical: 16,
@@ -512,13 +512,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   detailLabel: {
-    fontSize: 13,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     marginBottom: 6,
   },
   detailValue: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   cardFooter: {
     flexDirection: "row",
@@ -533,14 +533,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   footerText: {
-    fontSize: 13,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
 
   // Legacy styles (can be removed if not used elsewhere)
   sourceTypeText: {
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     marginBottom: 16,
   },
   orderHeader: {
@@ -558,13 +558,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   vendorName: {
-    fontFamily: "Manrope_700Bold",
-    fontSize: 16,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
     marginBottom: 4,
   },
   locality: {
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
   itemsContainer: {
     paddingVertical: 12,
@@ -581,8 +581,8 @@ const styles = StyleSheet.create({
   },
   itemName: {
     flex: 1,
-    fontSize: 15,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
   orderFooter: {
     flexDirection: "row",
@@ -590,12 +590,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   orderDate: {
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     flex: 1,
   },
   orderTotal: {
-    fontSize: 16,
-    fontWeight: "800", fontFamily: "Manrope_800ExtraBold",
+    fontSize: 15, letterSpacing: 0.25,
+fontFamily: "Roboto_700Bold",
   },
 
   // Quantity chip styles
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   quantityChipText: {
-    fontSize: 13,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
 });

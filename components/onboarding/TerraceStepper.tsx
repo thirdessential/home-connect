@@ -40,13 +40,13 @@ const styles = StyleSheet.create({
   },
   circleText: {
     color: "#fff",
-    fontFamily: "Manrope_700Bold",
-    fontSize: 13,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 12, letterSpacing: 0.25,
   },
   label: {
-    fontSize: 12,
+    fontSize: 12, letterSpacing: 0.25,
     color: TERRACE_COLORS.textMuted,
-    fontFamily: "Manrope_600SemiBold",
+    fontFamily: "Roboto_700Bold",
   },
   line: {
     flex: 1,

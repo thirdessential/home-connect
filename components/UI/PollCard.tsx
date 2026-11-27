@@ -173,7 +173,7 @@ const PollCard = React.memo(function PollCard({
     try {
       await Share.share({
         title,
-        message: [title, buildShareUrl("poll", pollData?._id), "Shared via HomeConnect"].filter(Boolean).join("\n\n"),
+        message: [title, buildShareUrl("poll", pollData?._id, title), "Shared via HomeConnect"].filter(Boolean).join("\n\n"),
       });
     } catch {
       // Sheet dismissed or unavailable.
@@ -259,9 +259,9 @@ const PollCard = React.memo(function PollCard({
       {/* Poll Question */}
       <Text
         style={{
-          fontFamily: "Manrope_600SemiBold",
+          fontFamily: "Roboto_700Bold",
           paddingTop: 10,
-          fontSize: 16,
+          fontSize: 15, letterSpacing: 0.25,
           color: t.colors.textPrimary,
           marginBottom: 0,
         }}
@@ -271,7 +271,7 @@ const PollCard = React.memo(function PollCard({
 
       {/* Result mode banner */}
       {showResults && (
-        <Text style={{ fontSize: 12, color: t.colors.textSecondary, marginTop: 6 }}>
+        <Text style={{ fontSize: 12, letterSpacing: 0.25, color: t.colors.textSecondary, marginTop: 6 }}>
           {isPollCreator
             ? "Your poll · results"
             : hasVoted
@@ -331,8 +331,8 @@ const PollCard = React.memo(function PollCard({
                 <View style={{ flex: 1 }}>
                   <Text
                     style={{
-                      fontFamily: "Manrope_600SemiBold",
-                      fontSize: 15,
+                      fontFamily: "Roboto_700Bold",
+                      fontSize: 15, letterSpacing: 0.25,
                       color: t.colors.textPrimary,
                     }}
                   >
@@ -341,10 +341,10 @@ const PollCard = React.memo(function PollCard({
                   {showResults && (
                     <Text
                       style={{
-                        fontSize: 12,
+                        fontSize: 12, letterSpacing: 0.25,
                         color: isSelected ? t.colors.brand : t.colors.textSecondary,
                         marginTop: 2,
-                        fontWeight: isSelected ? "600" : "400",
+                        fontFamily: isSelected ? "Roboto_700Bold" : "Roboto_400Regular",
                       }}
                     >
                       {optVotes} vote{optVotes !== 1 ? "s" : ""}
@@ -355,8 +355,8 @@ const PollCard = React.memo(function PollCard({
                 {showResults && (
                   <Text
                     style={{
-                      fontFamily: "Manrope_700Bold",
-                      fontSize: 14,
+                      fontFamily: "Roboto_700Bold",
+                      fontSize: 15, letterSpacing: 0.25,
                       color: t.colors.brand,
                       minWidth: 38,
                       textAlign: "right",
@@ -384,7 +384,7 @@ const PollCard = React.memo(function PollCard({
       {showResults && (
         <Text
           style={{
-            fontSize: 12,
+            fontSize: 12, letterSpacing: 0.25,
             color: t.colors.textSecondary,
             marginTop: 8,
             textAlign: "right",
@@ -401,12 +401,12 @@ const PollCard = React.memo(function PollCard({
             <LikeButton feedId={pollData._id ?? ""} likes={pollData.likes} size={18} showCount={false} onBeforeLike={handleLikePress} />
             <TouchableOpacity onPress={handleCommentPress} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Ionicons name="chatbubble-outline" size={18} color={t.colors.textSecondary} />
-              <Text style={{ color: t.colors.textSecondary, fontSize: 13 }}>{pollData.comments?.length || 0}</Text>
+              <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>{pollData.comments?.length || 0}</Text>
             </TouchableOpacity>
           </View>
           <TouchableOpacity onPress={handleShare} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Ionicons name="share-social-outline" size={18} color={t.colors.textSecondary} />
-            <Text style={{ color: t.colors.textSecondary, fontSize: 13 }}>Share</Text>
+            <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25 }}>Share</Text>
           </TouchableOpacity>
         </View>
       )}

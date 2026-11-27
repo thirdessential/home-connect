@@ -37,7 +37,7 @@ export default function AddReviewForm({
     >
       <Text
         className="mb-2 font-semibold"
-        style={{ color: t.colors.textPrimary, fontSize: 16 }}
+        style={{ color: t.colors.textPrimary, fontSize: 15, letterSpacing: 0.25 }}
       >
         Add Your Review
       </Text>

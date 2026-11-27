@@ -49,7 +49,7 @@ export default function ReviewsBlock({
       {/* Section title */}
       <Text
         className="mb-2 font-bold"
-        style={{ color: t.colors.textPrimary, fontSize: 18 }}
+        style={{ color: t.colors.textPrimary, fontSize: 18, letterSpacing: 0.25 }}
       >
         {title}
       </Text>
@@ -60,9 +60,8 @@ export default function ReviewsBlock({
       >
         <Text
           style={{
-            fontSize: 24,
-            fontWeight: "800",
-            fontFamily: "Manrope_800ExtraBold",
+            fontSize: 18, letterSpacing: 0.25,
+            fontFamily: "Roboto_700Bold",
             color: t.colors.textPrimary,
           }}
         >

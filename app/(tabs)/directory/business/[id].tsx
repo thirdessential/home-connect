@@ -625,8 +625,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
   },
   scrollView: {
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#F3F4F6",
   },
   optionText: {
-    fontFamily: "Manrope_400Regular", fontSize: 16,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#374151",
   },
   profileSection: {
@@ -674,13 +674,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   profileName: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
     marginBottom: 4,
   },
   profileSubtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 14,
+    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
     color: "#6B7280",
     marginBottom: 12,
   },
@@ -695,7 +695,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   ratingText: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#4B5563",
   },
   actionSection: {
@@ -720,24 +720,24 @@ const styles = StyleSheet.create({
   },
   callButtonText: {
     color: "white",
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 14,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   messageButton: {
     borderWidth: 1,
     backgroundColor: "white",
   },
   messageButtonText: {
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 14,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   sectionContainer: {
     paddingHorizontal: 16,
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 16,
-     fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+     fontFamily: "Roboto_700Bold",
     marginBottom: 12,
     color: "#1F2937",
   },
@@ -771,14 +771,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   productName: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     marginBottom: 4,
     color: "#1F2937",
   },
   productPrice: {
-    fontSize: 14,
-     fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+     fontFamily: "Roboto_700Bold",
     color: "#15803D",
   },
   viewFullMenuButton: {
@@ -787,8 +787,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   viewFullMenuText: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#15803D",
   },
   detailsCard: {
@@ -813,13 +813,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   detailLabel: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#6B7280",
     marginBottom: 4,
   },
   detailValue: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#1F2937",
   },
   detailDivider: {
@@ -838,8 +838,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   emptyText: {
-    fontSize: 16,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     color: "#6B7280",
   },
   headerRow: {

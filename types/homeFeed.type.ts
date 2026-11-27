@@ -25,6 +25,8 @@ export type HomeFeedComment = {
   createdAt: string;
   /** Set on replies — id of the top-level comment they belong to. */
   parentId?: string | null;
+  /** Optimistic row state: "pending" while sending, "failed" until retried/removed. */
+  status?: "pending" | "failed";
 };
 
 export type HomeFeedOption = { id: string; name: string; votes: number };

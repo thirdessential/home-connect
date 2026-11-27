@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   compactHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
-  compactTitle: { flex: 1, fontSize: 18, fontFamily: "Manrope_700Bold" }, // = typography.modalTitle
+  compactTitle: { flex: 1, fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" }, // = typography.modalTitle
   compactClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   footerContainer: {
     marginTop: 16,

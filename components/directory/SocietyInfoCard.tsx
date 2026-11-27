@@ -33,13 +33,13 @@ const InfoItem = memo(
         >
           <Ionicons name={icon} size={24} color={color || t.colors.primary} />
         </View>
-        <Text style={{ fontSize: 12, color: t.colors.textSecondary }}>
+        <Text style={{ fontSize: 12, letterSpacing: 0.25, color: t.colors.textSecondary }}>
           {label}
         </Text>
         <Text
           style={{
-            fontSize: 16,
-            fontFamily: "Manrope_600SemiBold",
+            fontSize: 15, letterSpacing: 0.25,
+            fontFamily: "Roboto_700Bold",
             color: t.colors.textPrimary,
           }}
         >
@@ -114,8 +114,8 @@ const SocietyInfoCard = memo(function SocietyInfoCard() {
         >
           <Text
             style={{
-              fontSize: 20,
-             fontFamily: "Manrope_700Bold",
+              fontSize: 18, letterSpacing: 0.25,
+             fontFamily: "Roboto_700Bold",
               color: t.colors.textPrimary,
             }}
           >
@@ -137,7 +137,7 @@ const SocietyInfoCard = memo(function SocietyInfoCard() {
               />
               <Text
                 style={{
-                  fontSize: 14,
+                  fontSize: 15, letterSpacing: 0.25,
                   color: t.colors.textSecondary,
                   marginLeft: 6,
                   flex: 1,
@@ -151,7 +151,7 @@ const SocietyInfoCard = memo(function SocietyInfoCard() {
           {selectedSociety.city && selectedSociety.state && (
             <Text
               style={{
-                fontSize: 14,
+                fontSize: 15, letterSpacing: 0.25,
                 color: t.colors.textSecondary,
                 marginTop: 4,
                 marginLeft: 22,
@@ -185,14 +185,14 @@ const SocietyInfoCard = memo(function SocietyInfoCard() {
               borderLeftColor: "#48BB78", // Green
             }}
           >
-            <Text style={{ fontSize: 14, color: "#2F855A", fontFamily: "Manrope_600SemiBold" }}>
+            <Text style={{ fontSize: 15, letterSpacing: 0.25, color: "#2F855A", fontFamily: "Roboto_700Bold" }}>
               Monthly Maintenance
             </Text>
             <Text
               style={{
-                fontSize: 18,
+                fontSize: 18, letterSpacing: 0.25,
                 color: "#2C7A7B",
-               fontFamily: "Manrope_700Bold",
+               fontFamily: "Roboto_700Bold",
                 marginTop: 4,
               }}
             >

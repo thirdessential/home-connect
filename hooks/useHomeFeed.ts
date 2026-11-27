@@ -156,6 +156,7 @@ function toHomeFeedItem(f: FeedItem, currentUserId?: string): HomeFeedItem {
       text: c?.text ?? "",
       createdAt: formatPostTime(c?.createdAt ?? ""),
       parentId: c?.parentCommentId ? String(c.parentCommentId) : null,
+      status: c?.failed ? "failed" : c?.pending ? "pending" : undefined,
     })),
   };
 }

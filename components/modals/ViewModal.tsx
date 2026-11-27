@@ -68,10 +68,10 @@ interface FieldProps {
 
 const Field = ({ label, value }: FieldProps) => (
   <View style={{ marginBottom: 12 }}>
-    <Text style={{ fontSize: 14, color: "#666", marginBottom: 4 }}>
+    <Text style={{ fontSize: 15, letterSpacing: 0.25, color: "#666", marginBottom: 4 }}>
       {label}
     </Text>
-    <Text style={{ fontSize: 16 }}>{value}</Text>
+    <Text style={{ fontSize: 15, letterSpacing: 0.25 }}>{value}</Text>
   </View>
 );
 
@@ -157,7 +157,7 @@ function ActionPill({
         ) : (
           <>
             {icon ? <Ionicons name={icon} size={20} color={color} /> : null}
-            <Text style={{ color, fontSize: 16, fontFamily: "Manrope_600SemiBold" }}>{label}</Text>
+            <Text style={{ color, fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" }}>{label}</Text>
           </>
         )}
       </Animated.View>
@@ -277,7 +277,7 @@ export default function ViewModal({
               borderBottomColor: "#EEF0F2",
             }}
           >
-            <Text style={{ fontSize: 20, fontFamily: "Manrope_700Bold", color: "#111827" }}>Details</Text>
+            <Text style={{ fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: "#111827" }}>Details</Text>
             <TouchableOpacity
               onPress={onClose}
               accessibilityLabel="Close"
@@ -308,8 +308,8 @@ export default function ViewModal({
                     <View style={{ marginBottom: 16 }}>
                       <Text
                         style={{
-                          fontSize: 16,
-                          fontFamily: "Manrope_600SemiBold",
+                          fontSize: 15, letterSpacing: 0.25,
+                          fontFamily: "Roboto_700Bold",
                           marginBottom: 8,
                         }}
                       >
@@ -324,8 +324,8 @@ export default function ViewModal({
                 {/* Tabular Data */}
                 <Text
                   style={{
-                    fontSize: 16,
-                    fontFamily: "Manrope_700Bold",
+                    fontSize: 15, letterSpacing: 0.25,
+                    fontFamily: "Roboto_700Bold",
                     color: "#111827",
                     marginBottom: 10,
                   }}
@@ -350,8 +350,8 @@ export default function ViewModal({
                       style={{
                         flex: 1,
                         padding: 10,
-                        fontFamily: "Manrope_600SemiBold",
-                        fontSize: 13,
+                        fontFamily: "Roboto_700Bold",
+                        fontSize: 12, letterSpacing: 0.25,
                         color: "#6B7280",
                       }}
                     >
@@ -361,8 +361,8 @@ export default function ViewModal({
                       style={{
                         flex: 2,
                         padding: 10,
-                        fontFamily: "Manrope_600SemiBold",
-                        fontSize: 13,
+                        fontFamily: "Roboto_700Bold",
+                        fontSize: 12, letterSpacing: 0.25,
                         color: "#6B7280",
                       }}
                     >
@@ -380,17 +380,17 @@ export default function ViewModal({
                         borderTopColor: "#E5E7EB",
                       }}
                     >
-                      <Text style={{ flex: 1, padding: 12, color: "#6B7280", fontSize: 14, fontFamily: "Manrope_500Medium" }}>{r.label}</Text>
+                      <Text style={{ flex: 1, padding: 12, color: "#6B7280", fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" }}>{r.label}</Text>
                       <View style={{ flex: 2, flexDirection: "row", alignItems: "center", paddingRight: 10 }}>
                         <Text
                           style={{
                             flex: 1,
                             paddingVertical: 12,
                             paddingHorizontal: 4,
-                            fontSize: 14,
+                            fontSize: 15, letterSpacing: 0.25,
                             color: "#111827",
                             flexShrink: 1,
-                            ...(r.bold ? { fontFamily: "Manrope_600SemiBold" } : {}),
+                            ...(r.bold ? { fontFamily: "Roboto_700Bold" } : {}),
                           }}
                         >
                           {r.value}
@@ -419,7 +419,7 @@ export default function ViewModal({
 
                 {data.documents && data.documents.length > 0 ? (
                   <View style={{ marginBottom: 16 }}>
-                    <Text style={{ fontSize: 16, fontFamily: "Manrope_700Bold", color: "#111827", marginBottom: 10 }}>
+                    <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: "#111827", marginBottom: 10 }}>
                       Submitted Documents
                     </Text>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
@@ -439,7 +439,7 @@ export default function ViewModal({
                             ) : (
                               <Image source={{ uri: d.url }} style={{ width: 96, height: 96, borderRadius: 12, backgroundColor: "#F3F4F6" }} />
                             )}
-                            <Text style={{ marginTop: 6, fontSize: 12, color: "#6B7280", textAlign: "center" }} numberOfLines={2}>
+                            <Text style={{ marginTop: 6, fontSize: 12, letterSpacing: 0.25, color: "#6B7280", textAlign: "center" }} numberOfLines={2}>
                               {d.label}
                             </Text>
                           </TouchableOpacity>
@@ -454,8 +454,8 @@ export default function ViewModal({
                   <View style={{ marginTop: 8, marginBottom: 12 }}>
                     <Text
                       style={{
-                        fontSize: 16,
-                        fontFamily: "Manrope_600SemiBold",
+                        fontSize: 15, letterSpacing: 0.25,
+                        fontFamily: "Roboto_700Bold",
                         marginBottom: 8,
                       }}
                     >
@@ -480,8 +480,8 @@ export default function ViewModal({
                           style={{
                             flex: 1,
                             padding: 8,
-                            fontFamily: "Manrope_600SemiBold",
-                            fontSize: 14,
+                            fontFamily: "Roboto_700Bold",
+                            fontSize: 15, letterSpacing: 0.25,
                           }}
                         >
                           MRP
@@ -490,8 +490,8 @@ export default function ViewModal({
                           style={{
                             flex: 1,
                             padding: 8,
-                            fontFamily: "Manrope_600SemiBold",
-                            fontSize: 14,
+                            fontFamily: "Roboto_700Bold",
+                            fontSize: 15, letterSpacing: 0.25,
                           }}
                         >
                           Discounted
@@ -500,8 +500,8 @@ export default function ViewModal({
                           style={{
                             flex: 1,
                             padding: 8,
-                            fontFamily: "Manrope_600SemiBold",
-                            fontSize: 14,
+                            fontFamily: "Roboto_700Bold",
+                            fontSize: 15, letterSpacing: 0.25,
                           }}
                         >
                           Selling
@@ -510,8 +510,8 @@ export default function ViewModal({
                           style={{
                             flex: 1,
                             padding: 8,
-                            fontFamily: "Manrope_600SemiBold",
-                            fontSize: 14,
+                            fontFamily: "Roboto_700Bold",
+                            fontSize: 15, letterSpacing: 0.25,
                           }}
                         >
                           % Off
@@ -520,8 +520,8 @@ export default function ViewModal({
                           style={{
                             flex: 1,
                             padding: 8,
-                            fontFamily: "Manrope_600SemiBold",
-                            fontSize: 14,
+                            fontFamily: "Roboto_700Bold",
+                            fontSize: 15, letterSpacing: 0.25,
                           }}
                         >
                           Save
@@ -529,19 +529,19 @@ export default function ViewModal({
                       </View>
                       {/* Table Row */}
                       <View style={{ flexDirection: "row" }}>
-                        <Text style={{ flex: 1, padding: 8, fontSize: 14 }}>
+                        <Text style={{ flex: 1, padding: 8, fontSize: 15, letterSpacing: 0.25 }}>
                           {data.price.mrp}
                         </Text>
-                        <Text style={{ flex: 1, padding: 8, fontSize: 14 }}>
+                        <Text style={{ flex: 1, padding: 8, fontSize: 15, letterSpacing: 0.25 }}>
                           {data.price.discountPrcnt}
                         </Text>
-                        <Text style={{ flex: 1, padding: 8, fontSize: 14 }}>
+                        <Text style={{ flex: 1, padding: 8, fontSize: 15, letterSpacing: 0.25 }}>
                           {data.price.sellingPrice}
                         </Text>
-                        <Text style={{ flex: 1, padding: 8, fontSize: 14 }}>
+                        <Text style={{ flex: 1, padding: 8, fontSize: 15, letterSpacing: 0.25 }}>
                           {data.price.discountPrcnt}
                         </Text>
-                        <Text style={{ flex: 1, padding: 8, fontSize: 14 }}>
+                        <Text style={{ flex: 1, padding: 8, fontSize: 15, letterSpacing: 0.25 }}>
                           {data.price.saveAmount}
                         </Text>
                       </View>
@@ -553,7 +553,7 @@ export default function ViewModal({
               {data.businessInfo && (
                 <View style={{ gap: 12 }}>
                   <Text
-                    style={{ fontSize: 16, fontFamily: "Manrope_600SemiBold", marginTop: 8 }}
+                    style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginTop: 8 }}
                   >
                     Business Details
                   </Text>
@@ -617,13 +617,13 @@ export default function ViewModal({
               }}
             >
               <View style={{ width: "100%", maxWidth: 380, backgroundColor: "#fff", borderRadius: 18, padding: 20 }}>
-                <Text style={{ fontSize: 18, fontFamily: "Manrope_700Bold", color: "#111827" }}>
+                <Text style={{ fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: "#111827" }}>
                   {confirm === "approve" ? "Approve request" : "Reject request"}
                 </Text>
-                <Text style={{ marginTop: 8, fontSize: 14, color: "#374151", fontFamily: "Manrope_600SemiBold" }} numberOfLines={2}>
+                <Text style={{ marginTop: 8, fontSize: 15, letterSpacing: 0.25, color: "#374151", fontFamily: "Roboto_700Bold" }} numberOfLines={2}>
                   {targetName}
                 </Text>
-                <Text style={{ marginTop: 6, fontSize: 14, lineHeight: 20, color: "#6B7280" }}>
+                <Text style={{ marginTop: 6, fontSize: 15, letterSpacing: 0.25, lineHeight: 22, color: "#6B7280" }}>
                   {confirm === "approve"
                     ? "Are you sure you want to approve this request?"
                     : "Are you sure you want to reject this request?"}

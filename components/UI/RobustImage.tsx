@@ -104,7 +104,7 @@ const RobustImage = memo(
           ]}
         >
           {fallbackText ? (
-            <Text style={{ fontSize: 16, color: "#4b5563" }}>
+            <Text style={{ fontSize: 15, letterSpacing: 0.25, color: "#4b5563" }}>
               {fallbackText}
             </Text>
           ) : (
@@ -165,7 +165,7 @@ const RobustImage = memo(
             }}
           >
             {fallbackText ? (
-              <Text style={{ fontSize: 16, color: "#4b5563" }}>
+              <Text style={{ fontSize: 15, letterSpacing: 0.25, color: "#4b5563" }}>
                 {fallbackText}
               </Text>
             ) : (

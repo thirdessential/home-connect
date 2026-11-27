@@ -214,7 +214,7 @@ const SuccessModal = memo(function SuccessModal({
                   width: fill.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }),
                 }}
               />
-              <Text style={[t.typography.body, { color: t.colors.brandDark, fontFamily: "Manrope_700Bold", fontWeight: "700" }]}>
+              <Text style={[t.typography.body, { color: t.colors.brandDark, fontFamily: "Roboto_700Bold",}]}>
                 {redirecting ? "Redirecting to Home..." : `${secondaryActionLabel} (${secondsLeft}s)`}
               </Text>
             </Pressable>

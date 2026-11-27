@@ -39,6 +39,27 @@ const likeCoordinator = createLikeCoordinator<{ success: boolean; feed?: { likes
     },
 });
 
+const markComment = (fid: string, id: string, patch: any) =>
+    useFeedsStore.setState((state) => ({
+        feeds: state.feeds.map((f) =>
+            f._id === fid ? { ...f, comments: (f.comments || []).map((c: any) => (c._id === id ? { ...c, ...patch } : c)) } : f,
+        ),
+    }));
+// Failure keeps the row (flagged) so the user can retry; success swaps in the server list.
+const sendComment = async (fid: string, id: string, payload: any) => {
+    try {
+        const response = await Post<{ success: boolean; comments: any[] }>(`/api/feed/comment/${fid}`, payload);
+        if (!response?.success) throw new Error("Failed to add comment");
+        useFeedsStore.setState((state) => ({
+            feeds: state.feeds.map((f) => (f._id === fid ? { ...f, comments: response.comments } : f)),
+        }));
+    } catch (error) {
+        console.error("Failed to add comment:", error);
+        markComment(fid, id, { pending: false, failed: true, retryPayload: payload });
+        useFeedsStore.setState({ error: "Failed to add comment" });
+    }
+};
+
 // Persisting the whole feed list on every tap (twice per like: optimistic + server result) blocked
 // the JS thread with a large JSON.stringify + storage write. Coalesce writes: latest state wins.
 const commentSyncGuard = createInFlightGuard();
@@ -284,8 +305,7 @@ export const useFeedsStore = create<FeedsState>()(
             },
             addComment: async (feedId, comment) => {
                 // Optimistic: the comment shows immediately as a temp row, then is swapped for the
-                // server's list. On failure the temp row is removed and the error is rethrown so the
-                // composer can restore the draft.
+                // server's list. On failure the row stays, flagged `failed`, with Retry / Remove.
                 const tempId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
                 const userId = comment?.userId ?? comment?.user?._id;
                 const tempComment = {
@@ -301,52 +321,40 @@ export const useFeedsStore = create<FeedsState>()(
                         f._id === feedId ? { ...f, comments: [...(f.comments || []), tempComment] } : f,
                     ),
                 }));
-                const dropTemp = () =>
-                    set((state) => ({
-                        feeds: state.feeds.map((f) =>
-                            f._id === feedId ? { ...f, comments: (f.comments || []).filter((c: any) => c._id !== tempId) } : f,
-                        ),
-                    }));
-                try {
-                    const response = await Post<{ success: boolean; comments: any[] }>(
-                        `/api/feed/comment/${feedId}`,
-                        {
-                            userId,
-                            text: comment?.text,
-                            ...(comment?.parentCommentId ? { parentCommentId: comment.parentCommentId } : {}),
-                        },
-                    );
-                    if (response?.success) {
-                        set((state) => ({
-                            feeds: state.feeds.map((f) =>
-                                f._id === feedId ? { ...f, comments: response.comments } : f,
-                            ),
-                        }));
-                    } else {
-                        dropTemp();
-                        throw new Error("Failed to add comment");
-                    }
-                } catch (error) {
-                    dropTemp();
-                    console.error("Failed to add comment:", error);
-                    set({ error: "Failed to add comment" });
-                    throw error;
-                }
+                const payload = {
+                    userId,
+                    text: comment?.text,
+                    ...(comment?.parentCommentId ? { parentCommentId: comment.parentCommentId } : {}),
+                };
+                await sendComment(feedId, tempId, payload);
             },
+            // Re-sends a failed comment in place (same temp row, so a retry can never double-post).
+            retryComment: async (feedId, tempId) => {
+                const row = get().feeds.find((f) => f._id === feedId)?.comments?.find((c: any) => c._id === tempId) as any;
+                if (!row?.failed || !row.retryPayload) return;
+                markComment(feedId, tempId, { pending: true, failed: false });
+                await sendComment(feedId, tempId, row.retryPayload);
+            },
+            discardComment: (feedId, tempId) =>
+                set((state) => ({
+                    feeds: state.feeds.map((f) =>
+                        f._id === feedId ? { ...f, comments: (f.comments || []).filter((c: any) => c._id !== tempId) } : f,
+                    ),
+                })),
             // Pulls only this thread's comments (other users' new comments) without rebuilding the feed.
             // Skipped while one of our own optimistic comments is in flight so it can't be clobbered or
             // duplicated; the POST response replaces the list when it lands. Returns false on failure.
             syncComments: async (feedId) => {
                 const r = await commentSyncGuard.run(feedId, async () => {
                     const current = get().feeds.find((f) => f._id === feedId);
-                    if (!current || (current.comments || []).some((c: any) => c.pending)) return true;
+                    if (!current || (current.comments || []).some((c: any) => c.pending || c.failed)) return true;
                     const response = await Get<{ success: boolean; comments: any[] }>(`/api/feed/comment/${feedId}`);
                     if (!response?.success || !Array.isArray(response.comments)) return false;
                     set((state) => ({
                         feeds: state.feeds.map((f) => {
                             if (f._id !== feedId) return f;
                             // A comment posted while this request was in flight must survive.
-                            if ((f.comments || []).some((c: any) => c.pending)) return f;
+                            if ((f.comments || []).some((c: any) => c.pending || c.failed)) return f;
                             const same =
                                 (f.comments || []).length === response.comments.length &&
                                 (f.comments || []).every((c: any, i: number) => c._id === response.comments[i]._id);

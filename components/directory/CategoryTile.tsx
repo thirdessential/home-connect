@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   tile: { width: 56, height: 56, borderRadius: dir.radius.tile, alignItems: "center", justifyContent: "center" },
   tileActive: { backgroundColor: dir.lime },
   tileIdle: { backgroundColor: "#fff", borderWidth: 1, borderColor: dir.border },
-  label: { fontFamily: dir.font.semi, fontSize: 12, color: "#3A4A40" },
+  label: { fontFamily: dir.font.semi, fontSize: 12, letterSpacing: 0.25, color: "#3A4A40" },
   labelActive: { fontFamily: dir.font.bold, color: dir.ink },
 });
 

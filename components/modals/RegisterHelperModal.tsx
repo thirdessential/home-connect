@@ -103,8 +103,8 @@ export default function RegisterHelperModal({
           >
             <Text
               style={{
-                fontSize: 20,
-                fontFamily: "Manrope_700Bold",
+                fontSize: 18, letterSpacing: 0.25,
+                fontFamily: "Roboto_700Bold",
                 color: t.colors.textPrimary,
               }}
             >
@@ -117,13 +117,13 @@ export default function RegisterHelperModal({
 
           <Text
             style={{
-              fontSize: 14,
+              fontSize: 15, letterSpacing: 0.25,
               marginBottom: 20,
               color: t.colors.textSecondary,
             }}
           >
             {FORM_CONSTANTS.ADD_HELPER_NEARBY}{" "}
-            <Text style={{ fontFamily: "Manrope_700Bold" }}>{selectedSociety?.name}</Text>
+            <Text style={{ fontFamily: "Roboto_700Bold" }}>{selectedSociety?.name}</Text>
           </Text>
 
           <ScrollView style={{ width: "100%", paddingTop: 10 }}>

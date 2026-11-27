@@ -307,7 +307,7 @@ function CreatePostModal({
       description: (
         <Text>
           Complete your resident profile to continue with{" "}
-          <Text style={{ fontFamily: "Manrope_700Bold" }}>
+          <Text style={{ fontFamily: "Roboto_700Bold" }}>
             Resident/business registration
           </Text>
           . Please note that your residency details will be verified by the
@@ -1089,8 +1089,8 @@ function CreatePostModal({
                     </View>
                     <Text
                       style={{
-                        fontSize: 20,
-                        fontFamily: "Manrope_700Bold",
+                        fontSize: 18, letterSpacing: 0.25,
+                        fontFamily: "Roboto_700Bold",
                         color: t.colors.textPrimary,
                         marginBottom: 8,
                         textAlign: "center",
@@ -1102,7 +1102,7 @@ function CreatePostModal({
                     </Text>
                     <Text
                       style={{
-                        fontSize: 14,
+                        fontSize: 15, letterSpacing: 0.25,
                         color: t.colors.textSecondary,
                         textAlign: "center",
                       }}
@@ -1304,8 +1304,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   headerText: {
-    fontSize: 18,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   optionsScroll: {
     flexGrow: 1,
@@ -1329,11 +1329,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardLabel: {
-    fontSize: 14,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
   },
   cardSubtitle: {
-    fontFamily: "Manrope_400Regular", fontSize: 12,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     color: "#6B7280",
     marginTop: 2,
   },

@@ -2,7 +2,7 @@
 // theme.ts (which stays untouched). Reuses the existing responsive helpers
 // instead of duplicating them.
 import { getHeight, getWidth } from "./theme";
-import { manropeFamily } from "./fonts";
+import { fontFamily } from "./fonts";
 import { typography as baseTypography } from "./theme";
 
 export { getHeight, getWidth };
@@ -17,8 +17,8 @@ export const colors = {
   background: "#F8FAF9",
   surface: "#FFFFFF",
   card: "#FFFFFF",
-  textPrimary: "#1F2937",
-  textSecondary: "#6B7280",
+  textPrimary: "#000000",
+  textSecondary: "#475569",
   textMuted: "#9CA3AF",
   border: "#E5E7EB",
   divider: "#F1F5F9",
@@ -56,7 +56,7 @@ export const typography = {
   h5: baseTypography.h5,
   h6: baseTypography.h6,
   body: baseTypography.body,
-  bodyMedium: { ...baseTypography.body, fontFamily: manropeFamily("600") },
+  bodyMedium: { ...baseTypography.body, fontFamily: fontFamily("700") },
   bodySmall: baseTypography.bodySmall,
   caption: baseTypography.caption,
   label: baseTypography.label,

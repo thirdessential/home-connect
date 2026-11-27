@@ -444,8 +444,8 @@ export default function BusinessForm({
 
 const styles = StyleSheet.create({
   header: {
-    fontSize: 20,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 18, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     textAlign: "center",
     marginBottom: 18,
     marginTop: 8,
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     color: "#EF4444",
     marginBottom: 8,
     marginLeft: 4,
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   imagePickerContainer: {
     marginBottom: 12,
@@ -497,8 +497,8 @@ const styles = StyleSheet.create({
   },
   circleText: {
     color: "#6B7280",
-    fontFamily: "Manrope_700Bold",
-    fontSize: 15,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   activeCircleText: {
     color: "#fff",
@@ -507,8 +507,8 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     marginRight: 8,
     color: "#6B7280",
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 14,
+    fontFamily: "Roboto_700Bold",
+    fontSize: 15, letterSpacing: 0.25,
   },
   activeStepLabel: {
     color: "#F97316",
@@ -532,8 +532,8 @@ const styles = StyleSheet.create({
     marginVertical: 16,
   },
   radioLabel: {
-    fontSize: 14,
-    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_700Bold",
     color: "#111827",
     marginBottom: 12,
   },
@@ -577,8 +577,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#F97316",
   },
   radioText: {
-    fontSize: 14,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 15, letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
     color: "#374151",
   },
 });

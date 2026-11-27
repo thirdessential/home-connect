@@ -14,6 +14,7 @@ import {
   FlatList,
   Image,
   Keyboard,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -35,11 +36,13 @@ type Props = {
   onClose: () => void;
   comments: HomeFeedComment[];
   onSubmit: (text: string, parentCommentId?: string) => Promise<void>;
+  onRetry?: (id: string) => void;
+  onDiscard?: (id: string) => void;
   feedId?: string; // needed to report an individual comment
 };
 
 /** Comment thread + composer. Submission is delegated to the caller. */
-export default function CommentsSheet({ visible, onClose, comments, onSubmit, feedId }: Props) {
+export default function CommentsSheet({ visible, onClose, comments, onSubmit, feedId, onRetry, onDiscard }: Props) {
   const t = useTheme();
   const { showToast } = useToast();
   const [text, setText] = useState("");
@@ -60,7 +63,7 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
       setReplyTo(null);
       return;
     }
-    const id = setTimeout(() => inputRef.current?.focus(), 350);
+    const id = setTimeout(() => inputRef.current?.focus(), Platform.OS === "ios" ? 350 : 0);
     return () => {
       clearTimeout(id);
       // Blur before the Modal's input is torn down so no keyboard event
@@ -129,6 +132,8 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
     submittingRef.current = false;
     onSubmit(value, parentId).catch((e: any) => {
       awaitingScrollRef.current = false;
+      // Network failures keep a flagged row in the list (Retry / Remove); only a thrown
+      // error (e.g. guest block) brings the draft back.
       setText((cur) => (cur ? cur : value));
       setReplyTo((cur) => cur ?? prevReply);
       showToast(e?.message || "Couldn't post. Please try again.", "error");
@@ -231,10 +236,22 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
                   {`  ${item.createdAt}`}
                 </Text>
               </Text>
-              <Text style={[styles.text, { color: t.colors.textSecondary }]}>{item.text}</Text>
+              <Text style={[styles.text, { color: t.colors.textSecondary, opacity: item.status === "pending" ? 0.6 : 1 }]}>{item.text}</Text>
+              {item.status === "failed" ? (
+                <View style={styles.failedRow}>
+                  <Text style={[styles.replyLabel, { color: t.colors.error }]}>Couldn't send</Text>
+                  <TouchableOpacity onPress={() => onRetry?.(item.id)} hitSlop={8}>
+                    <Text style={[styles.replyLabel, { color: t.colors.brand }]}>Retry</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => onDiscard?.(item.id)} hitSlop={8}>
+                    <Text style={[styles.replyLabel, { color: t.colors.textSecondary }]}>Remove</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
               <TouchableOpacity onPress={() => startReply(item)} hitSlop={8} style={styles.replyBtn}>
                 <Text style={[styles.replyLabel, { color: t.colors.textSecondary }]}>Reply</Text>
               </TouchableOpacity>
+              )}
             </View>
             {!(currentUserId && item.authorId && String(item.authorId) === String(currentUserId)) && (
               <TouchableOpacity onPress={() => setReportCommentId(item.id)} hitSlop={8} style={styles.commentMenu}>
@@ -260,21 +277,22 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
 const styles = StyleSheet.create({
   list: { flex: 1 },
   reply: { marginLeft: 42 },
+  failedRow: { flexDirection: "row", gap: 14, paddingTop: 4 },
   replyBtn: { alignSelf: "flex-start", paddingTop: 4 },
-  replyLabel: { fontSize: 12, fontFamily: "Manrope_600SemiBold" },
+  replyLabel: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   replyBanner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 6 },
-  replyText: { fontFamily: "Manrope_400Regular", fontSize: 12, flex: 1 },
-  counter: { fontFamily: "Manrope_400Regular", fontSize: 11, textAlign: "right", marginTop: 4 },
-  empty: { textAlign: "center", paddingVertical: 28, fontFamily: "Manrope_400Regular", fontSize: 13 },
+  replyText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, flex: 1 },
+  counter: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, textAlign: "right", marginTop: 4 },
+  empty: { textAlign: "center", paddingVertical: 28, fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25 },
   comment: { flexDirection: "row", gap: 10, paddingVertical: 10 },
   commentMenu: { padding: 4, alignSelf: "flex-start" },
   avatar: { width: 32, height: 32, borderRadius: 16 },
   fallback: { alignItems: "center", justifyContent: "center" },
-  initial: { fontSize: 12, fontFamily: "Manrope_700Bold" },
+  initial: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   commentBody: { flex: 1 },
-  author: { fontSize: 13, fontFamily: "Manrope_600SemiBold" },
-  time: { fontSize: 11, fontFamily: "Manrope_400Regular" },
-  text: { fontFamily: "Manrope_400Regular", fontSize: 13, lineHeight: 19, marginTop: 2 },
+  author: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  time: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  text: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, lineHeight: 18, marginTop: 2 },
   // FormSheetModal's footer slot already supplies the top border + spacing
   // above this (footerContainer), so this only needs the row layout.
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
@@ -287,7 +305,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 10,
-    fontFamily: "Manrope_400Regular", fontSize: 13,
+    fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
   },
   send: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
 });

@@ -28,8 +28,8 @@ export const TERRACE_COLORS = {
   blueTint: "#E8F1FE",
   orange: "#15803D",
   orangeTint: "#FDEDE1",
-  textDark: "#1F2430",
-  textMuted: "#6B7280",
+  textDark: "#000000",
+  textMuted: "#475569",
   inputBorder: "#E5E1D8",
 };
 
