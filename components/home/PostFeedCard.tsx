@@ -1,8 +1,10 @@
+import { stableImageCacheKey } from "@/lib/imageCacheKey";
 import { buildShareUrl } from "@/lib/links";
 import { useTheme } from "@/theme/theme";
 import { HomeFeedItem } from "@/types/homeFeed.type";
+import { Image } from "expo-image";
 import { memo } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import ExpandableText from "./ExpandableText";
 import FeedActions from "./FeedActions";
 import FeedCardHeader from "./FeedCardHeader";
@@ -42,9 +44,12 @@ function PostFeedCard({ item, onLike, onComment, onMore }: Props) {
 
       {!!item.image && (
         <Image
-          source={{ uri: item.image }}
+          source={{ uri: item.image, cacheKey: stableImageCacheKey(item.image) }}
           style={[styles.image, { backgroundColor: t.colors.surfaceAlt }]}
-          resizeMode="cover"
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          recyclingKey={item.id}
+          transition={150}
         />
       )}
 

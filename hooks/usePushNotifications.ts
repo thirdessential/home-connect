@@ -8,6 +8,7 @@ import Constants from "expo-constants";
 import type * as NotificationsType from "expo-notifications";
 import { router } from "expo-router";
 import { notificationRoute } from "@/lib/notificationRoute";
+import { setRegisteredPushToken } from "@/lib/pushTokenRegistry";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 import * as Device from "expo-device";
@@ -134,6 +135,7 @@ export function usePushNotifications() {
       registeredForUserId = undefined;
       registrationInFlightForUserId = undefined;
       registeredToken = undefined;
+      setRegisteredPushToken(undefined);
       return;
     }
 
@@ -206,18 +208,11 @@ export function usePushNotifications() {
           }
         }
 
-        if (__DEV__) console.log("[NOTIFICATION DEBUG] Checking notification permission...");
-        const { status: existing } = await Notifications.getPermissionsAsync();
-        if (__DEV__) console.log(`[NOTIFICATION DEBUG] Permission status: ${existing}`);
-        let status = existing;
-        if (existing !== "granted") {
-          ({ status } = await Notifications.requestPermissionsAsync());
-          if (__DEV__) console.log(`[NOTIFICATION DEBUG] Permission request result: ${status}`);
-        }
-        if (__DEV__) console.log(`[Push] permission: ${status}`);
-        if (status !== "granted") return;
-
         if (Platform.OS === "android") {
+          // Create the channel BEFORE asking for permission: on Android 13+ the
+          // POST_NOTIFICATIONS prompt is only shown once the app has at least
+          // one notification channel, so asking first meant no prompt (and so
+          // no token) on a fresh install.
           // Android notification channel importance is immutable after
           // creation — re-calling setNotificationChannelAsync on an existing
           // channel ID never changes it. This app has been reinstalled over
@@ -232,6 +227,17 @@ export function usePushNotifications() {
             lightColor: "#FF231F7C",
           });
         }
+
+        if (__DEV__) console.log("[NOTIFICATION DEBUG] Checking notification permission...");
+        const { status: existing } = await Notifications.getPermissionsAsync();
+        if (__DEV__) console.log(`[NOTIFICATION DEBUG] Permission status: ${existing}`);
+        let status = existing;
+        if (existing !== "granted") {
+          ({ status } = await Notifications.requestPermissionsAsync());
+          if (__DEV__) console.log(`[NOTIFICATION DEBUG] Permission request result: ${status}`);
+        }
+        if (__DEV__) console.log(`[Push] permission: ${status}`);
+        if (status !== "granted") return;
 
         const projectId = Constants.expoConfig?.extra?.eas?.projectId;
         const { data: token } = await Notifications.getExpoPushTokenAsync(
@@ -263,6 +269,7 @@ export function usePushNotifications() {
         // requests must be retried, otherwise sends permanently report no
         // tokens for this user until the app is reinstalled.
         registeredToken = token;
+        setRegisteredPushToken(token);
         registeredForUserId = userId;
         if (__DEV__) console.log("[Push] token registration: success");
         try {

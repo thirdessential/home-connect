@@ -28,3 +28,22 @@ export const isFeedCacheFresh = (
   ttlMs: number,
   now: number = Date.now(),
 ): boolean => typeof lastFetchedAt === "number" && now - lastFetchedAt >= 0 && now - lastFetchedAt < ttlMs;
+
+/** How many feed items are written to disk; the rest of the list lives in memory only. */
+export const PERSISTED_FEED_LIMIT = 30;
+
+/** The slice of the feed that is persisted (newest first, as the server returned it). */
+export const persistableFeeds = <T>(feeds: T[], limit: number = PERSISTED_FEED_LIMIT): T[] =>
+  feeds.length > limit ? feeds.slice(0, limit) : feeds;
+
+/**
+ * A feed cached for another society must never be shown for the current one
+ * (e.g. the user switched society, then the app was restarted before the new
+ * fetch landed). Unknown ids (nothing cached yet / society not selected yet)
+ * are not a mismatch.
+ */
+export const feedsForSociety = <T>(
+  feeds: T[],
+  cachedSocietyId: string | null | undefined,
+  currentSocietyId: string | null | undefined,
+): T[] => (cachedSocietyId && currentSocietyId && cachedSocietyId !== currentSocietyId ? [] : feeds);

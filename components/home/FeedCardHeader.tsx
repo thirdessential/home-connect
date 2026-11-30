@@ -2,8 +2,9 @@ import { useTheme } from "@/theme/theme";
 import { HomeFeedAuthor } from "@/types/homeFeed.type";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import UserAvatar from "@/components/UI/UserAvatar";
+import { Image } from "expo-image";
 import { memo } from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type Props = {
   author: HomeFeedAuthor;
@@ -44,6 +45,8 @@ function FeedCardHeader({
         <Image
           source={{ uri: author.avatarUrl }}
           style={[styles.avatar, { borderColor: onImage ? "rgba(255,255,255,0.25)" : t.colors.border }]}
+          contentFit="cover"
+          cachePolicy="memory-disk"
         />
       ) : (
         <UserAvatar

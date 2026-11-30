@@ -1,3 +1,4 @@
+import { useToast } from "@/components/common/Toast";
 import LinkText from "@/components/UI/LinkText";
 import { buildShareUrl, safeCutIndex } from "@/lib/links";
 import { verificationStatus } from "@/assets/enums/common.enum";
@@ -45,6 +46,7 @@ const PostCard = React.memo(function PostCard({
   const t = useTheme();
   const { width: winWidth } = useWindowDimensions();
   const removeFeed = useFeedsStore((state) => state.removeFeed);
+  const { showToast } = useToast();
   const [verifySheetVisible, setVerifySheetVisible] = React.useState(false);
   const [unverifiedModalVisible, setUnverifiedModalVisible] = useState(false);
   const [confirmDeleteVisible, setConfirmDeleteVisible] = useState(false);
@@ -164,20 +166,21 @@ fontFamily: "Roboto_700Bold" as const,
     setConfirmDeleteVisible(true);
   }, []);
 
+  // The real DELETE runs here, behind the confirmation modal's loading state. The modal only
+  // shows "Deleted!" when this resolves; a failure throws, so the modal stays open, the item is
+  // kept (the store only removes it after the server confirms) and the error is shown.
   const handleConfirmDelete = useCallback(async () => {
     const feedId = postData?._id;
     if (!feedId) {
       throw new Error("Feed ID is missing");
     }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }, [postData?._id]);
-
-  const handleSuccessShown = useCallback(() => {
-    const feedId = postData?._id;
-    if (feedId) {
-      removeFeed(feedId);
+    const ok = await removeFeed(feedId);
+    if (!ok) {
+      const message = useFeedsStore.getState().error || "Failed to delete. Please try again.";
+      showToast(message, "error");
+      throw new Error(message);
     }
-  }, [removeFeed, postData?._id]);
+  }, [removeFeed, showToast, postData?._id]);
 
   const handleReportUser = useCallback(() => {
     setReportType("user");
@@ -422,7 +425,6 @@ fontFamily: "Roboto_700Bold" as const,
         visible={confirmDeleteVisible}
         onClose={() => setConfirmDeleteVisible(false)}
         onConfirm={handleConfirmDelete}
-        onSuccessShown={handleSuccessShown}
         title="Delete Post?"
         message="Are you sure you want to delete this post? This action cannot be undone."
         confirmText="Delete"

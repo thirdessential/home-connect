@@ -5,6 +5,7 @@ import { useSocietyStore } from "@/store/useSocietyStore";
 import { getHeight, getWidth } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { leaveCompletedFlow, interceptBackOnConfirmation } from "@/lib/completedFlowNavigation";
+import { onBeforeRemove } from "@/lib/legacyNavigation";
 import { router, Stack, useNavigation } from "expo-router";
 import { useCallback, useEffect, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -23,7 +24,7 @@ export default function VerifyConfirmationScreen() {
 
   // Back (hardware / header / gesture) must not reveal the submitted steps.
   useEffect(() => {
-    return navigation.addListener("beforeRemove", (e) => {
+    return onBeforeRemove(navigation, (e) => {
       if (interceptBackOnConfirmation(e, leaving)) handleBrowse();
     });
   }, [navigation, handleBrowse]);

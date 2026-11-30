@@ -15,7 +15,7 @@ import { getHeight, getWidth } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const STEPS = ["Basic Details", "Verification", "Review"];
@@ -30,7 +30,7 @@ function VerifyStep1Screen() {
   const [newDocUrl, setNewDocUrl] = useState<string | undefined>();
   const [docBusy, setDocBusy] = useState(false);
   const [saving, setSaving] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const fieldY = useRef<Record<string, number>>({});
   const track = (k: string) => ({ onLayout: (e: any) => { fieldY.current[k] = e.nativeEvent.layout.y; } });
 

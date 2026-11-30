@@ -40,6 +40,7 @@ import {
   View,
 } from "react-native";
 import KeyboardAwareScrollView from "@/components/common/SafeKeyboardAwareScrollView";
+import { onBeforeRemove } from "@/lib/legacyNavigation";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Digits only; strip a leading country code so "+919876543210" -> "9876543210".
@@ -416,7 +417,7 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
   // One rule for every way of going back (header arrow, Android back, iOS swipe):
   // step N>1 -> step N-1; step 1 -> confirm discard; success screen -> leave.
   useEffect(() => {
-    const unsub = navigation.addListener("beforeRemove", (e) => {
+    const unsub = onBeforeRemove(navigation, (e) => {
       if (allowLeaveRef.current || stepRef.current >= 7) return;
       e.preventDefault();
       if (stepRef.current > 1) setStep(stepRef.current - 1);

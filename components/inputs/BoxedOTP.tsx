@@ -1,7 +1,7 @@
 import { TERRACE_COLORS } from "@/assets/constants/auth.constant";
 import { getHeight, getWidth, useTheme } from "@/theme/theme";
 import { useRef, useState } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 
 type Props = {
   value: string;
@@ -23,7 +23,7 @@ export default function BoxedOTP({
   error = false,
 }: Props) {
   const theme = useTheme();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
 
   // Index being edited when the user taps an already-filled box (null = append).

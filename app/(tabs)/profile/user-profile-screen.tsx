@@ -14,10 +14,7 @@ import { UserRole } from "@/types/roles";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function UserProfileScreen() {
   const t = useTheme();
@@ -236,7 +233,7 @@ export default function UserProfileScreen() {
   // ── Render ─────────────────────────────────────────────────────────────
   if (!isDataReady) {
     return (
-      <SafeAreaProvider>
+      <View style={{ flex: 1 }}>
         <View
           style={[
             styles.container,
@@ -249,12 +246,12 @@ export default function UserProfileScreen() {
           {topBar}
           <ProfileSkeleton />
         </View>
-      </SafeAreaProvider>
+      </View>
     );
   }
 
   return (
-    <SafeAreaProvider>
+    <View style={{ flex: 1 }}>
       <View
         style={[
           styles.container,
@@ -268,7 +265,7 @@ export default function UserProfileScreen() {
           keyExtractor={keyExtractor}
           ListHeaderComponent={listHeader}
           ListEmptyComponent={
-            feedsLoading ? null : (
+            feedsLoading ? undefined : (
               <NoDataCard iconName="reader-outline" message="No posts, events or polls yet." />
             )
           }
@@ -332,7 +329,7 @@ export default function UserProfileScreen() {
             : "Admin privileges have been revoked."
         }
       />
-    </SafeAreaProvider>
+    </View>
   );
 }
 

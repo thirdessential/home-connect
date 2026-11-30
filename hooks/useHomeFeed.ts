@@ -7,14 +7,17 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { formatPostTime } from "@/lib/dateTime";
 import { effectivePhase, isHiddenFromHome, isPhaseInteractive } from "@/lib/eventPhase";
 import { isEventFullError } from "@/lib/eventRegistration";
+import { feedsForSociety } from "@/lib/feedCache";
 import { useEventStore } from "@/store/useEventStore";
 import { useFeedsStore } from "@/store/useFeedsStore";
+import { useSocietyStore } from "@/store/useSocietyStore";
 import { useUserStore } from "@/store/useUserStore";
 import { FeedItem } from "@/types/feeds.type";
 import { HomeFeedActions, HomeFeedItem } from "@/types/homeFeed.type";
 import { UserRole } from "@/types/roles";
 import { router } from "expo-router";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { memoByObject } from "@/lib/memoByObject";
 import { Alert } from "react-native";
 
 // No existing grey placeholder-avatar asset was found in the project — this
@@ -170,12 +173,28 @@ function toHomeFeedItem(f: FeedItem, currentUserId?: string): HomeFeedItem {
  * Cards only ever see `items` + `actions`, so removing the dummy layer is a
  * one-line change here and needs no card edits.
  */
+// Mapped Home item per feed OBJECT. The store replaces only the feed that changed (a like, a vote, a comment),
+// so every other feed keeps its identity and therefore its already-mapped item. Without this, one like
+// re-mapped ALL feeds into new objects and re-rendered the whole list. toHomeFeedItem and anonymizeForGuest
+// are pure functions of (feed, user id, guest), so the cache cannot go stale.
+const cachedHomeItem = memoByObject((f: FeedItem, uid: string | undefined, guest: boolean): HomeFeedItem => {
+  const base = toHomeFeedItem(f, uid);
+  return guest ? anonymizeForGuest(base) : base;
+});
+
 export function useHomeFeed(): {
   items: HomeFeedItem[];
   actions: HomeFeedActions;
   isDummy: boolean;
 } {
-  const feeds = useFeedsStore((s) => s.feeds);
+  const cachedFeeds = useFeedsStore((s) => s.feeds);
+  const cachedSocietyId = useFeedsStore((s) => s.cachedSocietyId);
+  const currentSocietyId = useSocietyStore((s) => s.selectedSociety?._id);
+  // A persisted feed cached for a different society is never shown for this one.
+  const feeds = useMemo(
+    () => feedsForSociety(cachedFeeds, cachedSocietyId, currentSocietyId),
+    [cachedFeeds, cachedSocietyId, currentSocietyId],
+  );
   const toggleLikeApi = useFeedsStore((s) => s.toggleLike);
   const votePollApi = useFeedsStore((s) => s.votePoll);
   const addCommentApi = useFeedsStore((s) => s.addComment);
@@ -212,10 +231,18 @@ export function useHomeFeed(): {
               eventStartsAt: f.eventStartsAt,
             }),
         )
-        .map((f) => toHomeFeedItem(f, user?._id))
-        .map((item) => (isGuest ? anonymizeForGuest(item) : item)),
+        .map((f) => cachedHomeItem(f, user?._id, isGuest)),
     [feeds, user?._id, isGuest],
   );
+
+  // Latest user / items for the action handlers, so `realActions` keeps ONE identity across likes and votes
+  // (a new identity would rebuild every row's handlers and defeat card memoization).
+  const userRef = useRef(user);
+  const itemsRef = useRef(realItems);
+  useEffect(() => {
+    userRef.current = user;
+    itemsRef.current = realItems;
+  });
 
   // Dummy only renders when explicitly forced on for development — a real
   // user with a genuinely empty feed sees the empty state, never silent
@@ -225,13 +252,15 @@ export function useHomeFeed(): {
   const realActions = useMemo<HomeFeedActions>(
     () => ({
       toggleLike: (id) => {
-        if (user?._id) return toggleLikeApi(id, user._id);
+        const uid = userRef.current?._id;
+        if (uid) return toggleLikeApi(id, uid);
       },
       vote: (id, optionId) => {
-        if (user?._id) votePollApi(id, optionId, user._id);
+        const uid = userRef.current?._id;
+        if (uid) votePollApi(id, optionId, uid);
       },
       toggleRsvp: async (id) => {
-        const item = realItems.find((i) => i.id === id);
+        const item = itemsRef.current.find((i) => i.id === id);
         if (!item) return;
         // Ongoing/completed events accept no participation action — no API call.
         if (!isPhaseInteractive(item.eventPhase)) return;
@@ -261,10 +290,11 @@ export function useHomeFeed(): {
         router.navigate(`/(shared)/event-details?eventId=${item.mysqlEventId}`);
       },
       addComment: async (id, text, parentCommentId) => {
-        if (user?._id) await addCommentApi(id, { userId: user._id, user, text, parentCommentId });
+        const u = userRef.current;
+        if (u?._id) await addCommentApi(id, { userId: u._id, user: u, text, parentCommentId });
       },
       deleteItem: async (id) => {
-        const item = realItems.find((i) => i.id === id);
+        const item = itemsRef.current.find((i) => i.id === id);
         if (item?.kind === "event") {
           // Admin-only path (FeedList gates it; the backend re-checks role + society). Upcoming/ongoing
           // keep the existing cancel flow (participants are notified there); completed events use the
@@ -286,7 +316,7 @@ export function useHomeFeed(): {
         }
       },
     }),
-    [user, realItems, toggleLikeApi, votePollApi, joinEventApi, addCommentApi, removeFeedApi],
+    [toggleLikeApi, votePollApi, joinEventApi, addCommentApi, removeFeedApi],
   );
 
   const dummyActions = useMemo<HomeFeedActions>(

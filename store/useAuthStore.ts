@@ -1,5 +1,7 @@
 import { API_BASE, Post, PostPublic } from "@/lib/httpMethods";
 import { secureStorage } from "@/lib/storage";
+import { getRegisteredPushToken } from "@/lib/pushTokenRegistry";
+import { revokeSessionOnLogout } from "@/lib/sessionRevoke";
 import { registerAuthStore } from "@/lib/tokenManager";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
@@ -55,15 +57,17 @@ export const useAuthStore = create<AuthStore>()(
       setExpiresAt: (expiresAt: string | null) => set({ expiresAt }),
       setRoles: (roles) => set({ roles: Array.isArray(roles) && roles.length > 0 ? roles : ["guest"] }),
       signOut: () => {
-        // Revoke this session's refresh-token family server-side (best effort,
-        // never blocks or throws — local sign-out must always succeed).
+        // Revoke this session's refresh-token family server-side (never blocks or
+        // throws — local sign-out must always succeed). The credentials are
+        // captured here, before local state is cleared below; if the server cannot
+        // be reached the revoke is persisted and retried at next launch/reconnect.
         const rt = get().refreshToken;
         if (rt) {
-          void fetch(`${API_BASE}/api/auth/logout`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refreshToken: rt }),
-          }).catch(() => {});
+          void revokeSessionOnLogout({
+            refreshToken: rt,
+            accessToken: get().token,
+            pushToken: getRegisteredPushToken(),
+          });
         }
         set({ token: null, roles: ["guest"], expiresAt: null, refreshToken: null, refreshExpiresAt: null });
         useUserStore.getState().clear();

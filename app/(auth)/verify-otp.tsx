@@ -7,6 +7,8 @@ import BoxedOTP from "@/components/inputs/BoxedOTP";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useUserStore } from "@/store/useUserStore";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
+import { describeOtpError, isOtpRejection } from "@/lib/authErrors";
+import { createTapGuard } from "@/lib/tapGuard";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { manropeFamily } from "@/theme/fonts";
 import { getHeight, getWidth } from "@/theme/theme";
@@ -105,11 +107,14 @@ export default function VerifyOtpScreen() {
     };
   }, [startTimer]);
 
+  // A quick double tap on back/Edit must not pop two screens.
+  const backGuard = useRef(createTapGuard()).current;
   const goBack = useCallback(() => {
+    if (!backGuard()) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     if (router.canGoBack()) router.back();
     else router.replace("/(auth)/login");
-  }, []);
+  }, [backGuard]);
 
   // `code` is passed explicitly by the auto-submit path: state set in the same
   // event as the 6th digit isn't visible to this closure yet.
@@ -141,10 +146,13 @@ export default function VerifyOtpScreen() {
         );
       }
     } catch (err: any) {
-      setError(true);
-      const message =
-        err?.message || TERRACE_AUTH.otpVerifyFailed || TERRACE_AUTH.invalidOtp;
-      showToast(message, "error");
+      // Only a real server rejection paints the boxes as "incorrect"; rate
+      // limits, outages and dropped connections keep the typed code as-is.
+      if (isOtpRejection(err)) setError(true);
+      showToast(
+        describeOtpError(err, TERRACE_AUTH.otpVerifyFailed || TERRACE_AUTH.invalidOtp),
+        "error",
+      );
     } finally {
       submittingRef.current = false;
     }
@@ -165,14 +173,16 @@ export default function VerifyOtpScreen() {
   const handleResend = useCallback(async () => {
     if (secondsLeft > 0 || isSendingOtp) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    setOtp("");
-    setError(false);
     try {
       await sendOtp(phone);
+      // Clear the old code only once a new one has really been sent, so a
+      // failed resend (429 / 503 / offline) never wipes what the user typed.
+      setOtp("");
+      setError(false);
       startTimer();
       showToast(TERRACE_AUTH.otpResentToast, "success");
     } catch (err: any) {
-      showToast(err?.message || TERRACE_AUTH.otpSendFailed, "error");
+      showToast(describeOtpError(err, TERRACE_AUTH.otpSendFailed), "error");
     }
   }, [secondsLeft, isSendingOtp, phone, sendOtp, startTimer, showToast]);
 
@@ -224,14 +234,19 @@ export default function VerifyOtpScreen() {
                   <Text style={styles.timerText}>Resend code in {formatTimer(secondsLeft)}</Text>
                 </View>
               ) : null}
-              <Text
-                style={[styles.resendCta, canResend && styles.resendCtaOn]}
-                onPress={canResend ? handleResend : undefined}
+              <Pressable
+                onPress={handleResend}
+                disabled={!canResend}
+                // A bare 15px text link was a very small target; the slop makes it >= 44px tall.
+                hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
                 accessibilityRole="button"
+                accessibilityLabel={TERRACE_AUTH.resendCta}
                 accessibilityState={{ disabled: !canResend }}
               >
-                {TERRACE_AUTH.resendCta}
-              </Text>
+                <Text style={[styles.resendCta, canResend && styles.resendCtaOn]}>
+                  {TERRACE_AUTH.resendCta}
+                </Text>
+              </Pressable>
             </View>
 
             <ActionButton

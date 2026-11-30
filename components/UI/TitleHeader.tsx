@@ -21,6 +21,8 @@ interface TitleHeaderProps {
   onCancelEvent?: () => void;
   onEditEvent?: () => void;
   onToggleAdminRole?: (userId: string, updatedRoles: string[]) => void;
+  /** Optional node rendered in the bar before the overflow button (e.g. a share icon). */
+  headerRight?: React.ReactNode;
 }
 
 // Static default functions to prevent re-rendering
@@ -48,7 +50,8 @@ const areEqual = (prevProps: TitleHeaderProps, nextProps: TitleHeaderProps) => {
     prevProps.onRemoveUser === nextProps.onRemoveUser &&
     prevProps.onCancelEvent === nextProps.onCancelEvent &&
     prevProps.onEditEvent === nextProps.onEditEvent &&
-    prevProps.onToggleAdminRole === nextProps.onToggleAdminRole
+    prevProps.onToggleAdminRole === nextProps.onToggleAdminRole &&
+    prevProps.headerRight === nextProps.headerRight
   );
 };
 
@@ -69,6 +72,7 @@ const TitleHeader = React.memo<TitleHeaderProps>(
     onCancelEvent,
     onEditEvent,
     onToggleAdminRole,
+    headerRight,
   }) => {
     const { hasAnyRole } = usePermissions();
     const [optionsModalVisible, setOptionsModalVisible] = useState(false);
@@ -185,6 +189,8 @@ const TitleHeader = React.memo<TitleHeaderProps>(
             <Text style={styles.title}>{title}</Text>
             {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           </View>
+
+          {headerRight}
 
           {/* Options Menu Button */}
           {showOptionsMenu && (

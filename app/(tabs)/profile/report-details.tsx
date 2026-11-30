@@ -7,6 +7,7 @@ import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import TextArea from "@/components/inputs/TextArea";
 import { useToast } from "@/components/common/Toast";
 import { Delete, Patch, Post } from "@/lib/httpMethods";
+import { parseJsonObjectParam } from "@/lib/routeParams";
 import { useTheme } from "@/theme/theme";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
@@ -15,12 +16,55 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const STATUSES = ["PENDING", "REVIEWING", "RESOLVED", "REJECTED"] as const;
 
+type ReportEntity = {
+  title?: string;
+  content?: string;
+  options?: string[];
+  location?: string;
+  date?: string;
+  author?: { name?: string };
+  feedId?: number | string | null;
+  eventId?: number | string | null;
+};
+
+type ReportRecord = {
+  id: number | string;
+  status: string;
+  targetType: string;
+  reason?: string;
+  description?: string;
+  createdAt: string;
+  updatedAt?: string;
+  reporter?: { name?: string };
+  reportedEntity?: ReportEntity | null;
+};
+
 export default function ReportDetailsScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { showToast } = useToast();
   const { report: raw } = useLocalSearchParams<{ report: string }>();
-  const [report, setReport] = useState(() => JSON.parse(raw));
+  // A missing/garbled route param shows an empty state instead of crashing the screen.
+  const initial = useMemo(() => parseJsonObjectParam<ReportRecord>(raw), [raw]);
+  if (!initial) {
+    return (
+      <View style={[styles.container, { backgroundColor: t.colors.white, paddingTop: insets.top }]}>
+        <TitleHeader title="Report Details" onBackPress={() => router.back()} />
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
+          <Text style={[styles.label, { color: t.colors.textSecondary, textAlign: "center" }]}>
+            This report could not be opened. Please go back and try again.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+  return <ReportDetails initial={initial} />;
+}
+
+function ReportDetails({ initial }: { initial: ReportRecord }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const { showToast } = useToast();
+  const [report, setReport] = useState<ReportRecord>(initial);
   const entity = report.reportedEntity;
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [contactVisible, setContactVisible] = useState(false);
@@ -36,7 +80,7 @@ export default function ReportDetailsScreen() {
     setBusy(true);
     try {
       await Patch(`/api/admin/reports/${report.id}`, { status });
-      setReport((r: any) => ({ ...r, status, updatedAt: new Date().toISOString() }));
+      setReport((r) => ({ ...r, status, updatedAt: new Date().toISOString() }));
       showToast(`Report marked ${status.toLowerCase()}`, "success");
     } catch (err: any) {
       showToast(err?.message ?? "Failed to update status", "error");
@@ -49,7 +93,7 @@ export default function ReportDetailsScreen() {
     setBusy(true);
     try {
       await Delete(`/api/admin/reports/${report.id}/content`);
-      setReport((r: any) => ({ ...r, status: "RESOLVED" }));
+      setReport((r) => ({ ...r, status: "RESOLVED" }));
       showToast("Reported content removed. Thank you for helping keep the community safe.", "success");
     } catch (err: any) {
       showToast(err?.message ?? "Failed to delete content", "error");

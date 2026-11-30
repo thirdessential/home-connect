@@ -1,11 +1,16 @@
 import { CACHE_TTL_MS } from "@/assets/constants/common.constant";
 import { Delete, Get, Patch, Post } from "@/lib/httpMethods";
-import { dedupeFeeds, isFeedCacheFresh } from "@/lib/feedCache";
+import { createDebouncedStorage } from "@/lib/debouncedStorage";
+import { dedupeFeeds, isFeedCacheFresh, persistableFeeds } from "@/lib/feedCache";
 import { createInFlightGuard } from "@/lib/inFlightGuard";
 import { createLikeCoordinator, isLikedBy, withLiked } from "@/lib/likeSync";
+import { reconcileConfirmedComment } from "@/lib/commentReconcile";
+import { FEED_PAGE_SIZE, mergeFeedPage } from "@/lib/feedPaging";
+import { hasVoted, revertVote } from "@/lib/pollVote";
 import { zustandStorage } from "@/lib/storage";
 import { ReportItem } from "@/types/business.type";
 import { FeedItem, FeedsState, RsvpUser } from "@/types/feeds.type";
+import { AppState } from "react-native";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -48,11 +53,24 @@ const markComment = (fid: string, id: string, patch: any) =>
 // Failure keeps the row (flagged) so the user can retry; success swaps in the server list.
 const sendComment = async (fid: string, id: string, payload: any) => {
     try {
-        const response = await Post<{ success: boolean; comments: any[] }>(`/api/feed/comment/${fid}`, payload);
+        const response = await Post<{ success: boolean; comments?: any[]; comment?: any }>(`/api/feed/comment/${fid}`, payload);
         if (!response?.success) throw new Error("Failed to add comment");
-        useFeedsStore.setState((state) => ({
-            feeds: state.feeds.map((f) => (f._id === fid ? { ...f, comments: response.comments } : f)),
-        }));
+        if (response.comment?._id) {
+            // Lean answer: swap only THIS pending row for the server's comment (real id + timestamp). Other
+            // people's comments keep arriving through comment sync; nothing else in the feed is touched.
+            useFeedsStore.setState((state) => ({
+                feeds: state.feeds.map((f) =>
+                    f._id === fid ? { ...f, comments: reconcileConfirmedComment(f.comments as any[], id, response.comment) } : f,
+                ),
+            }));
+        } else if (Array.isArray(response.comments)) {
+            // Older server: it returns the whole thread.
+            useFeedsStore.setState((state) => ({
+                feeds: state.feeds.map((f) => (f._id === fid ? { ...f, comments: response.comments } : f)),
+            }));
+        } else {
+            throw new Error("Failed to add comment");
+        }
     } catch (error) {
         console.error("Failed to add comment:", error);
         markComment(fid, id, { pending: false, failed: true, retryPayload: payload });
@@ -63,22 +81,12 @@ const sendComment = async (fid: string, id: string, payload: any) => {
 // Persisting the whole feed list on every tap (twice per like: optimistic + server result) blocked
 // the JS thread with a large JSON.stringify + storage write. Coalesce writes: latest state wins.
 const commentSyncGuard = createInFlightGuard();
-let persistTimer: ReturnType<typeof setTimeout> | null = null;
-let pendingPersist: { name: string; value: string } | null = null;
-const flushPersist = () => {
-    persistTimer = null;
-    const job = pendingPersist;
-    pendingPersist = null;
-    if (job) void zustandStorage.setItem(job.name, job.value);
-};
-const debouncedFeedStorage: typeof zustandStorage = {
-    ...zustandStorage,
-    setItem: (name, value) => {
-        pendingPersist = { name, value };
-        if (persistTimer) clearTimeout(persistTimer);
-        persistTimer = setTimeout(flushPersist, 1500);
-    },
-};
+// A rejected write is caught (never an unhandled rejection) and pending state is flushed when the
+// app leaves the foreground, so the last second of changes is not lost if the OS then kills it.
+const debouncedFeedStorage = createDebouncedStorage(zustandStorage, 1500);
+AppState.addEventListener("change", (state) => {
+    if (state !== "active") debouncedFeedStorage.flush();
+});
 
 // Event items are exempt from the age rule (the server's feed query decides which
 // events show, so ongoing/completed ones stay) — see lib/feedCache.ts.
@@ -106,6 +114,9 @@ export const useFeedsStore = create<FeedsState>()(
             feedsByUser: [],
             lastFetchedAt: null,
             cachedSocietyId: null,
+            feedsNextCursor: null,
+            feedsHasMore: false,
+            loadingMoreFeeds: false,
 
             isCacheValid: (societyId: string) => {
                 const { cachedSocietyId, feeds, lastFetchedAt } = get();
@@ -127,11 +138,15 @@ export const useFeedsStore = create<FeedsState>()(
                 }
                 set({ loading: true, error: null });
                 try {
-                    const response = await Get<{ code: number; feeds: FeedItem[] }>(
-                        `/api/feed/getfeeds/${societyId}`,
+                    const response = await Get<{ code: number; feeds: FeedItem[]; hasMore?: boolean; nextCursor?: string | null }>(
+                        `/api/feed/getfeeds/${societyId}?limit=${FEED_PAGE_SIZE}`,
                     );
                     if (response?.code === 200) {
                         set({
+                            // Paging: an older server ignores `limit` and sends no cursor, which simply means "no more pages".
+                            feedsNextCursor: response.nextCursor ?? null,
+                            feedsHasMore: Boolean(response.hasMore && response.nextCursor),
+                            loadingMoreFeeds: false,
                             // Cache = last successful API response (cancelled events and
                             // registration-closed upcoming ones are excluded by the server;
                             // ongoing/completed events are kept and shown disabled).
@@ -145,6 +160,32 @@ export const useFeedsStore = create<FeedsState>()(
                     }
                 } catch {
                     set({ error: "Failed to fetch feeds", loading: false });
+                }
+            },
+
+            // Older page of the Home feed (infinite scroll). One request at a time; a page that overlaps what we
+            // already hold (e.g. a post created meanwhile) is merged without duplicates. Failure is silent and the
+            // user can simply scroll again: nothing already on screen is touched.
+            loadMoreFeeds: async (societyId: string) => {
+                const { feedsHasMore, feedsNextCursor, loadingMoreFeeds, cachedSocietyId } = get();
+                if (!feedsHasMore || !feedsNextCursor || loadingMoreFeeds || cachedSocietyId !== societyId) return;
+                set({ loadingMoreFeeds: true });
+                try {
+                    const response = await Get<{ code: number; feeds: FeedItem[]; hasMore?: boolean; nextCursor?: string | null }>(
+                        `/api/feed/getfeeds/${societyId}?limit=${FEED_PAGE_SIZE}&before=${encodeURIComponent(feedsNextCursor)}`,
+                    );
+                    if (response?.code === 200 && Array.isArray(response.feeds) && get().cachedSocietyId === societyId) {
+                        set((state) => ({
+                            feeds: mergeFeedPage(state.feeds, pruneExpiredFeeds(response.feeds)),
+                            feedsNextCursor: response.nextCursor ?? null,
+                            feedsHasMore: Boolean(response.hasMore && response.nextCursor),
+                            loadingMoreFeeds: false,
+                        }));
+                    } else {
+                        set({ loadingMoreFeeds: false });
+                    }
+                } catch {
+                    set({ loadingMoreFeeds: false });
                 }
             },
 
@@ -324,6 +365,11 @@ export const useFeedsStore = create<FeedsState>()(
                 const payload = {
                     userId,
                     text: comment?.text,
+                    // Idempotency key: a manual Retry re-sends the SAME clientId, so if the first request actually
+                    // reached the server (response lost) the server returns that comment instead of adding a second.
+                    clientId: tempId,
+                    // Ask for the lean answer (just this comment). Servers that do not know the flag ignore it.
+                    lean: true,
                     ...(comment?.parentCommentId ? { parentCommentId: comment.parentCommentId } : {}),
                 };
                 await sendComment(feedId, tempId, payload);
@@ -384,10 +430,7 @@ export const useFeedsStore = create<FeedsState>()(
                 // Snapshot for revert-on-failure, and guard against a duplicate
                 // tap firing a second request while the first is in flight.
                 const prevFeed = get().feeds.find((f) => f._id === feedId);
-                if (prevFeed?.votes?.some((v: any) => {
-                    const vid = typeof v.userId === "string" ? v.userId : v.userId?._id ?? v.userId?.toString();
-                    return vid === userId;
-                })) return;
+                if (hasVoted(prevFeed?.votes, userId)) return;
 
                 // Optimistic: bump the count AND record "my vote" immediately —
                 // components (e.g. Home's PollFeedCard) derive the selected/
@@ -463,41 +506,20 @@ export const useFeedsStore = create<FeedsState>()(
                         }));
                     } else {
                         set((state) => ({
-                            feeds: state.feeds.map((f) => {
-                                if (f._id === feedId && f.type === "poll" && f.options) {
-                                    return {
-                                        ...f,
-                                        options: f.options.map((option: any) => {
-                                            if (option.id === optionId) {
-                                                return { ...option, votes: Math.max((option.votes || 1) - 1, 0) };
-                                            }
-                                            return option;
-                                        }),
-                                        votes: prevFeed?.votes || [],
-                                    };
-                                }
-                                return f;
-                            }),
+                            feeds: state.feeds.map((f) =>
+                                f._id === feedId && f.type === "poll" && f.options ? revertVote(f, optionId, prevFeed?.votes) : f,
+                            ),
                             error: response?.message || "Failed to submit vote",
                         }));
                     }
                 } catch (error) {
                     console.error("Poll voting error:", error);
+                    // Roll back the count AND the recorded vote: leaving { userId, optionId } in
+                    // `votes` made the guard above reject every retry after a failed request.
                     set((state) => ({
-                        feeds: state.feeds.map((f) => {
-                            if (f._id === feedId && f.type === "poll" && f.options) {
-                                return {
-                                    ...f,
-                                    options: f.options.map((option: any) => {
-                                        if (option.id === optionId) {
-                                            return { ...option, votes: Math.max((option.votes || 1) - 1, 0) };
-                                        }
-                                        return option;
-                                    }),
-                                };
-                            }
-                            return f;
-                        }),
+                        feeds: state.feeds.map((f) =>
+                            f._id === feedId && f.type === "poll" && f.options ? revertVote(f, optionId, prevFeed?.votes) : f,
+                        ),
                         error: "Failed to submit vote",
                     }));
                 }
@@ -676,6 +698,9 @@ export const useFeedsStore = create<FeedsState>()(
                 error: null,
                 lastFetchedAt: null,
                 cachedSocietyId: null,
+                feedsNextCursor: null,
+                feedsHasMore: false,
+                loadingMoreFeeds: false,
             }),
         }),
         {
@@ -684,7 +709,8 @@ export const useFeedsStore = create<FeedsState>()(
             // `window is not defined` throw on web/SSR.
             storage: createJSONStorage(() => debouncedFeedStorage),
             partialize: (state) => ({
-                feeds: state.feeds,
+                // Only the newest page is written to disk; the full list stays in memory.
+                feeds: persistableFeeds(state.feeds),
                 lastFetchedAt: state.lastFetchedAt,
                 cachedSocietyId: state.cachedSocietyId,
             }),

@@ -225,7 +225,7 @@ export default function BusinessCatalogue() {
       <Text style={styles.pageHeading}>My Catalogue List</Text>
       <View>
         <FlatList
-          data={userProducts}
+          data={userProducts ?? undefined}
           keyExtractor={(item, index) => item._id ?? String(index)}
           renderItem={renderCatalogueItem}
           ListEmptyComponent={

@@ -16,7 +16,7 @@ import { createInFlightGuard } from "@/lib/inFlightGuard";
 import { Flag, Trash2, User } from "lucide-react-native";
 import { router } from "expo-router";
 import { memo, useCallback, useMemo, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import AttendeesSheet from "./AttendeesSheet";
 import CommentsSheet from "./CommentsSheet";
 import ReportModal, { ReportType } from "@/components/modals/ReportModal";
@@ -31,7 +31,82 @@ type Props = {
   onRefresh: () => void;
   ListHeaderComponent?: React.ComponentProps<typeof FlatList>["ListHeaderComponent"];
   contentPaddingBottom?: number;
+  /** Infinite scroll: called when the user nears the end of the list. */
+  onEndReached?: () => void;
+  loadingMore?: boolean;
 };
+
+type RowHandlers = {
+  actions: HomeFeedActions;
+  requireVerified: ReturnType<typeof useVerificationGate>["requireVerified"];
+  showToast: ReturnType<typeof useToast>["showToast"];
+  setCommentsFor: (id: string | null) => void;
+  setMoreFor: (id: string | null) => void;
+  setAttendeesFor: (id: string | null) => void;
+};
+
+/**
+ * One feed row. Memoized on (item, h): `h` has a stable identity and an item keeps its identity unless
+ * ITS feed changed, so liking/commenting on one post re-renders only that row, not the whole list.
+ */
+const FeedRow = memo(function FeedRow({ item, h }: { item: HomeFeedItem; h: RowHandlers }) {
+
+      const common = {
+        onLike: () => {
+          if (!h.requireVerified("action")) return;
+          hapticLight();
+          Promise.resolve(h.actions.toggleLike(item.id)).catch(() =>
+            h.showToast("Couldn't update your like. Please try again.", "error"),
+          );
+        },
+        onComment: () => {
+          if (!h.requireVerified("action")) return;
+          hapticLight();
+          h.setCommentsFor(item.id);
+        },
+        onMore: () => {
+          if (!h.requireVerified("action")) return;
+          h.setMoreFor(item.id);
+        },
+      };
+      if (item.kind === "event")
+        return (
+          <EventFeedCard
+            item={item}
+            {...common}
+            onRsvp={() => {
+              // Join Event must never call the join API for a guest/unverified
+              // user — block before any store/API call happens.
+              if (!h.requireVerified("action")) return;
+              // Immediate feedback + one join request per event at a time.
+              hapticMedium();
+              void joinGuard.run(item.id, () => Promise.resolve(h.actions.toggleRsvp(item.id)));
+            }}
+            onSeeAll={() => h.setAttendeesFor(item.id)}
+            onOpen={() => {
+              // Navigation is blocked before it happens — no brief open + redirect.
+              if (!h.requireVerified("page")) return;
+              if (!item.mysqlEventId) {
+                h.showToast("This event was created on an older version of the app and can no longer be opened.", "error");
+                return;
+              }
+              router.navigate(`/(shared)/event-details?eventId=${item.mysqlEventId}`);
+            }}
+          />
+        );
+      if (item.kind === "poll")
+        return (
+          <PollFeedCard
+            item={item}
+            {...common}
+            onVote={(optionId) => {
+              if (!h.requireVerified("action")) return;
+              h.actions.vote(item.id, optionId);
+            }}
+          />
+        );
+      return <PostFeedCard item={item} {...common} />;
+});
 
 /** Virtualized Home feed. Card selection + sheet plumbing only. */
 function FeedList({
@@ -41,6 +116,8 @@ function FeedList({
   onRefresh,
   ListHeaderComponent,
   contentPaddingBottom = 24,
+  onEndReached,
+  loadingMore = false,
 }: Props) {
   const t = useTheme();
   const { showToast } = useToast();
@@ -101,65 +178,14 @@ function FeedList({
     }
   }, [deleteTarget, actions, showToast]);
 
-  const renderItem = useCallback(
-    ({ item }: { item: HomeFeedItem }) => {
-      const common = {
-        onLike: () => {
-          if (!requireVerified("action")) return;
-          hapticLight();
-          Promise.resolve(actions.toggleLike(item.id)).catch(() =>
-            showToast("Couldn't update your like. Please try again.", "error"),
-          );
-        },
-        onComment: () => {
-          if (!requireVerified("action")) return;
-          hapticLight();
-          setCommentsFor(item.id);
-        },
-        onMore: () => {
-          if (!requireVerified("action")) return;
-          setMoreFor(item.id);
-        },
-      };
-      if (item.kind === "event")
-        return (
-          <EventFeedCard
-            item={item}
-            {...common}
-            onRsvp={() => {
-              // Join Event must never call the join API for a guest/unverified
-              // user — block before any store/API call happens.
-              if (!requireVerified("action")) return;
-              // Immediate feedback + one join request per event at a time.
-              hapticMedium();
-              void joinGuard.run(item.id, () => Promise.resolve(actions.toggleRsvp(item.id)));
-            }}
-            onSeeAll={() => setAttendeesFor(item.id)}
-            onOpen={() => {
-              // Navigation is blocked before it happens — no brief open + redirect.
-              if (!requireVerified("page")) return;
-              if (!item.mysqlEventId) {
-                showToast("This event was created on an older version of the app and can no longer be opened.", "error");
-                return;
-              }
-              router.navigate(`/(shared)/event-details?eventId=${item.mysqlEventId}`);
-            }}
-          />
-        );
-      if (item.kind === "poll")
-        return (
-          <PollFeedCard
-            item={item}
-            {...common}
-            onVote={(optionId) => {
-              if (!requireVerified("action")) return;
-              actions.vote(item.id, optionId);
-            }}
-          />
-        );
-      return <PostFeedCard item={item} {...common} />;
-    },
+  // Stable bundle for the rows: they re-render only when their own item changes.
+  const rowHandlers = useMemo<RowHandlers>(
+    () => ({ actions, requireVerified, showToast, setCommentsFor, setMoreFor, setAttendeesFor }),
     [actions, requireVerified, showToast],
+  );
+  const renderItem = useCallback(
+    ({ item }: { item: HomeFeedItem }) => <FeedRow item={item} h={rowHandlers} />,
+    [rowHandlers],
   );
 
   const keyExtractor = useCallback((item: HomeFeedItem) => item.id, []);
@@ -170,6 +196,8 @@ function FeedList({
         data={items}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.6}
         ListHeaderComponent={ListHeaderComponent}
         ListEmptyComponent={
           <NoDataCard
@@ -178,7 +206,11 @@ function FeedList({
             subText="There's nothing to show here yet. Check back later for updates from your society."
           />
         }
-        ListFooterComponent={<View style={{ height: contentPaddingBottom }} />}
+        ListFooterComponent={
+          <View style={{ paddingBottom: contentPaddingBottom }}>
+            {loadingMore ? <ActivityIndicator style={styles.footerSpinner} color={t.colors.brand} /> : null}
+          </View>
+        }
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -284,6 +316,7 @@ const MENU_ICONS = { "report-post": Flag, "report-user": User, delete: Trash2 } 
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 5, flexGrow: 1 },
+  footerSpinner: { marginVertical: 16 },
   moreWrap: { paddingHorizontal: 8, paddingBottom: 4 },
   moreItem: {
     flexDirection: "row",

@@ -27,7 +27,7 @@ import { router, useFocusEffect } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useToast } from "@/components/common/Toast";
-import { checkInternetConnection } from "@/lib/connectivity";
+import { checkInternetConnection, onlineState } from "@/lib/connectivity";
 
 const handlePressProductItem = () => {};
 
@@ -88,6 +88,8 @@ function HomeScreen() {
   const getAllDealsBySocietyId = useWholesaleDealStore(
     (state) => state.getAllDealsBySocietyId,
   );
+  const loadMoreFeeds = useFeedsStore((s) => s.loadMoreFeeds);
+  const loadingMoreFeeds = useFeedsStore((s) => s.loadingMoreFeeds);
   const fetchFeedsBySociety = useFeedsStore(
     (state) => state.fetchFeedsBySociety,
   );
@@ -223,17 +225,18 @@ function HomeScreen() {
     const feedsCacheValid = useFeedsStore
       .getState()
       .isCacheValid(selectedSocietyId);
-    // Cached content renders immediately. The network check and refresh happen
-    // in the background, so an offline start never replaces it with No Data.
+    // Cached content renders immediately and the refresh starts right away —
+    // no connectivity pre-probe (it held the skeleton up for up to 8s). The
+    // shared online state (kept by InternetStatusStrip) only skips the fetch when
+    // we already KNOW we are offline; otherwise a failed fetch just fails fast
+    // and the cached feed stays on screen instead of "No Data".
     setIsLoading(!feedsCacheValid);
-    checkInternetConnection().then((online) => {
-      if (!online) {
-        setIsLoading(false);
-        return;
-      }
-      lastRefreshRef.current = Date.now();
-      fetchAllData(selectedSocietyId, true).finally(() => setIsLoading(false));
-    });
+    if (onlineState.isKnownOffline()) {
+      setIsLoading(false);
+      return;
+    }
+    lastRefreshRef.current = Date.now();
+    fetchAllData(selectedSocietyId, true).finally(() => setIsLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSocietyId]);
 
@@ -243,12 +246,11 @@ function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!selectedSocietyId) return;
-      const refresh = async () => {
+      const refresh = () => {
         if (Date.now() - lastRefreshRef.current < 30000) return;
+        if (onlineState.isKnownOffline()) return; // the reconnect handler refreshes instead
         lastRefreshRef.current = Date.now();
-        if (await checkInternetConnection()) {
-          useFeedsStore.getState().fetchFeedsBySociety(selectedSocietyId, true);
-        }
+        useFeedsStore.getState().fetchFeedsBySociety(selectedSocietyId, true);
       };
       refresh();
       const sub = AppState.addEventListener("change", (st) => {
@@ -394,6 +396,10 @@ function HomeScreen() {
         actions={homeActions}
         refreshing={refreshing}
         onRefresh={onRefresh}
+        onEndReached={() => {
+          if (selectedSocietyId) loadMoreFeeds(selectedSocietyId).catch(() => {});
+        }}
+        loadingMore={loadingMoreFeeds}
         ListHeaderComponent={listHeader}
         contentPaddingBottom={(showVerificationChrome ? 76 : 24) + navInset}
       />

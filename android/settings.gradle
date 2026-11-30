@@ -22,6 +22,21 @@ plugins {
   id("expo-autolinking-settings")
 }
 
+// Fail fast (before any long task) if the `node` Gradle will use is outside the SDK's supported range.
+// Gradle resolves `node` from the PATH the daemon was STARTED with (not your current shell), so a stale
+// shared daemon can silently use an old Node. gradlew / `npm run android:release` pick Node 22 for you.
+def hcNodeProbe = providers.exec {
+  workingDir(rootDir)
+  commandLine("node", "-e", "const [a,b]=process.versions.node.split('.').map(Number);const ok=(a===22&&b>=13)||(a===24&&b>=3)||a>=26;console.log(process.version+' '+process.execPath);process.exit(ok&&typeof require('node:util').parseEnv==='function'?0:3)")
+  ignoreExitValue = true
+}
+def hcNodeInfo = hcNodeProbe.standardOutput.asText.get().trim()
+if (hcNodeProbe.result.get().exitValue != 0) {
+  throw new GradleException("Unsupported Node for this build: ${hcNodeInfo}. React Native 0.88 / Expo 58 need Node ^22.13.0 (Node 22 LTS). " +
+    "A reused Gradle daemon keeps the PATH it was started with: run `./gradlew --stop`, then build via ./gradlew or `npm run android:release` (they select Node 22).")
+}
+logger.lifecycle("Node for Gradle: ${hcNodeInfo}")
+
 extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
   if (System.getenv('EXPO_USE_COMMUNITY_AUTOLINKING') == '1') {
     ex.autolinkLibrariesFromCommand()

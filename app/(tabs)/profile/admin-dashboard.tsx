@@ -30,13 +30,11 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   View,
 } from "react-native";
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // The dashboard cards pick which section renders below them (same screen, no
 // navigation). Everything stays scoped to the selected society.
@@ -54,7 +52,7 @@ export default function AdminDashboard() {
   const [selectedEntityType, setSelectedEntityType] = useState("all");
   // Default section is Pending Requests. The card highlight and the content
   // below are both derived from this one state, so they can never disagree.
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const sectionY = useRef(0);
   const [currentView, setCurrentView] = useState<DashboardView>("pending");
   const { showStatusToast } = useToast();
@@ -635,7 +633,7 @@ export default function AdminDashboard() {
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <>
-      <SafeAreaProvider>
+      <View style={{ flex: 1 }}>
         <View style={[styles.root, { paddingTop: insets.top }]}>
           {isInitialLoading || isFetchingSocietyData ? (
             <DashboardSkeleton />
@@ -794,7 +792,7 @@ export default function AdminDashboard() {
             autoHideMs={1500}
           />
         </View>
-      </SafeAreaProvider>
+      </View>
 
       <SocietySelectorModal
         visible={societySelectorVisible}

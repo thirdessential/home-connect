@@ -1,6 +1,7 @@
 import { useToast } from "@/components/common/Toast";
 import { uploadToBackend } from "@/lib/backendUpload";
 import { alertPermissionDenied, pickRawImage } from "@/lib/ImagePicker";
+import { SKIP_CROP_JPEG_QUALITY, longestSideResize } from "@/lib/imageSizing";
 import { validateImage } from "@/lib/imageValidation";
 import { useTheme } from "@/theme/theme";
 import type {
@@ -13,7 +14,8 @@ import type {
   OpenImageUploaderOptions,
 } from "@/types/imageUpload.type";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Modal, Platform, Text, View } from "react-native";
+import * as ImageManipulator from "expo-image-manipulator";
+import { ActivityIndicator, Modal, Platform, Pressable, Text, View } from "react-native";
 import ImageSourceSheet from "./ImageSourceSheet";
 import CropScreen from "./CropScreen";
 import type { CropOption, PickedAsset } from "@/types/imageUpload.type";
@@ -25,6 +27,22 @@ type ContextValue = { openImageUploader: OpenImageUploader };
 const ImageUploadContext = createContext<ContextValue | undefined>(undefined);
 
 const DEFAULTS = { title: "Select Photo", quality: 0.9 } as const;
+
+// Un-cropped images (verification documents) used to be uploaded as the raw
+// full-quality original. Cap the longest side and re-encode before upload; if
+// the resize itself fails, fall back to the original rather than block the upload.
+async function downscaleForUpload(asset: PickedAsset): Promise<PickedAsset> {
+  try {
+    const resize = longestSideResize(asset.width, asset.height);
+    const out = await ImageManipulator.manipulateAsync(asset.uri, resize ? [{ resize }] : [], {
+      compress: SKIP_CROP_JPEG_QUALITY,
+      format: ImageManipulator.SaveFormat.JPEG,
+    });
+    return { uri: out.uri, width: out.width, height: out.height, mimeType: "image/jpeg" };
+  } catch {
+    return asset;
+  }
+}
 
 /**
  * Hosts the ONE image selection/upload flow for the whole app.
@@ -44,6 +62,9 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
   const [cropAsset, setCropAsset] = useState<PickedAsset | null>(null);
 
   const resolverRef = useRef<((v: ImageUploadOutcome) => void) | null>(null);
+  // The in-flight upload, if any. Cleared (and aborted) by Cancel; `finish`
+  // treats "no longer the current controller" as "the user already cancelled".
+  const uploadAbortRef = useRef<AbortController | null>(null);
   const optionsRef = useRef<OpenImageUploaderOptions>({});
 
   const settle = useCallback((outcome: ImageUploadOutcome) => {
@@ -92,16 +113,26 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
     setStep("picking");
   }, []);
 
+  // Stop the in-flight upload from the loading modal (button or Android back).
+  const cancelUpload = useCallback(() => {
+    const controller = uploadAbortRef.current;
+    if (!controller) return;
+    uploadAbortRef.current = null;
+    controller.abort();
+    cancel();
+  }, [cancel]);
+
   // Everything after the (optional) crop: hand back the file or upload it.
   const finish = useCallback(
-    async (asset: PickedAsset, ratio: CropRatioKey) => {
+    async (asset: PickedAsset, ratio: CropRatioKey, finishOpts: { downscale?: boolean } = {}) => {
       const o = optionsRef.current;
-      const result: ImageUploadResult = {
-        uri: asset.uri,
-        width: asset.width,
-        height: asset.height,
+      const toResult = (a: PickedAsset): ImageUploadResult => ({
+        uri: a.uri,
+        width: a.width,
+        height: a.height,
         ratio,
-      };
+      });
+      let result = toResult(asset);
 
       if (o.upload === false) {
         o.onUploadSuccess?.(result);
@@ -111,13 +142,28 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
 
       // Only the picker's returned (cropped) file is ever uploaded.
       setStep("uploading");
+      const controller = new AbortController();
+      uploadAbortRef.current = controller;
       try {
-        const url = await uploadToBackend(asset.uri);
+        let toUpload = asset;
+        if (finishOpts.downscale) {
+          toUpload = await downscaleForUpload(asset);
+          result = toResult(toUpload);
+          if (uploadAbortRef.current !== controller) return; // cancelled while resizing
+        }
+        const url = await uploadToBackend(toUpload.uri, { signal: controller.signal });
+        if (uploadAbortRef.current !== controller) return; // cancelled: already settled
+        uploadAbortRef.current = null;
         const uploaded: ImageUploadResult = { ...result, url };
         o.onUploadSuccess?.(uploaded);
         settle(uploaded);
-      } catch {
-        const message = "Upload failed. Please check your connection and try again.";
+      } catch (err: unknown) {
+        if (uploadAbortRef.current !== controller) return; // cancelled: already settled
+        uploadAbortRef.current = null;
+        const message =
+          (err as { code?: string } | null)?.code === "TIMEOUT"
+            ? "Upload timed out. Please check your connection and try again."
+            : "Upload failed. Please check your connection and try again.";
         o.onError?.({ code: "upload_failed", message });
         showToast(message, "error");
         // Resolve with the local file and no url — callers already treat that as a failed upload.
@@ -165,8 +211,8 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
       }
 
       if (o.skipCrop) {
-        // Verification documents: never cropped.
-        void finish(asset, "1:1");
+        // Verification documents: never cropped (but downscaled before upload).
+        void finish(asset, "1:1", { downscale: true });
         return;
       }
       setCropAsset(asset);
@@ -246,11 +292,20 @@ export function ImageUploadProvider({ children }: { children: React.ReactNode })
         />
       ) : null}
 
-      <Modal visible={step === "uploading"} transparent animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
+      <Modal visible={step === "uploading"} transparent animationType="fade" statusBarTranslucent onRequestClose={cancelUpload}>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.45)" }}>
           <View style={{ backgroundColor: t.colors.surface, borderRadius: 14, paddingVertical: 20, paddingHorizontal: 28, alignItems: "center", gap: 10 }}>
             <ActivityIndicator color={t.colors.brand} />
             <Text style={{ color: t.colors.textPrimary }}>Uploading image…</Text>
+            <Pressable
+              onPress={cancelUpload}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Cancel upload"
+              style={{ minHeight: 44, minWidth: 88, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}
+            >
+              <Text style={{ color: t.colors.textSecondary }}>Cancel</Text>
+            </Pressable>
           </View>
         </View>
       </Modal>

@@ -20,6 +20,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  type TextInputInstance,
 } from "react-native";
 
 /** Characters (not words) — mirrors FEED_COMMENT_MAX on the server. */
@@ -50,7 +51,7 @@ export default function CommentsSheet({ visible, onClose, comments, onSubmit, fe
   const [replyTo, setReplyTo] = useState<{ id: string; author: string } | null>(null);
   const currentUserId = useUserStore((st) => st.user?._id);
   const [reportCommentId, setReportCommentId] = useState<string | null>(null);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   // Synchronous lock — `sending` state alone lags a render, so a fast double
   // tap could slip two requests through.
   const submittingRef = useRef(false);

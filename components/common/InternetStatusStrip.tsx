@@ -1,4 +1,5 @@
-import { checkInternetConnection } from "@/lib/connectivity";
+import { checkInternetConnection, nextProbeDelayMs, onlineState } from "@/lib/connectivity";
+import { flushPendingRevoke } from "@/lib/sessionRevoke";
 import { useDailyHelperStore } from "@/store/useDailyHelper";
 import { useFeedsStore } from "@/store/useFeedsStore";
 import { useProductStore } from "@/store/useBusinessStore";
@@ -10,7 +11,6 @@ import { OFFLINE_STRIP_HEIGHT, bottomNavFootprint, offlineStripInset, setBannerS
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const CONNECTED_VISIBLE_MS = 3000;
-const CHECK_INTERVAL_MS = 5000;
 // A single failed probe (cold radio, emulator warm-up, network switch) isn't
 // "offline" — require consecutive failures before flipping from a known state.
 const FAILURES_TO_OFFLINE = 2;
@@ -55,17 +55,27 @@ export default function InternetStatusStrip() {
   }, [visible, online, slide]);
 
 
+  // Probe our own API: at most every 30s while online, a quick re-check (5s,
+  // growing to 15s) only after a failed probe, and nothing at all while the app
+  // is in the background. One timeout is ever pending; it is cleared on unmount.
   useEffect(() => {
     let active = true;
     let failures = 0;
     let inFlight = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let backgrounded = AppState.currentState === "background";
 
-    const check = async () => {
-      if (inFlight) return;
-      inFlight = true;
-      const result = await checkInternetConnection();
-      inFlight = false;
-      if (!active) return;
+    const clearTimer = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+    };
+    const schedule = () => {
+      clearTimer();
+      if (!active || backgrounded) return;
+      timer = setTimeout(check, nextProbeDelayMs(failures));
+    };
+
+    const apply = (result: boolean) => {
       failures = result ? 0 : failures + 1;
       // Unknown stays unknown (no strip) until a result is trustworthy.
       if (!result && failures < FAILURES_TO_OFFLINE) return;
@@ -73,6 +83,7 @@ export default function InternetStatusStrip() {
       const was = previous.current;
       previous.current = next;
       setOnline(next);
+      onlineState.set(next);
 
       if (hideTimer.current) clearTimeout(hideTimer.current);
       if (!next) {
@@ -80,6 +91,8 @@ export default function InternetStatusStrip() {
       } else if (was === false) {
         setVisible(true);
         hideTimer.current = setTimeout(() => setVisible(false), CONNECTED_VISIBLE_MS);
+        // A logout that could not reach the server while offline is retried now.
+        void flushPendingRevoke();
         const societyId = useSocietyStore.getState().selectedSociety?._id;
         if (societyId) {
           // Reconnect refreshes the same persisted stores used by Home and
@@ -93,15 +106,35 @@ export default function InternetStatusStrip() {
       }
     };
 
-    check();
-    const interval = setInterval(check, CHECK_INTERVAL_MS);
-    // Re-check right away on resume instead of waiting for the next tick.
+    async function check() {
+      clearTimer();
+      if (inFlight || backgrounded) return;
+      inFlight = true;
+      let result = false;
+      try {
+        result = await checkInternetConnection();
+      } finally {
+        inFlight = false;
+      }
+      if (!active) return;
+      apply(result);
+      schedule();
+    }
+
+    if (!backgrounded) check();
+    // Pause in the background; one immediate re-check when the app comes back.
     const sub = AppState.addEventListener("change", (st) => {
-      if (st === "active") check();
+      if (st === "background") {
+        backgrounded = true;
+        clearTimer();
+      } else if (st === "active" && backgrounded) {
+        backgrounded = false;
+        check();
+      }
     });
     return () => {
       active = false;
-      clearInterval(interval);
+      clearTimer();
       sub.remove();
       if (hideTimer.current) clearTimeout(hideTimer.current);
     };

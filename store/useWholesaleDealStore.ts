@@ -187,35 +187,30 @@ export const useWholesaleDealStore = create<WholesaleDealStore>()(
           });
         }
       },
-      removeDeal: async (dealId: string) => {
-        set({ loading: true, error: null });
-
-        // Optimistically remove from UI immediately
-        const currentDeals = get().deals;
-        const currentActiveDeals = get().activeDeals;
-        const currentUserDeals = get().usersDeal;
-
-        const updatedDeals =
-          currentDeals?.filter((deal) => deal._id !== dealId) || null;
-        const updatedActiveDeals =
-          currentActiveDeals?.filter((deal) => deal._id !== dealId) || null;
-        const updatedUserDeals =
-          currentUserDeals?.filter((deal) => deal._id !== dealId) || null;
+      // Resolves true once the server confirmed the delete, false otherwise (the error is also
+      // kept in `error`). Default is OPTIMISTIC (row disappears at once, rolled back on failure).
+      // `optimistic: false` leaves the lists untouched until the server confirms, so a caller that
+      // keeps a confirmation dialog open (ProductCard) can show the failure and keep the item.
+      removeDeal: async (dealId: string, opts?: { optimistic?: boolean }) => {
+        const optimistic = opts?.optimistic !== false;
+        set(optimistic ? { loading: true, error: null } : { error: null });
 
         // Store previous state for rollback if API fails
         const previousState = {
-          deals: currentDeals,
-          activeDeals: currentActiveDeals,
-          usersDeal: currentUserDeals,
+          deals: get().deals,
+          activeDeals: get().activeDeals,
+          usersDeal: get().usersDeal,
         };
+        const removeLocally = () =>
+          set((state) => ({
+            deals: state.deals?.filter((deal) => deal._id !== dealId) || null,
+            activeDeals: state.activeDeals?.filter((deal) => deal._id !== dealId) || null,
+            usersDeal: state.usersDeal?.filter((deal) => deal._id !== dealId) || null,
+            loading: false,
+          }));
 
         // Update UI immediately (optimistic update)
-        set({
-          deals: updatedDeals,
-          activeDeals: updatedActiveDeals,
-          usersDeal: updatedUserDeals,
-          loading: false,
-        });
+        if (optimistic) removeLocally();
 
         try {
           const response = await Delete<{
@@ -226,22 +221,22 @@ export const useWholesaleDealStore = create<WholesaleDealStore>()(
           if (response?.code !== 200) {
             // Rollback on failure
             set({
-              deals: previousState.deals,
-              activeDeals: previousState.activeDeals,
-              usersDeal: previousState.usersDeal,
+              ...(optimistic ? previousState : {}),
               error: "Failed to remove deal",
               loading: false,
             });
+            return false;
           }
+          if (!optimistic) removeLocally();
+          return true;
         } catch (err: any) {
           // Rollback on error
           set({
-            deals: previousState.deals,
-            activeDeals: previousState.activeDeals,
-            usersDeal: previousState.usersDeal,
+            ...(optimistic ? previousState : {}),
             loading: false,
-            error: err?.response?.data?.message || "Failed to remove deal",
+            error: err?.response?.data?.message || err?.message || "Failed to remove deal",
           });
+          return false;
         }
       },
       getDealById: async (dealId: string) => {

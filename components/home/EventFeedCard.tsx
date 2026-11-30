@@ -1,23 +1,22 @@
+import { stableImageCacheKey } from "@/lib/imageCacheKey";
 import { buildShareUrl } from "@/lib/links";
-import EventPhaseBadge from "@/components/event/EventPhaseBadge";
 import UserAvatar from "@/components/UI/UserAvatar";
-import { phaseUi } from "@/lib/eventPhase";
-import { eventCardCta } from "@/lib/eventRegistration";
+import { eventCardBadge, eventCardState, eventProgress, type EventCardBadge } from "@/lib/eventCardUi";
 import { useTheme } from "@/theme/theme";
 import { HomeFeedItem } from "@/types/homeFeed.type";
-import { ArrowRight, CalendarDays, CircleCheck, Clock, Heart, Lock, MessageSquare, Navigation, Settings, Share2 } from "lucide-react-native";
+import { CalendarDays, ChevronRight, CircleCheck, Clock, Heart, Lock, MessageSquare, Navigation, Settings, Share2 } from "lucide-react-native";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { memo, useCallback } from "react";
-import { Image, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { memo, useCallback, useState } from "react";
+import { Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useToast } from "@/components/common/Toast";
 import { hapticLight } from "@/lib/haptics";
 import FeedCardHeader from "./FeedCardHeader";
 import { Ionicons } from "@expo/vector-icons";
 
-// Even at 0/24 the bar should read as "a progress bar", not an empty line — a
-// small minimum fill communicates that without changing the real numbers.
-// Matches the constant already used on the Event Details screen.
-const MIN_VISIBLE_PROGRESS_PCT = 3;
+// Slate-400: the "inactive" icon / progress colour (completed, ongoing, full, closed).
+const MUTED = "#94A3B8";
+const LIKED = "#c1121f";
 
 type Props = {
   item: HomeFeedItem;
@@ -29,11 +28,11 @@ type Props = {
   onOpen: () => void;
 };
 
-const MetaChip = ({ icon: Icon, label }: { icon: any; label: string }) => {
+const MetaChip = ({ icon: Icon, label, iconColor }: { icon: any; label: string; iconColor: string }) => {
   const t = useTheme();
   return (
     <View style={styles.metaItem}>
-      <Icon size={18} strokeWidth={1.75} color={t.colors.textSecondary} />
+      <Icon size={16} strokeWidth={1.75} color={iconColor} />
       <Text style={[styles.metaText, { color: t.colors.textSecondary }]} numberOfLines={1}>
         {label}
       </Text>
@@ -41,22 +40,76 @@ const MetaChip = ({ icon: Icon, label }: { icon: any; label: string }) => {
   );
 };
 
-/** Event card — immersive hero when there's an image, plain header when not. */
+/** Status pill. Green/white for OPEN, light grey/slate for COMPLETED; translucent over a photo. */
+const StatusPill = ({ badge, onImage }: { badge: EventCardBadge; onImage: boolean }) => {
+  const t = useTheme();
+  const palette = {
+    brand: { bg: t.colors.brand, fg: t.colors.onBrand },
+    warning: { bg: "#F59E0B", fg: "#1F1300" },
+    danger: { bg: "#DC2626", fg: "#FFFFFF" },
+    neutral: onImage
+      ? { bg: "rgba(241,245,249,0.88)", fg: "#334155" }
+      : { bg: t.isDark ? "#334155" : "#E2E8F0", fg: t.isDark ? "#E2E8F0" : "#334155" },
+  }[badge.tone];
+  return (
+    <View style={[styles.pill, { backgroundColor: palette.bg }]} accessibilityLabel={`Status: ${badge.label}`}>
+      <Text style={[styles.pillText, { color: palette.fg }]} numberOfLines={1}>
+        {badge.label}
+      </Text>
+    </View>
+  );
+};
+
+/** Category pill. The label is whatever the API sends — nothing is hardcoded per category. */
+const CategoryPill = ({ label, onImage }: { label: string; onImage: boolean }) => {
+  const t = useTheme();
+  const style = onImage
+    ? { backgroundColor: "rgba(255,255,255,0.82)", borderColor: "transparent" }
+    : t.isDark
+      ? { backgroundColor: "rgba(245,158,11,0.16)", borderColor: "rgba(245,158,11,0.35)" }
+      : { backgroundColor: "#FEF3C7", borderColor: "#FDE68A" };
+  const color = onImage ? "#334155" : t.isDark ? "#FBBF24" : "#92400E";
+  return (
+    <View style={[styles.categoryPill, style]}>
+      <Text style={[styles.categoryText, { color }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
+};
+
+const MoreButton = ({ onPress, onImage }: { onPress: () => void; onImage: boolean }) => {
+  const t = useTheme();
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      hitSlop={8}
+      style={[styles.more, onImage && styles.moreOnImage]}
+      accessibilityRole="button"
+      accessibilityLabel="More options"
+    >
+      <Ionicons name="ellipsis-vertical" size={onImage ? 16 : 18} color={onImage ? "#FFFFFF" : t.colors.textSecondary} />
+    </TouchableOpacity>
+  );
+};
+
+/**
+ * Event card. With a photo: cover image with the status (top-left), category + ⋮ (top-right) and the
+ * organizer (bottom-left) laid over it. Without one: a compact header row, no placeholder image.
+ */
 function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOpen }: Props) {
   const t = useTheme();
-  const hasHero = !!item.image;
-  const joined = item.joined ?? 0;
-  const capacity = item.capacity ?? 0;
-  const pct = capacity > 0 ? Math.min(100, (joined / capacity) * 100) : 0;
-  const displayPct = capacity > 0 ? Math.max(pct, MIN_VISIBLE_PROGRESS_PCT) : 0;
-  const reg = eventCardCta(item, capacity > 0 ? "Join Event" : "RSVP");
-  const closed = reg.disabled;
-  // Ongoing cards are muted (completed ones render normally); the card body still opens the
-  // read-only details. The status pill and the Like/Comment/Share footer stay at
-  // full strength (the footer is not a participation action).
-  const phase = phaseUi(item.eventPhase);
-  const muted = !!phase?.muted;
-  const stillNeeded = Math.max(0, (item.minParticipants ?? 0) - joined);
+  // A photo that fails to load drops back to the compact header instead of leaving an empty box.
+  // Keyed on the uri so a new image for the same card gets a fresh try.
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const hasHero = !!item.image && failedUri !== item.image;
+  const { show: showProgress, capacity, joined, fillPct, stillNeeded } = eventProgress(item);
+  const { cta: reg, kind: ctaKind, active } = eventCardState(item, capacity > 0 ? "Join Event" : "RSVP");
+  const badge = eventCardBadge(item);
+  // Green only while the event is open and the viewer isn't locked out. Completed, ongoing,
+  // cancelled, full and closed events render in muted slate.
+  const accent = active ? t.colors.brand : MUTED;
+  const titleColor = t.isDark ? t.colors.textPrimary : "#0F172A";
   const { showToast } = useToast();
   const handleShare = useCallback(async () => {
     hapticLight();
@@ -70,185 +123,131 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
     }
   }, [item.title, item.description, item.mysqlEventId, showToast]);
 
+  const primaryCta = ctaKind === "join";
+  const ctaBg = primaryCta ? t.colors.brand : t.colors.surfaceAlt;
+  const ctaText = primaryCta ? t.colors.onBrand : ctaKind === "locked" ? t.colors.textSecondary : t.colors.textPrimary;
+  const CtaIcon =
+    ctaKind === "organizer" ? Settings : ctaKind === "joined" ? CircleCheck : ctaKind === "locked" ? Lock : capacity > 0 ? ChevronRight : CircleCheck;
+  const ctaIconColor = primaryCta ? t.colors.onBrand : ctaKind === "joined" && !reg.disabled ? t.colors.brand : t.colors.textSecondary;
 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={onOpen}
-      style={[styles.card, { backgroundColor: t.colors.surface }]}
+      style={[styles.card, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
     >
-      <View style={styles.hero}>
-        {hasHero ? (
-          <Image source={{ uri: item.image }} style={[styles.heroImage, muted && styles.mutedMedia]} resizeMode="cover" />
-        ) : (
-          // Default visual for events without an image — matches the Event
-          // Details screen so the card and details page look consistent.
+      {hasHero ? (
+        <View style={[styles.hero, { backgroundColor: t.colors.surfaceAlt }]}>
+          <Image
+            source={{ uri: item.image, cacheKey: stableImageCacheKey(item.image) }}
+            style={styles.heroImage}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            recyclingKey={item.id}
+            transition={150}
+            onError={() => setFailedUri(item.image ?? null)}
+          />
+          {/* Subtle bottom scrim — only enough to keep the organizer line readable. */}
           <LinearGradient
-            colors={[t.colors.brand, t.colors.brandDark]}
-            style={[styles.heroImage, muted && styles.mutedMedia]}
-          >
-            <View style={styles.heroFallbackIcon}>
-              <CalendarDays size={40} strokeWidth={1.75} color={t.colors.onBrand} />
+            colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.62)"]}
+            style={styles.scrim}
+            pointerEvents="none"
+          />
+          <View style={styles.heroTop}>
+            <View style={styles.heroTopLeft}>{!!badge && <StatusPill badge={badge} onImage />}</View>
+            <View style={styles.heroTopRight}>
+              {!!item.category && <CategoryPill label={item.category} onImage />}
+              <MoreButton onPress={onMore} onImage />
             </View>
-          </LinearGradient>
-        )}
-        <LinearGradient
-          colors={[
-            "rgba(0,0,0,0.72)",
-            "rgba(0,0,0,0.34)",
-            "rgba(0,0,0,0.30)",
-            "rgba(0,0,0,0.85)",
-          ]}
-          locations={[0, 0.26, 0.55, 1]}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
-        <View style={styles.heroInner}>
-          {/* Top-left: status pill */}
-          <View>
-            {!!phase && (
-              <View style={styles.phasePill}>
-                <EventPhaseBadge label={phase.label} tone={phase.tone} size="sm" solid />
-
-                
-              </View>
-            )}
           </View>
-          {/* Bottom: author (left) and category pill (right) */}
           <View style={styles.heroBottom}>
-            <View style={styles.heroAuthor}>
-              <FeedCardHeader
-                author={item.author}
-                meta={item.meta}
-                isPublic={false}
-                onImage
-                showMore={false}
-              />
-            </View>
-            {!!item.category && (
-              <View style={styles.categoryPill}>
-                <Text style={styles.categoryText}>{item.category}</Text>
-              </View>
-            )}
+            <FeedCardHeader author={item.author} meta={item.meta} isPublic={false} onImage showMore={false} />
           </View>
         </View>
-        <TouchableOpacity
-          onPress={onMore}
-          hitSlop={8}
-          style={styles.heroMore}
-          accessibilityRole="button"
-          accessibilityLabel="More options"
-        >
-          <Ionicons name="ellipsis-vertical" size={18} color="rgba(255,255,255,0.85)" />
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.body}>
-        <View style={[styles.bodyContent, muted && styles.mutedContent]}>
-          <Text style={[styles.title, { color: t.colors.textPrimary }]} numberOfLines={2}>
-            {item.title}
-          </Text>
-
-          <View style={styles.metaRow}>
-            {!!item.eventDate && <MetaChip icon={CalendarDays} label={item.eventDate} />}
-            {!!item.eventTime && <MetaChip icon={Clock} label={item.eventTime} />}
-            {!!item.location && <MetaChip icon={Navigation} label={item.location} />}
+      ) : (
+        <View style={styles.plainHeader}>
+          <View style={styles.plainAuthor}>
+            <FeedCardHeader author={item.author} meta={item.meta} isPublic={false} showMore={false} />
           </View>
+          <View style={styles.plainRight}>
+            {!!item.category && <CategoryPill label={item.category} onImage={false} />}
+            {!!badge && <StatusPill badge={badge} onImage={false} />}
+            <MoreButton onPress={onMore} onImage={false} />
+          </View>
+        </View>
+      )}
 
-          {/* {!!item.description && (
-            <Text
-              style={[styles.description, { color: t.colors.textSecondary }]}
-              numberOfLines={2}
-              ellipsizeMode="tail"
-            >
-              {item.description}
-            </Text>
-          )} */}
+      <View style={[styles.body, !hasHero && styles.bodyPlain]}>
+        <Text style={[styles.title, { color: titleColor }]} numberOfLines={2}>
+          {item.title}
+        </Text>
 
-          {capacity > 0 && (
-            <View style={styles.progressBlock}>
-              <View style={styles.progressHeader}>
-                <Text style={[styles.spotsText, { color: t.colors.textSecondary }]}>
-                  {`${joined} spots filled`}
-                </Text>
-                {stillNeeded > 0 && (
-                  <Text style={[styles.progressHint, { color: t.colors.textSecondary }]}>
-                    {stillNeeded} More to Unlock
-                  </Text>
-                )}
-              </View>
-              <View style={[styles.track, { backgroundColor: t.colors.surfaceAlt }]}>
-                <View
-                  style={[styles.fill, { width: `${displayPct}%`, backgroundColor: t.isDark ? t.colors.textPrimary : "#000000" }]}
-                />
-              </View>
-            </View>
-          )}
+        <View style={styles.metaRow}>
+          {!!item.eventDate && <MetaChip icon={CalendarDays} label={item.eventDate} iconColor={accent} />}
+          {!!item.eventTime && <MetaChip icon={Clock} label={item.eventTime} iconColor={accent} />}
+          {!!item.location && <MetaChip icon={Navigation} label={item.location} iconColor={accent} />}
+        </View>
 
-          {!!item.attendees?.length && (
-            <View style={styles.attendeeRow}>
-              <View style={styles.avatarStack}>
-                {item.attendees.slice(0, 2).map((a, i) => (
-                  <UserAvatar
-                    key={a.id}
-                    uri={a.avatarUrl}
-                    name={a.name}
-                    userId={a.userId}
-                    size={24}
-                    style={[{ borderWidth: 2, borderColor: t.colors.surface }, i > 0 && styles.overlap]}
-                  />
-                ))}
-              </View>
-              <Text
-                style={[styles.attendeeText, { color: t.colors.textSecondary }]}
-                numberOfLines={2}
-              >
-                {item.attendees.slice(0, 2).map((a) => a.name).join(", ")}
-                {item.attendees.length > 2
-                  ? ` and ${(item.joined ?? item.attendees.length) - 2} neighbours are attending.`
-                  : " are attending."}
+        {showProgress && (
+          <View style={styles.progressBlock}>
+            <View style={styles.progressHeader}>
+              <Text style={[styles.spotsText, { color: t.colors.textSecondary }]}>
+                {`${joined} spots filled`}
               </Text>
-              <TouchableOpacity onPress={onSeeAll} hitSlop={6}>
-                <Text style={[styles.seeAll, { color: t.colors.brand }]}>See all</Text>
-              </TouchableOpacity>
+              {stillNeeded > 0 && (
+                <Text style={[styles.progressHint, { color: active ? t.colors.brand : t.colors.textSecondary }]}>
+                  {stillNeeded} More to Unlock
+                </Text>
+              )}
             </View>
-          )}
-        </View>
+            <View style={[styles.track, { backgroundColor: t.colors.surfaceAlt }]}>
+              <View style={[styles.fill, { width: `${fillPct}%`, backgroundColor: accent }]} />
+            </View>
+          </View>
+        )}
+
+        {!!item.attendees?.length && (
+          <View style={styles.attendeeRow}>
+            <View style={styles.avatarStack}>
+              {item.attendees.slice(0, 2).map((a, i) => (
+                <UserAvatar
+                  key={a.id}
+                  uri={a.avatarUrl}
+                  name={a.name}
+                  userId={a.userId}
+                  size={24}
+                  style={[{ borderWidth: 2, borderColor: t.colors.surface }, i > 0 && styles.overlap]}
+                />
+              ))}
+            </View>
+            <Text
+              style={[styles.attendeeText, { color: t.colors.textSecondary }]}
+              numberOfLines={2}
+            >
+              {item.attendees.slice(0, 2).map((a) => a.name).join(", ")}
+              {item.attendees.length > 2
+                ? ` and ${(item.joined ?? item.attendees.length) - 2} neighbours are attending.`
+                : " are attending."}
+            </Text>
+            <TouchableOpacity onPress={onSeeAll} hitSlop={6}>
+              <Text style={[styles.seeAll, { color: t.colors.brand }]}>See all</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <TouchableOpacity
           onPress={onOpen}
           activeOpacity={0.85}
-          disabled={closed}
-          accessibilityState={{ disabled: closed }}
-          style={[
-            styles.cta,
-            {
-              backgroundColor: (item.isJoined && !reg.isOrganizer) || reg.isOrganizer || closed ? t.colors.surfaceAlt : t.colors.brand,
-              opacity: closed ? 0.7 : 1,
-            },
-          ]}
+          disabled={reg.disabled}
+          accessibilityRole="button"
+          accessibilityLabel={reg.label}
+          accessibilityState={{ disabled: reg.disabled }}
+          style={[styles.cta, { backgroundColor: ctaBg }]}
         >
-          <Text
-            style={[
-              styles.ctaText,
-              { color: item.isJoined || reg.isOrganizer || closed ? t.colors.textPrimary : t.colors.onBrand },
-            ]}
-          >
+          <Text style={[styles.ctaText, { color: ctaText }]} numberOfLines={1}>
             {reg.label}
           </Text>
-          {(() => {
-            const ctaColor = item.isJoined || reg.isOrganizer || closed ? t.colors.textPrimary : t.colors.onBrand;
-            const CtaIcon = reg.isOrganizer
-              ? Settings
-              : item.isJoined
-                ? CircleCheck
-                : closed
-                  ? Lock
-                  : capacity > 0
-                    ? ArrowRight
-                    : CircleCheck;
-            return <CtaIcon size={22} strokeWidth={2} color={ctaColor} />;
-          })()}
+          <CtaIcon size={18} strokeWidth={2} color={ctaIconColor} />
         </TouchableOpacity>
       </View>
 
@@ -263,10 +262,10 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
             accessibilityState={{ selected: item.isLiked }}
           >
             <Heart
-              size={24}
+              size={20}
               strokeWidth={1.75}
-              color={item.isLiked ? "#c1121f" : t.colors.textPrimary}
-              fill={item.isLiked ? "#c1121f" : "none"}
+              color={item.isLiked ? LIKED : t.colors.textSecondary}
+              fill={item.isLiked ? LIKED : "none"}
             />
             <Text style={[styles.actionCount, { color: t.colors.textSecondary }]}>{item.likeCount}</Text>
           </TouchableOpacity>
@@ -277,7 +276,7 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
             accessibilityRole="button"
             accessibilityLabel={`Comments, ${item.commentCount}`}
           >
-            <MessageSquare size={24} strokeWidth={1.75} color={t.colors.textPrimary} />
+            <MessageSquare size={20} strokeWidth={1.75} color={t.colors.textSecondary} />
             <Text style={[styles.actionCount, { color: t.colors.textSecondary }]}>{item.commentCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -287,7 +286,7 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
             accessibilityRole="button"
             accessibilityLabel="Share"
           >
-            <Share2 size={24} strokeWidth={1.75} color={t.colors.textPrimary} />
+            <Share2 size={20} strokeWidth={1.75} color={t.colors.textSecondary} />
           </TouchableOpacity>
         </View>
       )}
@@ -298,83 +297,81 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
 export default memo(EventFeedCard);
 
 const styles = StyleSheet.create({
+  // No overflow:hidden here — it would clip the iOS shadow. The hero clips its own top corners.
   card: {
     borderRadius: 16,
-    overflow: "hidden",
     marginBottom: 15,
-    borderWidth: 1,
-    borderColor: "#00000010"
+    borderWidth: StyleSheet.hairlineWidth,
+    shadowColor: "#0F172A",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
-  // Reference hero is h-64 on a ~390pt viewport.
-  hero: { width: "100%", aspectRatio: 1.52 },
-  heroImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%", alignItems: "center", justifyContent: "center" },
-  heroFallbackIcon: { alignItems: "center", justifyContent: "center" },
-  heroInner: { ...StyleSheet.absoluteFill, padding: 16, justifyContent: "space-between" },
-  heroMore: { position: "absolute", top: 12, right: 12, padding: 4 },
-  heroTitle: { color: "#FFFFFF", fontSize: 18, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold", lineHeight: 27 },
-  heroBottom: { flexDirection: "row", alignItems: "center", gap: 8 },
-  heroAuthor: { flex: 1, minWidth: 0 },
-  categoryPill: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-  },
-  categoryText: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular", color: "#475569" },
+
+  // Cover image: ~1.52 keeps the reference proportions on every width without stretching.
+  hero: { width: "100%", aspectRatio: 1.52, borderTopLeftRadius: 15, borderTopRightRadius: 15, overflow: "hidden" },
+  heroImage: { ...StyleSheet.absoluteFill },
+  scrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "55%" },
+  heroTop: { position: "absolute", top: 12, left: 12, right: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  heroTopLeft: { flexShrink: 0 },
+  heroTopRight: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 6 },
+  heroBottom: { position: "absolute", left: 12, right: 12, bottom: 12 },
+
+  // No photo: compact header row.
+  plainHeader: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 14 },
+  plainAuthor: { flex: 1, minWidth: 0 },
+  plainRight: { flexShrink: 1, maxWidth: "62%", flexDirection: "row", alignItems: "center", gap: 6 },
+
+  pill: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  pillText: { fontSize: 11, lineHeight: 16, letterSpacing: 0.4, fontFamily: "Roboto_700Bold", textTransform: "uppercase" },
+  categoryPill: { flexShrink: 1, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, borderWidth: 1 },
+  categoryText: { fontSize: 12, lineHeight: 18, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  more: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  moreOnImage: { backgroundColor: "rgba(15,23,42,0.45)" },
+
+  body: { padding: 16, gap: 12 },
+  bodyPlain: { paddingTop: 12 },
   title: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 27 },
 
-  plainHeader: { paddingHorizontal: 16, paddingTop: 16 },
-  body: { padding: 16, gap: 14 },
-  bodyContent: { gap: 14 },
-  // Ongoing/completed: dim the photo and the info block, never the pill, CTA or footer.
-  mutedMedia: { opacity: 0.5 },
-  mutedContent: { opacity: 0.6 },
-  phasePill: { marginBottom: 8 },
-  plainTitle: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 27 },
+  metaRow: { flexDirection: "row", flexWrap: "wrap", rowGap: 6, columnGap: 14 },
+  metaItem: { flexDirection: "row", alignItems: "center", gap: 5, flexShrink: 1 },
+  metaText: { fontSize: 13, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 19.5, flexShrink: 1 },
 
-  metaRow: { flexDirection: "row", flexWrap: "wrap", rowGap: 6, columnGap: 16 },
-  metaItem: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
-  metaText: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 22.5 },
-
-  description: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 22.5 },
-
-  progressBlock: { gap: 8 },
-  progressHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
-  spotsText: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 22.5 },
-  spotsCount: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
-  progressHint: { fontSize: 15, lineHeight: 22.5, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", flexShrink: 1, textAlign: "right" },
-  track: { width: "100%", height: 10, borderRadius: 999, overflow: "hidden" },
-  fill: { height: 10, borderRadius: 999 },
+  progressBlock: { gap: 6 },
+  progressHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: 8 },
+  spotsText: { fontSize: 13, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 19.5 },
+  progressHint: { fontSize: 13, lineHeight: 19.5, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", flexShrink: 1, textAlign: "right" },
+  track: { width: "100%", height: 6, borderRadius: 999, overflow: "hidden" },
+  fill: { height: 6, borderRadius: 999 },
 
   attendeeRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   avatarStack: { flexDirection: "row" },
-  attendeeAvatar: { width: 24, height: 24, borderRadius: 12, borderWidth: 2 },
-  attendeeFallback: { alignItems: "center", justifyContent: "center" },
-  attendeeInitial: { fontSize: 12, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold" },
   overlap: { marginLeft: -8 },
-  attendeeText: { flex: 1, fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 22.5 },
+  attendeeText: { flex: 1, fontSize: 13, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", lineHeight: 19.5 },
   seeAll: { fontSize: 12, letterSpacing: 0.25, lineHeight: 18, fontFamily: "Roboto_400Regular" },
 
   cta: {
-    height: 52,
-    borderRadius: 16,
+    height: 44,
+    borderRadius: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+    paddingHorizontal: 12,
   },
-  ctaText: { fontSize: 18, letterSpacing: 0.25,  fontFamily: "Roboto_700Bold" },
+  ctaText: { fontSize: 15, letterSpacing: 0.5, fontFamily: "Roboto_700Bold", textTransform: "uppercase", flexShrink: 1 },
 
   footer: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  action: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 28 },
+  action: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6, minHeight: 28 },
   actionStart: { justifyContent: "flex-start" },
   actionCenter: { justifyContent: "center" },
   actionEnd: { justifyContent: "flex-end" },
-  actionCount: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  actionCount: { fontSize: 14, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
 });

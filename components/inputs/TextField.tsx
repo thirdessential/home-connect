@@ -11,6 +11,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  type TextInputInstance,
   type TextStyle,
 } from "react-native";
 import { useTheme } from "../../theme/theme";
@@ -47,7 +48,7 @@ const TextField = forwardRef<TextFieldHandle, TextFieldProps>(
     ref,
   ) => {
     const t = useTheme();
-    const inputRef = useRef<TextInput>(null);
+    const inputRef = useRef<TextInputInstance>(null);
     const [secure, setSecure] = useState(!!secureTextEntry);
 
     // Track current length for character count

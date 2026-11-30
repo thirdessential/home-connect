@@ -11,6 +11,10 @@ export interface FeedsState {
     error: string | null;
     lastFetchedAt: number | null;        // ← new
     cachedSocietyId: string | null;      // ← new
+    feedsNextCursor: string | null;      // keyset cursor of the next (older) page
+    feedsHasMore: boolean;
+    loadingMoreFeeds: boolean;
+    loadMoreFeeds: (societyId: string) => Promise<void>;
     isCacheValid: (societyId: string) => boolean;  // ← new
     fetchFeedsBySociety: (societyId: string, force?: boolean) => Promise<void>;
     getFeedsByUserId: (userId: string) => Promise<void>;

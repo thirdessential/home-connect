@@ -352,8 +352,8 @@ export default function MyEventsScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.4}
-          ListFooterComponent={bucket.loading && bucket.items.length > 0 ? <ActivityIndicator style={{ marginVertical: 12 }} /> : null}
-          ListEmptyComponent={bucket.loaded ? empty() : null}
+          ListFooterComponent={bucket.loading && bucket.items.length > 0 ? <ActivityIndicator style={{ marginVertical: 12 }} /> : undefined}
+          ListEmptyComponent={bucket.loaded ? empty() : undefined}
         />
       )}
     </View>

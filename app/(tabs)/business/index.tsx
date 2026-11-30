@@ -1,10 +1,10 @@
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { View } from "react-native";
 import DealsComingSoon from "./dealsComingSoon";
 
 export default function BusinessIndexScreen() {
   return (
-    <SafeAreaProvider>
+    <View style={{ flex: 1 }}>
       <DealsComingSoon />
-    </SafeAreaProvider>
+    </View>
   );
 }

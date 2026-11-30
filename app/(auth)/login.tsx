@@ -8,6 +8,7 @@ import TerraceHeader from "@/components/auth/TerraceHeader";
 import { useToast } from "@/components/common/Toast";
 import ActionButton from "@/components/inputs/ActionButton";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
+import { describeOtpError, isValidIndianMobile, normalizeMobileInput } from "@/lib/authErrors";
 import { useAuthStore } from "@/store/useAuthStore";
 import { manropeFamily } from "@/theme/fonts";
 import { getHeight, getWidth } from "@/theme/theme";
@@ -18,6 +19,7 @@ import { router } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   type HostInstance,
+  type TextInputInstance,
   Animated,
   Easing,
   Keyboard,
@@ -64,7 +66,7 @@ export default function LoginScreen() {
   const [mobileError, setMobileError] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const [sheetVisible, setSheetVisible] = useState(false);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const submittingRef = useRef(false);
 
   const shift = useRef(new Animated.Value(0)).current;
@@ -81,10 +83,8 @@ export default function LoginScreen() {
     }).start();
   }, [lift, shift]);
 
-  // const isValidMobile = /^[6-9]\d{9}$/.test(mobile);
-
   const handleMobileChange = useCallback((value: string) => {
-    const cleaned = value.replace(/\D/g, "").slice(0, 10);
+    const cleaned = normalizeMobileInput(value);
     setMobile(cleaned);
     setMobileError(null);
     if (cleaned.length === 10) Keyboard.dismiss();
@@ -98,10 +98,11 @@ export default function LoginScreen() {
       setMobileError("Please enter your mobile number.");
       return showError("Please enter your mobile number.");
     }
-    // if (!isValidMobile) {
-    //   setMobileError("Please enter a valid mobile number.");
-    //   return showError("Please enter a valid mobile number.");
-    // }
+    // Standard rule: 10 digits starting 6-9 (backend adds +91); the sole exception is 0000000000 (see lib/authErrors).
+    if (!isValidIndianMobile(mobile)) {
+      setMobileError(TERRACE_AUTH.invalidMobile);
+      return showError(TERRACE_AUTH.invalidMobile);
+    }
     if (!accepted) return showError(TERRACE_AUTH.checkTerms);
 
     submittingRef.current = true;
@@ -110,15 +111,12 @@ export default function LoginScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       router.push({ pathname: "/(auth)/verify-otp", params: { phone: mobile } });
     } catch (err: any) {
-      const message =
-        err?.message || TERRACE_AUTH.otpSendFailed || "Failed to send OTP. Please try again.";
-      showError(message);
+      // Friendly text for 429 / 503 / offline / timeout; the typed number is kept.
+      showError(describeOtpError(err, TERRACE_AUTH.otpSendFailed || "Failed to send OTP. Please try again."));
     } finally {
       submittingRef.current = false;
     }
-  }, [accepted, 
-    // isValidMobile, 
-    mobile, sendOtp, showError]);
+  }, [accepted, mobile, sendOtp, showError]);
 
   const handleAgree = useCallback(() => {
     setAccepted(true);
@@ -166,7 +164,7 @@ export default function LoginScreen() {
               keyboardType="phone-pad"
               value={mobile}
               onChangeText={handleMobileChange}
-              maxLength={10}
+              maxLength={16} // room for a pasted "+91 ..." prefix; normalizeMobileInput trims to 10 digits
               multiline={false}
               numberOfLines={1}
               onFocus={() => setFocused(true)}

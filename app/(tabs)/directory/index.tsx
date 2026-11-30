@@ -1,10 +1,10 @@
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { View } from "react-native";
 import DirectoryHome from "./directory-home";
 
 export default function DirectoryTab() {
   return (
-    <SafeAreaProvider>
+    <View style={{ flex: 1 }}>
       <DirectoryHome />
-    </SafeAreaProvider>
+    </View>
   );
 }

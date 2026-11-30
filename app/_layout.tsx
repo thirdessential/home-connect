@@ -5,9 +5,12 @@ import { useEffect, useRef } from "react";
 import { AppState, Platform, StyleSheet, Text, TextInput, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useShallow } from "zustand/react/shallow";
 import "../global.css";
 import { manropeAssets } from "../theme/fonts";
 import { hasPendingLink, takePendingLink } from "../lib/links";
+import { flushPendingRevoke } from "../lib/sessionRevoke";
+import { useNotificationStore } from "../store/useNotificationStore";
 
 // App-wide default so any raw <Text>/<TextInput> without an explicit
 // fontFamily (i.e. not going through theme.typography/uiTheme tokens) still
@@ -56,7 +59,11 @@ function NavLinker() {
   const modalInitialForm = useUiStore((s) => s.createPostModal.initialForm);
   const closeCreatePostModal = useUiStore((s) => s.closeCreatePostModal);
 
-  const { _hasHydrated, token, expiresAt, roles } = useAuthStore();
+  // Selected fields only: the whole-store hook re-rendered the root on every
+  // auth-store write (OTP loading flags, refresh results, ...).
+  const { _hasHydrated, token, expiresAt, roles } = useAuthStore(
+    useShallow((s) => ({ _hasHydrated: s._hasHydrated, token: s.token, expiresAt: s.expiresAt, roles: s.roles })),
+  );
   const userStoreHydrated = useUserStore((s) => s._hasHydrated);
 
   // Primary auth redirect — waits for both store hydration AND navigator ready
@@ -106,6 +113,17 @@ function NavLinker() {
     }
   }, [_hasHydrated, userStoreHydrated]);
 
+  // A logout that could not reach the server (offline) is persisted; retry it at
+  // launch and on every resume (and on reconnect, see InternetStatusStrip) so the
+  // server session and its push binding do not outlive the local sign-out.
+  useEffect(() => {
+    void flushPendingRevoke();
+    const sub = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") void flushPendingRevoke();
+    });
+    return () => sub.remove();
+  }, []);
+
   // Background session check — runs after redirect, only when token exists
   useEffect(() => {
     if (!_hasHydrated || !token) return;
@@ -135,6 +153,16 @@ function NavLinker() {
     return () => clearTimeout(timer);
   }, [_hasHydrated, token]);
 
+  // The bell's unread dot reads the (non-persisted) notification list, which used
+  // to be filled only after the user opened the notifications screen or a push
+  // arrived. Load it once as soon as a session is ready (fresh login or restore);
+  // the resume handler below keeps it current afterwards.
+  const hasSession = !!token;
+  useEffect(() => {
+    if (!_hasHydrated || !hasSession) return;
+    void useNotificationStore.getState().fetchAll();
+  }, [_hasHydrated, hasSession]);
+
   // App-wide resume refresh: HomeScreen already refetches on its own focus,
   // but that only fires while the Home tab is active. Mounting this at the
   // root instead means an admin approval lands as soon as the app comes back
@@ -148,6 +176,8 @@ function NavLinker() {
       // rotate the refresh token if it is in its final 5 days.
       useAuthStore.getState().ensureFreshToken().catch(() => {});
       useUserStore.getState().refreshCurrentUser().catch(() => {});
+      // Refresh the bell dot (notifications that arrived while backgrounded).
+      void useNotificationStore.getState().fetchAll();
     });
     return () => sub.remove();
   }, [_hasHydrated, token]);
@@ -155,7 +185,7 @@ function NavLinker() {
   return (
     <NavigationThemeProvider value={navFromTheme(t)}>
       <GestureHandlerRootView style={styles.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+        <StatusBar barStyle="dark-content" />
         <SafeAreaProvider>
           <ToastProvider>
           <SessionWatcher />

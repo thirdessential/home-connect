@@ -2,8 +2,7 @@
 // src/routes/event.routes.js). Mirrors the pattern already used by
 // useBusinessRegistrationStore. No mock data — every call hits the real API.
 
-import { API_BASE, Delete, Get, Patch, Post, Put } from "@/lib/httpMethods";
-import { getToken } from "@/lib/tokenManager";
+import { Delete, Get, Patch, Post, Put } from "@/lib/httpMethods";
 import { useFeedsStore } from "@/store/useFeedsStore";
 import { useSocietyStore } from "@/store/useSocietyStore";
 import {
@@ -20,29 +19,19 @@ import { create } from "zustand";
 
 type EventImageFile = { uri: string; name: string; type: string }[];
 
+// Goes through the shared request wrapper (bearer + 401 refresh-and-retry +
+// friendly offline/timeout errors) with a 60s abort, instead of a bare fetch
+// that could hang forever and never recovered an expired token.
 async function createEventMultipart(
   payload: CreateEventPayload,
   image: EventImageFile,
 ): Promise<{ event: EventDetail }> {
-  const token = getToken();
   const form = new FormData();
   Object.entries(payload).forEach(([k, v]) => {
     if (v !== undefined && v !== null) form.append(k, String(v));
   });
   image.forEach((f) => form.append("eventimage", { uri: f.uri, name: f.name, type: f.type } as any));
-  const r = await fetch(`${API_BASE}/api/events`, {
-    method: "POST",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: form,
-  });
-  const json: any = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const err: any = new Error(json?.error || `HTTP ${r.status}`);
-    err.status = r.status;
-    err.body = json;
-    throw err;
-  }
-  return json;
+  return Post<{ event: EventDetail }>("/api/events", form, { timeoutMs: 60000 });
 }
 
 type State = {
@@ -149,9 +138,11 @@ export const useEventStore = create<State & Actions>((set) => ({
       const res = await createEventMultipart(payload, image);
       set({ currentEvent: res.event });
 
+      // Refresh the feed in the background: the event already exists, so the
+      // create flow must not wait on (or fail because of) a full feed refetch.
       const selectedSocietyId = useSocietyStore.getState().selectedSociety?._id;
       if (selectedSocietyId) {
-        await useFeedsStore.getState().fetchFeedsBySociety(selectedSocietyId, true);
+        void useFeedsStore.getState().fetchFeedsBySociety(selectedSocietyId, true).catch(() => {});
       }
 
       return res.event;

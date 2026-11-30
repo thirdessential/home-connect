@@ -17,7 +17,7 @@ const Label = memo(function Label({ children, required, style }: Props) {
     <Text
       style={[
         t.typography.label,
-        { color: t.colors.text, marginBottom: t.spacing.xs, fontFamily: manropeFamily(t.typography.label.fontWeight) },
+        { color: t.colors.text, marginBottom: t.spacing.xs, fontFamily: manropeFamily() },
         style,
       ]}
     >

@@ -1,3 +1,4 @@
+import { mergeReview } from "@/lib/businessProfile";
 import { Get, Patch, Post, Put } from "@/lib/httpMethods";
 import { BusinessCatalogue, Product, ProductStore, ReportItem } from "@/types/business.type";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -299,7 +300,20 @@ export const useProductStore = create<ProductStore>()(
                         // Call updateProduct to sync with backend
                         // await get().updateProduct(businessUpdate, businessId);
 
-                        return response.review;
+                        // Refresh from the POST response: the listing endpoints do not return the review
+                        // list, so the new review + backend rating are merged into the store here.
+                        const review = response.review;
+                        const patch = (p: Product): Product =>
+                            p._id === businessId
+                                ? { ...p, avgRating: response.avgRating ?? p.avgRating, reviewCount: response.totalReviews ?? p.reviewCount }
+                                : p;
+                        const { businessReviews, productList, product } = get();
+                        set({
+                            businessReviews: review ? { ...businessReviews, [businessId]: mergeReview(businessReviews[businessId], review) } : businessReviews,
+                            productList: productList ? productList.map(patch) : productList,
+                            product: product ? patch(product) : product,
+                        });
+                        return review;
                     } else {
                         // Remove optimistic review if API fails
                         // const updatedReviews = get().businessReviews[businessId] || [];

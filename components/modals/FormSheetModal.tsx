@@ -111,6 +111,8 @@ export default function FormSheetModal({
 
       <TouchableOpacity
         onPress={onClose}
+        // The icon is 24px; the slop brings the touch target to >= 44px without changing layout.
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         accessibilityRole="button"
         accessibilityLabel="Close"
       >

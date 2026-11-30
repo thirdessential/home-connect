@@ -34,6 +34,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useShallow } from "zustand/react/shallow";
 import { manropeFamily } from "@/theme/fonts";
 import { effectivePhase, isPhaseInteractive, phaseUi } from "@/lib/eventPhase";
 import { detailsFooterState, isEventFullError, joinRequestBadge, joinRequestErrorMessage, joinRequestRejectedMessage, phaseBlockedReason, registrationUi } from "@/lib/eventRegistration";
@@ -152,10 +153,23 @@ export default function EventDetailsScreen() {
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
+  // Selected fields only: the whole-store hook re-rendered this screen on every
+  // event-store write (comments, dashboard, saving flag, ...).
   const {
     getEvent, joinEvent, requestToJoin, cancelParticipant, getParticipants, participants, loading,
     toggleLike,
-  } = useEventStore();
+  } = useEventStore(
+    useShallow((s) => ({
+      getEvent: s.getEvent,
+      joinEvent: s.joinEvent,
+      requestToJoin: s.requestToJoin,
+      cancelParticipant: s.cancelParticipant,
+      getParticipants: s.getParticipants,
+      participants: s.participants,
+      loading: s.loading,
+      toggleLike: s.toggleLike,
+    })),
+  );
   // The store keeps the last opened event; never render it for a different id
   // (was the source of the Sports -> Fitness flash).
   const currentEvent = useEventStore((s) =>

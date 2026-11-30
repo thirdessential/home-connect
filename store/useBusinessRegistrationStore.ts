@@ -2,8 +2,7 @@
 // (see useAuthStore / useSocietyStore). All calls hit the REAL backend defined
 // in home-connect-server/BUSINESS_API_DOCUMENTATION.txt. No mock data.
 
-import { API_BASE, Delete, Get, Post, Put } from "@/lib/httpMethods";
-import { getToken } from "@/lib/tokenManager";
+import { Delete, Get, Post, Put } from "@/lib/httpMethods";
 import {
   BusinessCategory,
   BusinessRegistration,
@@ -22,13 +21,13 @@ type UploadFile = { uri: string; name: string; type: string };
 
 type BusinessResponse = { business: BusinessRegistration };
 
-// multipart/form-data upload — the HTTP client must set the boundary itself,
-// so we call fetch directly (NOT httpMethods JSON helpers) and only attach auth.
+// multipart/form-data upload — sent through the shared request wrapper, which
+// leaves Content-Type to fetch (so the multipart boundary is set correctly) and
+// adds auth, 401 refresh-and-retry, friendly offline/timeout errors and a 60s abort.
 async function uploadMultipart<T>(
   path: string,
   parts: { field: string; files: UploadFile[] },
 ): Promise<T> {
-  const token = getToken();
   const form = new FormData();
   parts.files.forEach((f) => {
     // React Native FormData file shape
@@ -38,19 +37,7 @@ async function uploadMultipart<T>(
       type: f.type,
     } as any);
   });
-  const r = await fetch(`${API_BASE}${path}`, {
-    method: "POST",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: form,
-  });
-  const json: any = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const err: any = new Error(json?.error || json?.message || `HTTP ${r.status}`);
-    err.status = r.status;
-    err.body = json;
-    throw err;
-  }
-  return json as T;
+  return Post<T>(path, form, { timeoutMs: 60000 });
 }
 
 function mimeFromName(name: string): string {

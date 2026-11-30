@@ -118,6 +118,8 @@ export interface Product {
     category?: string;
     categoryId?: string[];
     avgRating?: number;
+    /** Total ratings; set from the review POST response (the listing APIs do not return it). */
+    reviewCount?: number;
     itemType?: string;
     rating?: string;
     report?: ReportItem[];
@@ -335,7 +337,7 @@ export interface WholesaleDealStore {
     getAllDealsBySocietyId: (societyId: string) => Promise<void>;
     getDealsByUserId: (userId: string) => Promise<void>;
     updateDeal: (deal: Partial<WholesaleDeal>, dealId: string) => Promise<void>;
-    removeDeal: (dealId: string) => Promise<void>;
+    removeDeal: (dealId: string, opts?: { optimistic?: boolean }) => Promise<boolean>;
     getDealById: (dealId: string) => Promise<void>;
     reportDeal: (dealId: string, userId: string, reason: string) => Promise<void>;
     updateExpiredDeals: (societyId: string) => Promise<void>;

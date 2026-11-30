@@ -226,3 +226,22 @@ export function isUserWithPhoto(value: any): value is { profilePhotoUrl: string;
 export function isUserObject(value: any): value is { fullName?: string; phone?: string;[key: string]: any } {
     return value && typeof value === "object";
 }
+
+/**
+ * Copies text to the clipboard. RN core still ships Clipboard (deprecated); if it is unavailable
+ * we fall back to the native share sheet, which offers "Copy". Resolves true only on a real copy.
+ */
+export async function copyText(text: string): Promise<boolean> {
+    try {
+        const { Clipboard } = require("react-native");
+        Clipboard.setString(text);
+        return true;
+    } catch {
+        try {
+            await Share.share({ message: text });
+        } catch {
+            /* dismissed */
+        }
+        return false;
+    }
+}

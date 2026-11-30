@@ -26,10 +26,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const HEADER_HEIGHT = 200;
 const AVATAR_SIZE = 100;
@@ -488,7 +485,7 @@ export default function UserBusinessScreen() {
   // Show skeleton while loading
   if (!isDataReady) {
     return (
-      <SafeAreaProvider>
+      <View style={{ flex: 1 }}>
         <View
           style={[
             styles.container,
@@ -500,12 +497,12 @@ export default function UserBusinessScreen() {
         >
           {ProfileSkeleton}
         </View>
-      </SafeAreaProvider>
+      </View>
     );
   }
 
   return (
-    <SafeAreaProvider>
+    <View style={{ flex: 1 }}>
       <View
         style={[
           styles.container,
@@ -553,7 +550,7 @@ export default function UserBusinessScreen() {
           </TouchableOpacity>
         </View>
       </FormSheetModal>
-    </SafeAreaProvider>
+    </View>
   );
 }
 

@@ -1,4 +1,5 @@
 import { COMMON_CONSTANTS } from "@/assets/constants/common.constant";
+import { useToast } from "@/components/common/Toast";
 import { verificationStatus } from "@/assets/enums/common.enum";
 import { usePermissions } from "@/hooks/usePermissions";
 import EventPhaseBadge from "@/components/event/EventPhaseBadge";
@@ -72,6 +73,7 @@ function ProductCard({ productDetails, style, type, loading = false, onDelete, r
   const isGuest = hasRole(UserRole.GUEST);
   const currentUser = useUserStore((state) => state.user);
   const removeDeal = useWholesaleDealStore((state) => state.removeDeal);
+  const { showToast } = useToast();
   const unverifiedUser =
     !isGuest &&
     !hasRole(UserRole.ADMIN) &&
@@ -155,19 +157,26 @@ function ProductCard({ productDetails, style, type, loading = false, onDelete, r
 
   const handleRemovePost = useCallback(() => setConfirmDeleteVisible(true), []);
 
+  // The real DELETE runs here, behind the confirmation modal's loading state. The modal only
+  // shows "Deleted!" when this resolves; a failure throws, so the modal stays open, the item is
+  // kept (non-optimistic removal: lists change only after the server confirms) and the error shown.
   const handleConfirmDelete = useCallback(async () => {
     if (!productDetails?._id) {
       throw new Error("Product ID is missing");
     }
-    // Simulate API call delay so the confirmation modal's loading state is visible.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }, [productDetails?._id]);
-
-  const handleSuccessShown = useCallback(() => {
-    if (productDetails?._id && !isEvent) {
-      removeDeal(productDetails._id);
+    if (isEvent) {
+      // Events are cancelled/removed from their own flow, never by this deal delete.
+      const message = "Events can't be deleted from here. Open the event to cancel it.";
+      showToast(message, "info");
+      throw new Error(message);
     }
-  }, [productDetails?._id, isEvent, removeDeal]);
+    const ok = await removeDeal(productDetails._id, { optimistic: false });
+    if (!ok) {
+      const message = useWholesaleDealStore.getState().error || "Failed to delete. Please try again.";
+      showToast(message, "error");
+      throw new Error(message);
+    }
+  }, [productDetails?._id, isEvent, removeDeal, showToast]);
 
   const handleReportProduct = useCallback(() => {
     setReportType(isEvent ? "event" : "deal");
@@ -690,7 +699,6 @@ function ProductCard({ productDetails, style, type, loading = false, onDelete, r
         visible={confirmDeleteVisible}
         onClose={() => setConfirmDeleteVisible(false)}
         onConfirm={handleConfirmDelete}
-        onSuccessShown={handleSuccessShown}
         title="Delete Post?"
         message="Are you sure you want to delete this post? This action cannot be undone."
         confirmText="Delete"
