@@ -1,9 +1,5 @@
-import {
-  DAILYHELP_CAT_MOCK,
-  DAY_PRESETS,
-  SERVICE_TYPE_OPTIONS,
-  SERVICES_CAT_MOCK,
-} from "@/assets/mocks/category";
+import { DAY_PRESETS } from "@/assets/mocks/category";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useImageUpload } from "@/lib/cloudinary";
 import type {
   DailyHelper,
@@ -43,6 +39,8 @@ interface ServiceFormProps {
 }
 
 export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFormProps) {
+  // Service types and their categories come from the backend (MySQL), never from a hardcoded list.
+  const { serviceTypes, categoriesFor } = useServiceCategories();
   const [step, setStep] = useState<number>(0);
   const [selectedDayPreset, setSelectedDayPreset] = useState<
     string | undefined
@@ -307,7 +305,7 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
           />
           <Select
             label="Choose a Service*"
-            options={SERVICE_TYPE_OPTIONS as any}
+            options={serviceTypes as any}
             selectedId={form.serviceType}
             onChange={(val) => {
               // Reset category when service type changes
@@ -339,11 +337,7 @@ export default function ServiceForm({ onSubmit, showStepper = true }: ServiceFor
           {form.serviceType && (
             <Select
               label="Select Category*"
-              options={
-                (form.serviceType === "daily-help"
-                  ? DAILYHELP_CAT_MOCK
-                  : SERVICES_CAT_MOCK) as any
-              }
+              options={categoriesFor(form.serviceType) as any}
               selectedId={form.categoryId}
               onChange={(val) => {
                 setForm((f) => ({ ...f, categoryId: val }));

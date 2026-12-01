@@ -179,13 +179,13 @@ const GlobalBottomNavigation = memo(function GlobalBottomNavigation({
           paddingHorizontal: 8,
           borderRadius: 999,
           backgroundColor: t.colors.surface,
-          // Soft shadow mostly along the TOP edge (negative y offset) so the pill blends into the
-          // content scrolling behind it; no extra container is added above the pill.
-          shadowColor: "#000000",
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: t.isDark ? 0.5 : 0.1,
-          shadowRadius: 14,
-          elevation: 8,
+          // Soft, even shadow (reference design) — kept faint and low on Android too so the pill
+          // doesn't get a heavy drop shadow; no extra container is added above the pill.
+          shadowColor: t.isDark ? "#000000" : "#0F172A",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: t.isDark ? 0.4 : 0.08,
+          shadowRadius: 12,
+          elevation: 3,
         }}
       >
         {[left, right].map((item) => (

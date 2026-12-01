@@ -7,6 +7,7 @@ import * as Haptics from "expo-haptics";
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ExpandableText from "./ExpandableText";
 import FeedActions from "./FeedActions";
+import FeedCard from "./FeedCard";
 import FeedCardHeader from "./FeedCardHeader";
 
 type Props = {
@@ -43,7 +44,21 @@ function PollFeedCard({ item, onLike, onComment, onVote, onMore }: Props) {
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: t.colors.surface }]}>
+    <FeedCard
+      footer={
+        item.canInteract !== false ? (
+          <FeedActions
+            likeCount={item.likeCount}
+            isLiked={item.isLiked}
+            commentCount={item.commentCount}
+            shareTitle={item.title}
+            shareUrl={buildShareUrl("poll", item.id, item.title)}
+            onLike={onLike}
+            onComment={onComment}
+          />
+        ) : undefined
+      }
+    >
       <FeedCardHeader
         author={item.author}
         meta={item.meta}
@@ -143,32 +158,13 @@ function PollFeedCard({ item, onLike, onComment, onVote, onMore }: Props) {
         </Text>
       </View>
 
-      {item.canInteract !== false && (
-        <FeedActions
-          likeCount={item.likeCount}
-          isLiked={item.isLiked}
-          commentCount={item.commentCount}
-          shareTitle={item.title}
-          shareUrl={buildShareUrl("poll", item.id, item.title)}
-          onLike={onLike}
-          onComment={onComment}
-        />
-      )}
-    </View>
+    </FeedCard>
   );
 }
 
 export default memo(PollFeedCard);
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 15,
-    gap: 16,
-    borderWidth: 1,
-    borderColor: "#00000010"
-  },
   block: { gap: 12 },
   question: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 22 },
   options: { gap: 8 },

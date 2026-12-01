@@ -1,8 +1,10 @@
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import {
+  Animated,
   Modal,
+  PanResponder,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +14,7 @@ import {
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
+  useWindowDimensions,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -39,7 +42,50 @@ export type FormSheetModalProps = {
   compactHeader?: boolean;
   /** Sheet fills almost the whole screen (e.g. comments) instead of max 80%. */
   fullHeight?: boolean;
+  /** Opt-in: shows a drag handle and lets the user swipe the sheet down to dismiss it. */
+  showHandle?: boolean;
 };
+
+type PanHandlers = ReturnType<typeof PanResponder.create>["panHandlers"];
+
+/** Sheet container that follows a downward drag on its handle/header zone and
+ * dismisses past a threshold. Rendered inside the Modal, so it remounts (and
+ * the offset resets) every time the sheet opens. */
+function SwipeDismissPanel({
+  onClose,
+  style,
+  children,
+}: {
+  onClose: () => void;
+  style: StyleProp<ViewStyle>;
+  children: (panHandlers: PanHandlers) => ReactNode;
+}) {
+  const [translateY] = useState(() => new Animated.Value(0));
+  const { height } = useWindowDimensions();
+
+  const panResponder = useMemo(() => {
+    const snapBack = () =>
+      Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => translateY.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > 100 || g.vy > 0.8) {
+          Animated.timing(translateY, { toValue: height, duration: 180, useNativeDriver: true }).start(onClose);
+        } else {
+          snapBack();
+        }
+      },
+      onPanResponderTerminate: snapBack,
+    });
+  }, [translateY, height, onClose]);
+
+  return (
+    <Animated.View style={[style, { transform: [{ translateY }] }]}>
+      {children(panResponder.panHandlers)}
+    </Animated.View>
+  );
+}
 
 export default function FormSheetModal({
   visible,
@@ -53,6 +99,7 @@ export default function FormSheetModal({
   dismissOnBackdrop = true,
   compactHeader = false,
   fullHeight = false,
+  showHandle = false,
 }: FormSheetModalProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -135,6 +182,35 @@ export default function FormSheetModal({
     <View style={[fullHeight && { flex: 1 }, contentContainerStyle]}>{children}</View>
   );
 
+  const containerStyle = [
+    styles.modalContainer,
+    {
+      backgroundColor: t.colors.surface,
+      // Keyboard open: the sheet already sits above it, so the nav-bar/home-indicator
+      // inset would only waste space between the input and the keyboard.
+      paddingBottom: keyboardOpen ? 8 : insets.bottom + 16,
+      ...(fullHeight ? { height: "92%" as const, paddingTop: 16 } : { maxHeight: "80%" as const }),
+      ...(showHandle ? { paddingTop: 8 } : null),
+    },
+  ];
+
+  const sheetContent = (panHandlers?: PanHandlers) => (
+    <>
+      {showHandle ? (
+        <View {...panHandlers}>
+          <View style={styles.handleZone}>
+            <View style={[styles.handle, { backgroundColor: t.colors.textSecondary }]} />
+          </View>
+          {Header}
+        </View>
+      ) : (
+        Header
+      )}
+      {Body}
+      {footer ? <View style={styles.footerContainer}>{footer}</View> : null}
+    </>
+  );
+
   return (
     <Modal
       transparent
@@ -155,26 +231,13 @@ export default function FormSheetModal({
               activeOpacity={1}
               onPress={dismissOnBackdrop ? onClose : undefined}
             />
-            <View
-              style={[
-                styles.modalContainer,
-                {
-                  backgroundColor: t.colors.surface,
-                  // Keyboard open: the sheet already sits above it, so the nav-bar/home-indicator
-                  // inset would only waste space between the input and the keyboard.
-                  paddingBottom: keyboardOpen ? 8 : insets.bottom + 16,
-                  ...(fullHeight
-                    ? { height: "92%", paddingTop: 16 }
-                    : { maxHeight: "80%" }),
-                },
-              ]}
-            >
-              {Header}
-              {Body}
-              {footer ? (
-                <View style={styles.footerContainer}>{footer}</View>
-              ) : null}
-            </View>
+            {showHandle ? (
+              <SwipeDismissPanel onClose={onClose} style={containerStyle}>
+                {sheetContent}
+              </SwipeDismissPanel>
+            ) : (
+              <View style={containerStyle}>{sheetContent()}</View>
+            )}
           </View>
         {/* </TouchableWithoutFeedback> */}
       </KeyboardAvoidingView>
@@ -202,6 +265,8 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     width: "100%",
   },
+  handleZone: { alignItems: "center", paddingTop: 4, paddingBottom: 10 },
+  handle: { width: 40, height: 4, borderRadius: 2, opacity: 0.35 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",

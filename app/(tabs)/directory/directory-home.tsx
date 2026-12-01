@@ -2,7 +2,10 @@ import { useBottomNavInset } from "@/hooks/useBottomNavInset";
 import { verificationStatus } from "@/assets/enums/common.enum";
 import ServiceProviderCarousel from "@/components/directory/ServiceProviderCarousel";
 import SocietyCard from "@/components/directory/SocietyCard";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
+import { useVerificationGate } from "@/hooks/useVerificationGate";
 import { getVerificationStatus } from "@/lib/adminHelper";
+import { logoImage } from "@/lib/businessProfile";
 import { buildImageUrl } from "@/lib/imageUtils";
 import { useProductStore } from "@/store/useBusinessStore";
 import { useDailyHelperStore } from "@/store/useDailyHelper";
@@ -25,6 +28,8 @@ export default function DirectoryHome() {
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { requiresVerification } = useVerificationGate();
+  const { categoryName } = useServiceCategories();
   const navInset = useBottomNavInset();
 
   // Use a selector to only subscribe to productList changes and avoid unnecessary re-renders
@@ -98,7 +103,9 @@ export default function DirectoryHome() {
         name: business.title || business.name || "Business",
         rating: parseFloat(business.rating) || 4.5,
         reviewCount: business.reviewCount || 0,
-        imageUrl: buildImageUrl(business.images?.[0] || business.imageUrl),
+        // The business LOGO (not a gallery photo). No/failed logo -> the card's CircularImage shows the
+        // name initials (it is given `name`), same as every other Directory card.
+        imageUrl: buildImageUrl(logoImage(business) ?? undefined),
         productType: "business",
       }),
     );
@@ -117,7 +124,7 @@ export default function DirectoryHome() {
       const mapped: ServiceProvider = {
         id: service._id || service.id,
         name: service.title || service.name || "Service",
-        category: service.categoryId || "Service",
+        category: categoryName(service.serviceType, service.categoryId) ?? service.categoryId ?? "Service",
         rating: parseFloat(service.averageRating) || 4.5,
         reviewCount: service.reviews?.length || 0,
         productType:
@@ -133,7 +140,7 @@ export default function DirectoryHome() {
       }
     });
     return { dailyHelpData, professionalServicesData };
-  }, [serviceList]);
+  }, [serviceList, categoryName]);
 
   // View all handlers for each category
   const handleViewAllBusinesses = useCallback(() => {
@@ -221,7 +228,9 @@ export default function DirectoryHome() {
             <ServiceProviderCarousel
               title="Local Businesses"
               data={mappedBusinessData.slice(0, 5)}
-              onViewAll={handleViewAllBusinesses}
+              // View All is for verified users only (same rule as the card taps / Join / Create); guests and
+              // unverified users don't get the button at all.
+              onViewAll={requiresVerification ? undefined : handleViewAllBusinesses}
             />
           </>
         )}

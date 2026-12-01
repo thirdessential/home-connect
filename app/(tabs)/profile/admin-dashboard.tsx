@@ -40,6 +40,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // navigation). Everything stays scoped to the selected society.
 type DashboardView = "pending" | "business";
 
+/** Society a Super Admin lands on by default; looked up by name in the society list the API returns. */
+const DEFAULT_SUPER_ADMIN_SOCIETY = "the hyde park, noida";
+const normalizeSocietyName = (name?: string) => (name ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+
 export default function AdminDashboard() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -141,9 +145,11 @@ export default function AdminDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // mount only
 
-  // Super admin: fetch the society list, and if there's exactly one society,
-  // auto-select it (same fetch as handleSelectSociety) instead of forcing a
-  // single-option selector. Refs guard against re-fetching/re-selecting on
+  // Super admin: fetch the society list, then pre-select a society (same fetch as
+  // handleSelectSociety): the only one if there is exactly one, otherwise the real
+  // "The Hyde Park, Noida" record from that list (matched by name — no hardcoded id).
+  // Only runs for a Super Admin with nothing selected, so the selector still changes it
+  // freely and other roles are untouched. Refs guard against re-fetching/re-selecting on
   // re-renders (e.g. once `societies` resolves and re-triggers the effect).
   const hasFetchedSocietiesRef = useRef(false);
   const autoSelectedSingleSocietyRef = useRef(false);
@@ -156,14 +162,18 @@ export default function AdminDashboard() {
       }
       return;
     }
-    if (societies.length !== 1 || autoSelectedSingleSocietyRef.current) return;
+    if (autoSelectedSingleSocietyRef.current) return;
+    const defaultSociety =
+      societies.length === 1
+        ? societies[0]
+        : societies.find((s) => normalizeSocietyName(s.name) === DEFAULT_SUPER_ADMIN_SOCIETY);
+    if (!defaultSociety) return;
     autoSelectedSingleSocietyRef.current = true;
-    const onlySociety = societies[0];
-    setAdminSociety(onlySociety);
+    setAdminSociety(defaultSociety);
     setIsFetchingSocietyData(true);
     Promise.allSettled([
-      getAllPendingContent(onlySociety._id),
-      getAllApprovedContent(onlySociety._id),
+      getAllPendingContent(defaultSociety._id),
+      getAllApprovedContent(defaultSociety._id),
     ]).finally(() => setIsFetchingSocietyData(false));
   }, [isSuperAdmin, adminSociety, societies]);
 

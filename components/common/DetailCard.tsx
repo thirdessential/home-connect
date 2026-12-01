@@ -278,7 +278,7 @@ const DetailCard = memo(
           {attachments.length > 0 ? (
             <View style={styles.attachmentsRow}>
               <Text style={[t.typography.small, styles.attachmentsLabel]}>Attachments</Text>
-              <Image source={{ uri: attachments[0] }} style={styles.docThumbSm} />
+              <Image source={{ uri: attachments[0] }} resizeMethod="resize" style={styles.docThumbSm} />
               {attachments.length > 1 ? (
                 <View style={styles.attachmentMoreThumb}>
                   <Text style={styles.attachmentMoreText}>+{attachments.length - 1}</Text>

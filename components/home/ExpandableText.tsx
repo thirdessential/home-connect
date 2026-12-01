@@ -26,7 +26,8 @@ function ExpandableText({ text, textStyle, linkColor, numberOfLines = 2 }: Props
         {text}
       </Text>
       <Text style={textStyle} numberOfLines={expanded ? undefined : numberOfLines}>
-        <LinkText text={text} linkColor={linkColor} />
+        {/* Underline only when not clamped: an underline span on truncated text crashes RN Android (see LinkText). */}
+        <LinkText text={text} linkColor={linkColor} underline={expanded} />
       </Text>
       {truncated && (
         <TouchableOpacity onPress={() => setExpanded((v) => !v)} hitSlop={6}>

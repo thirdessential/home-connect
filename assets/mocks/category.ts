@@ -49,27 +49,8 @@ export const BUSINESS_CAT_MOCK: BusinessCategory[] = [
   { id: "others", name: "Others" },
 ];
 
-export const SERVICE_TYPE_OPTIONS: BusinessCategory[] = [
-  { id: "daily-help", name: "Daily Help" },
-  { id: "professional-services", name: "Professional Services" },
-];
-
-export const DAILYHELP_CAT_MOCK: BusinessCategory[] = [
-  { id: "maid", name: "Maids" },
-  { id: "cook", name: "Cooks" },
-  { id: "tutoring", name: "Tutors" },
-  { id: "fitness", name: "Fitness Trainers" },
-  { id: "driver", name: "Drivers" },
-  { id: "car-cleaner", name: "Car Cleaners" },
-];
-
-export const SERVICES_CAT_MOCK: BusinessCategory[] = [
-  { id: "doctors", name: "Doctors" },
-  { id: "electricians", name: "Electricians" },
-  { id: "tutoring", name: "Tutors" },
-  { id: "lawyers", name: "Lawyers" },
-];
-
+// Service types and their categories (Daily Help & Home Services / Professional Services) are NOT listed here:
+// they come from the backend (GET /api/daily-service/categories, see hooks/useServiceCategories).
 export const UNIT_OPTIONS: BusinessCategory[] = [
   { id: "kg", name: "Kilograms (kg)" },
   { id: "g", name: "Grams (g)" },

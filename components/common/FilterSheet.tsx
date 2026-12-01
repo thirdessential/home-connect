@@ -1,5 +1,6 @@
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import React from "react";
 import {
   Modal,
@@ -32,6 +33,7 @@ type Props = {
  * mobile, matching the reference design's two layouts for one component. */
 export default function FilterSheet({ visible, title, fields, onApply, onClear, onClose }: Props) {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const centered = width >= 700;
 
@@ -57,6 +59,8 @@ export default function FilterSheet({ visible, title, fields, onApply, onClear, 
             borderTopLeftRadius: t.radii.large,
             borderTopRightRadius: t.radii.large,
             padding: 20,
+            // Bottom sheet only: keep its last row clear of the system navigation bar / gesture area.
+            paddingBottom: centered ? 20 : 20 + insets.bottom,
             maxHeight: "85%",
           }}
         >

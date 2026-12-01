@@ -270,7 +270,7 @@ function HomeScreen() {
   // Everything above the feed: status banners, filter chips, deals carousel.
   const listHeader = useMemo(
     () => (
-      <View>
+      <View style={{ paddingHorizontal: 5 }}>
         {rejectedUser && (
           <InfoBanner
             title="Request Rejected"
@@ -390,7 +390,8 @@ function HomeScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.surface }}>
+    // Very light slate behind the white feed cards (reference design); dark mode keeps the page bg.
+    <View style={{ flex: 1, backgroundColor: t.isDark ? t.colors.background : FEED_BG_LIGHT }}>
       <FeedList
         items={visibleFeeds}
         actions={homeActions}
@@ -455,6 +456,9 @@ function HomeScreen() {
 }
 
 export default memo(HomeScreen);
+
+/** Slate-50 — the Home feed page colour in the reference design. */
+const FEED_BG_LIGHT = "#F8FAFC";
 
 const styles = StyleSheet.create({
   fabWr:{

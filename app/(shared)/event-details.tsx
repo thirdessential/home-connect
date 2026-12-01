@@ -4,6 +4,8 @@ import UserAvatar from "@/components/UI/UserAvatar";
 import Heading from "@/components/UI/Heading";
 import SuccessModal from "@/components/UI/SuccessModal";
 import { useToast } from "@/components/common/Toast";
+import VerificationGateModal from "@/components/common/VerificationGateModal";
+import { useVerificationGate } from "@/hooks/useVerificationGate";
 import ReportModal from "@/components/modals/ReportModal";
 import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { ReportIssueModal } from "@/components/event/OrganizerLifecycleModals";
@@ -176,6 +178,7 @@ export default function EventDetailsScreen() {
     String(s.currentEvent?.id) === String(eventId) ? s.currentEvent : null,
   );
   const currentUserId = useUserStore((s) => s.user?._id);
+  const { requireVerified, gate, closeGate } = useVerificationGate();
   const { width: winWidth } = useWindowDimensions();
   const [heroIndex, setHeroIndex] = useState(0);
   const [reportVisible, setReportVisible] = useState(false);
@@ -299,6 +302,8 @@ export default function EventDetailsScreen() {
   };
 
   const openJoinedUsers = () => {
+    // Guests / unverified users get the shared verification popup; the participants API refuses them too.
+    if (!requireVerified("action")) return;
     if (eventId)
       getParticipants(eventId).catch((e: any) =>
         showToast(e?.message ?? "Failed to load participants", "error"),
@@ -799,6 +804,8 @@ export default function EventDetailsScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+
+      <VerificationGateModal visible={gate.visible} mode={gate.mode} onClose={closeGate} />
 
       <SuccessModal
         visible={joinedSuccess}

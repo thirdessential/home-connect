@@ -43,6 +43,8 @@ interface Props {
   restricted: boolean;
   rateDisabled: boolean;
   onRate: () => void;
+  /** The viewer already rated this business: the Rate buttons read "Edit". */
+  hasReview?: boolean;
   onOpenViewer: (index: number) => void;
 }
 
@@ -233,7 +235,7 @@ const MapPreview = memo(function MapPreview({ label, onPress, disabled }: { labe
 // Screen body
 // ---------------------------------------------------------------------------
 
-export default function BusinessProfileView({ business, reviews, restricted, rateDisabled, onRate, onOpenViewer }: Props) {
+export default function BusinessProfileView({ business, reviews, restricted, rateDisabled, onRate, hasReview = false, onOpenViewer }: Props) {
   const t = useTheme();
   const { showToast } = useToast();
   const [showAllReviews, setShowAllReviews] = useState(false);
@@ -319,7 +321,7 @@ export default function BusinessProfileView({ business, reviews, restricted, rat
               style={[s.rateBtn, { backgroundColor: t.colors.surfaceAlt, opacity: rateDisabled ? 0.45 : 1 }]}
             >
               <Ionicons name="star-outline" size={15} color={t.colors.brandDark} />
-              <Text style={[s.rateBtnText, { color: t.colors.textPrimary }]}>Rate</Text>
+              <Text style={[s.rateBtnText, { color: t.colors.textPrimary }]}>{hasReview ? "Edit" : "Rate"}</Text>
             </Pressable>
           </View>
         </View>
@@ -500,23 +502,19 @@ export default function BusinessProfileView({ business, reviews, restricted, rat
               style={[s.rateCta, { backgroundColor: t.colors.brandDark, opacity: rateDisabled ? 0.45 : 1 }]}
             >
               <Ionicons name="star" size={14} color="#fff" />
-              <Text style={s.rateCtaText}>Rate Business</Text>
+              <Text style={s.rateCtaText}>{hasReview ? "Edit Review" : "Rate Business"}</Text>
             </Pressable>
           }
         >
+          {/* No ratings yet: the average/distribution panel is hidden (no "Not Available" placeholder). */}
+          {rating.available ? (
           <View style={[s.summary, { backgroundColor: t.colors.surfaceAlt, borderColor: t.colors.border }]}>
             <View style={s.avgCol}>
-              {rating.available ? (
-                <>
-                  <Text style={[s.avg, { color: t.colors.textPrimary }]}>{rating.average.toFixed(1)}</Text>
-                  <Stars value={rating.average} size={15} />
-                  <Text style={[s.avgCount, { color: t.colors.textSecondary }]}>
-                    {rating.count} {rating.count === 1 ? "rating" : "ratings"}
-                  </Text>
-                </>
-              ) : (
-                <Text style={[s.avgNA, { color: MUTED }]}>{NOT_AVAILABLE}</Text>
-              )}
+              <Text style={[s.avg, { color: t.colors.textPrimary }]}>{rating.average.toFixed(1)}</Text>
+              <Stars value={rating.average} size={15} />
+              <Text style={[s.avgCount, { color: t.colors.textSecondary }]}>
+                {rating.count} {rating.count === 1 ? "rating" : "ratings"}
+              </Text>
             </View>
             <View style={[s.vr, { backgroundColor: t.colors.border }]} />
             <View style={s.bars}>
@@ -533,6 +531,7 @@ export default function BusinessProfileView({ business, reviews, restricted, rat
               })}
             </View>
           </View>
+          ) : null}
 
           {shownReviews.length === 0 ? (
             <Text style={[s.noReviews, { color: MUTED }]}>No reviews yet</Text>

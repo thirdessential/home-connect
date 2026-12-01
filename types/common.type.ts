@@ -34,7 +34,13 @@ export interface CustomerReviewProps {
 export interface AddReviewModalProps {
     visible: boolean;
     onClose: () => void;
-    onSubmit: (review: Omit<Review, "_id" | "createdAt" | "userName">) => void;
+    /** May return a promise: the modal keeps its Submit button in a loading state until it settles and
+     *  stays open if it resolves `false` (failure). Returning nothing counts as success. */
+    onSubmit: (review: Omit<Review, "_id" | "createdAt" | "userName">) => void | boolean | Promise<void | boolean>;
+    /** Editing the user's existing review: title/button say "Edit"/"Update" and the form is pre-filled. */
+    isEdit?: boolean;
+    initialRating?: number;
+    initialComment?: string;
     businessName?: string;
     businessId?: string;
     userId?: string;

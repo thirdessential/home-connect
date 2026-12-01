@@ -274,10 +274,14 @@ export const useProductStore = create<ProductStore>()(
                     // });
 
                     // Make API call in the background
-                    const response = await Post<{ success: boolean; code: number; review: any; message: string; avgRating: number; totalReviews: number }>(`/api/business/${businessId}/review`, {
-                        userId,
-                        ...reviewData,
-                    });
+                    // Directory businesses are registered `businesses` rows (source "mysql"): they have their own
+                    // review endpoints. The legacy /:id/review targets `business_listings` — a different id space.
+                    const known = get().productList?.find((p) => p._id === businessId) ?? get().product;
+                    const registered = (known as Product | null | undefined)?.source === "mysql";
+                    const response = await Post<{ success: boolean; code: number; review: any; message: string; avgRating: number; totalReviews: number }>(
+                        registered ? `/api/business/registered/${businessId}/review` : `/api/business/${businessId}/review`,
+                        { userId, ...reviewData },
+                    );
 
                     if (response?.success) {
                         // Replace optimistic review with actual review from backend
@@ -330,6 +334,26 @@ export const useProductStore = create<ProductStore>()(
                 } catch (error: any) {
                     set({ error: error?.message || "Failed to add/update review" });
                     return null;
+                }
+            },
+            // Loads the saved ratings of a registered business (so they survive reopening the page) and patches
+            // the exact average / count into the business.
+            fetchBusinessReviews: async (businessId: string) => {
+                try {
+                    const res = await Get<{ success: boolean; reviews?: any[]; avgRating?: number; totalReviews?: number }>(
+                        `/api/business/registered/${businessId}/reviews`,
+                    );
+                    if (!res?.success) return;
+                    const patch = (p: Product): Product =>
+                        p._id === businessId ? { ...p, avgRating: res.avgRating ?? p.avgRating, reviewCount: res.totalReviews ?? p.reviewCount } : p;
+                    const { businessReviews, productList, product } = get();
+                    set({
+                        businessReviews: { ...businessReviews, [businessId]: res.reviews ?? [] },
+                        productList: productList ? productList.map(patch) : productList,
+                        product: product ? patch(product) : product,
+                    });
+                } catch {
+                    // Keep whatever is already shown; the next open retries.
                 }
             },
             reportBusiness: async (businessId: string, userId: string, reason: string) => {

@@ -1,5 +1,5 @@
 import { FORM_CONSTANTS } from "@/assets/constants/form.constant";
-import { DAILYHELP_CAT_MOCK } from "@/assets/mocks/category";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
 import ImagePickerField from "@/components/form/ImagePickerField";
 import ActionButton from "@/components/inputs/ActionButton";
 import TextField from "@/components/inputs/TextField";
@@ -20,6 +20,7 @@ export default function RegisterHelperModal({
   const t = useTheme();
   const { createDailyHelper } = useDailyHelperStore();
   const { selectedSociety } = useSocietyStore();
+  const { categoriesFor } = useServiceCategories();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -151,7 +152,7 @@ export default function RegisterHelperModal({
 
             <SelectField
               label={FORM_CONSTANTS.CATEGORY}
-              options={DAILYHELP_CAT_MOCK}
+              options={categoriesFor("daily-help")}
               selectedId={form.category}
               onChange={(id) => handleInputChange("category", id)}
               placeholder="Choose a category"

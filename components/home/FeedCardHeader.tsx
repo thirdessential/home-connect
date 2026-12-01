@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
   },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 1 },
   meta: { fontSize: 12, letterSpacing: 0.25, lineHeight: 18, fontFamily: "Roboto_400Regular" , flexShrink: 1 },
-  more: { padding: 4, flexShrink: 0 },
+  more: { paddingVertical: 4, flexShrink: 0 },
 });

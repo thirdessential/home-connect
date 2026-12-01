@@ -73,6 +73,9 @@ function TerraceSelectField({
   }, [open]);
 
   // Bottom gap = keyboard (which already covers the nav bar) or the safe-area inset.
+  // NOTE: no `navigationBarTranslucent` on the Modal. It made the sheet draw BEHIND the system navigation bar even
+  // when the host window is not edge-to-edge (insets.bottom is 0 there), so the options sat under the nav bar.
+  // Without it the Modal window stops above the nav bar; where the window IS edge-to-edge the inset below applies.
   const bottomGap = Math.max(kbHeight, insets.bottom);
   const sheetMaxH = Math.min(winH * 0.75, winH - insets.top - bottomGap - 16);
   const visibleOptions = useMemo(() => {
@@ -124,7 +127,6 @@ function TerraceSelectField({
         visible={open}
         animationType="fade"
         statusBarTranslucent
-        navigationBarTranslucent
         onRequestClose={() => setOpen(false)}
       >
         <TouchableOpacity

@@ -249,9 +249,16 @@ export default function ViewModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent statusBarTranslucent onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.5)", justifyContent: "flex-end" }} onPress={onClose}>
+      {/* Backdrop tap-to-dismiss is a sibling behind the sheet (same pattern as FormSheetModal), NOT a Pressable
+          wrapping it: a Pressable parent around the ScrollView made the JS touch responder compete with the
+          native scroll gesture. */}
+      <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.5)", justifyContent: "flex-end" }}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          onPress={onClose}
+          accessibilityLabel="Close details"
+          style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+        />
+        <View
           style={{
             maxHeight: Math.min(winH - Math.max(insets.top, 24) - 16, winH * 0.9),
             backgroundColor: "#FFFFFF",
@@ -437,7 +444,7 @@ export default function ViewModal({
                                 <Ionicons name="document-text-outline" size={32} color="#6B7280" />
                               </View>
                             ) : (
-                              <Image source={{ uri: d.url }} style={{ width: 96, height: 96, borderRadius: 12, backgroundColor: "#F3F4F6" }} />
+                              <Image source={{ uri: d.url }} resizeMethod="resize" style={{ width: 96, height: 96, borderRadius: 12, backgroundColor: "#F3F4F6" }} />
                             )}
                             <Text style={{ marginTop: 6, fontSize: 12, letterSpacing: 0.25, color: "#6B7280", textAlign: "center" }} numberOfLines={2}>
                               {d.label}
@@ -652,10 +659,10 @@ export default function ViewModal({
               </View>
             </View>
           ) : null}
-        </Pressable>
+        </View>
         {viewer ? (
           <View style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center" }}>
-            <Image source={{ uri: viewer }} style={{ width: "100%", height: "80%" }} resizeMode="contain" />
+            <Image source={{ uri: viewer }} resizeMethod="resize" style={{ width: "100%", height: "80%" }} resizeMode="contain" />
             <TouchableOpacity
               onPress={() => setViewer(null)}
               accessibilityLabel="Close preview"
@@ -665,7 +672,7 @@ export default function ViewModal({
             </TouchableOpacity>
           </View>
         ) : null}
-      </Pressable>
+      </View>
     </Modal>
   );
 }

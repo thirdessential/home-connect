@@ -4,19 +4,18 @@ import UserAvatar from "@/components/UI/UserAvatar";
 import { eventCardBadge, eventCardState, eventProgress, type EventCardBadge } from "@/lib/eventCardUi";
 import { useTheme } from "@/theme/theme";
 import { HomeFeedItem } from "@/types/homeFeed.type";
-import { CalendarDays, ChevronRight, CircleCheck, Clock, Heart, Lock, MessageSquare, Navigation, Settings, Share2 } from "lucide-react-native";
+import { CalendarDays, ChevronRight, CircleCheck, Clock, Lock, Navigation, Settings } from "lucide-react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { memo, useCallback, useState } from "react";
-import { Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useToast } from "@/components/common/Toast";
-import { hapticLight } from "@/lib/haptics";
+import { memo, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import FeedActions from "./FeedActions";
+import FeedCard from "./FeedCard";
 import FeedCardHeader from "./FeedCardHeader";
 import { Ionicons } from "@expo/vector-icons";
 
 // Slate-400: the "inactive" icon / progress colour (completed, ongoing, full, closed).
 const MUTED = "#94A3B8";
-const LIKED = "#c1121f";
 
 type Props = {
   item: HomeFeedItem;
@@ -84,7 +83,7 @@ const MoreButton = ({ onPress, onImage }: { onPress: () => void; onImage: boolea
     <TouchableOpacity
       onPress={onPress}
       hitSlop={8}
-      style={[styles.more, onImage && styles.moreOnImage]}
+      style={[styles.more, onImage ? styles.moreOnImage : styles.morePlain]}
       accessibilityRole="button"
       accessibilityLabel="More options"
     >
@@ -104,25 +103,16 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const hasHero = !!item.image && failedUri !== item.image;
   const { show: showProgress, capacity, joined, fillPct, stillNeeded } = eventProgress(item);
+  // The API blanks attendee identities for guests (count only) — then show just the number, no avatars/names.
+  const attendeesIdentified = !!item.attendees?.some((a) => !!a.userId);
   const { cta: reg, kind: ctaKind, active } = eventCardState(item, capacity > 0 ? "Join Event" : "RSVP");
   const badge = eventCardBadge(item);
   // Green only while the event is open and the viewer isn't locked out. Completed, ongoing,
   // cancelled, full and closed events render in muted slate.
   const accent = active ? t.colors.brand : MUTED;
+  // Reference: the progress fill is near-black on inactive (e.g. completed) events.
+  const fillColor = active ? t.colors.brand : t.isDark ? MUTED : "#0F172A";
   const titleColor = t.isDark ? t.colors.textPrimary : "#0F172A";
-  const { showToast } = useToast();
-  const handleShare = useCallback(async () => {
-    hapticLight();
-    try {
-      await Share.share({
-        title: item.title || "HomeConnect",
-        message: [item.title, item.description, buildShareUrl("event", item.mysqlEventId, item.title), "Shared via HomeConnect"].filter(Boolean).join("\n\n"),
-      });
-    } catch {
-      showToast("Couldn't open the share sheet. Please try again.", "error");
-    }
-  }, [item.title, item.description, item.mysqlEventId, showToast]);
-
   const primaryCta = ctaKind === "join";
   const ctaBg = primaryCta ? t.colors.brand : t.colors.surfaceAlt;
   const ctaText = primaryCta ? t.colors.onBrand : ctaKind === "locked" ? t.colors.textSecondary : t.colors.textPrimary;
@@ -131,10 +121,23 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
   const ctaIconColor = primaryCta ? t.colors.onBrand : ctaKind === "joined" && !reg.disabled ? t.colors.brand : t.colors.textSecondary;
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.9}
+    <FeedCard
+      padded={false}
       onPress={onOpen}
-      style={[styles.card, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
+      footer={
+        item.canInteract !== false ? (
+          <FeedActions
+            likeCount={item.likeCount}
+            isLiked={item.isLiked}
+            commentCount={item.commentCount}
+            shareTitle={item.title || "HomeConnect"}
+            shareBody={item.description}
+            shareUrl={buildShareUrl("event", item.mysqlEventId, item.title)}
+            onLike={onLike}
+            onComment={onComment}
+          />
+        ) : undefined
+      }
     >
       {hasHero ? (
         <View style={[styles.hero, { backgroundColor: t.colors.surfaceAlt }]}>
@@ -149,7 +152,8 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
           />
           {/* Subtle bottom scrim — only enough to keep the organizer line readable. */}
           <LinearGradient
-            colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.62)"]}
+            colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.26)", "rgba(0,0,0,0.66)"]}
+            locations={[0, 0.5, 1]}
             style={styles.scrim}
             pointerEvents="none"
           />
@@ -177,7 +181,8 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
         </View>
       )}
 
-      <View style={[styles.body, !hasHero && styles.bodyPlain]}>
+      <View style={styles.body}>
+        <View style={styles.titleBlock}>
         <Text style={[styles.title, { color: titleColor }]} numberOfLines={2}>
           {item.title}
         </Text>
@@ -186,6 +191,7 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
           {!!item.eventDate && <MetaChip icon={CalendarDays} label={item.eventDate} iconColor={accent} />}
           {!!item.eventTime && <MetaChip icon={Clock} label={item.eventTime} iconColor={accent} />}
           {!!item.location && <MetaChip icon={Navigation} label={item.location} iconColor={accent} />}
+        </View>
         </View>
 
         {showProgress && (
@@ -201,14 +207,14 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
               )}
             </View>
             <View style={[styles.track, { backgroundColor: t.colors.surfaceAlt }]}>
-              <View style={[styles.fill, { width: `${fillPct}%`, backgroundColor: accent }]} />
+              <View style={[styles.fill, { width: `${fillPct}%`, backgroundColor: fillColor }]} />
             </View>
           </View>
         )}
 
         {!!item.attendees?.length && (
           <View style={styles.attendeeRow}>
-            <View style={styles.avatarStack}>
+            {attendeesIdentified && <View style={styles.avatarStack}>
               {item.attendees.slice(0, 2).map((a, i) => (
                 <UserAvatar
                   key={a.id}
@@ -219,15 +225,21 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
                   style={[{ borderWidth: 2, borderColor: t.colors.surface }, i > 0 && styles.overlap]}
                 />
               ))}
-            </View>
+            </View>}
             <Text
               style={[styles.attendeeText, { color: t.colors.textSecondary }]}
               numberOfLines={2}
             >
-              {item.attendees.slice(0, 2).map((a) => a.name).join(", ")}
-              {item.attendees.length > 2
-                ? ` and ${(item.joined ?? item.attendees.length) - 2} neighbours are attending.`
-                : " are attending."}
+              {attendeesIdentified ? (
+                <>
+                  {item.attendees.slice(0, 2).map((a) => a.name).join(", ")}
+                  {item.attendees.length > 2
+                    ? ` and ${(item.joined ?? item.attendees.length) - 2} neighbours are attending.`
+                    : " are attending."}
+                </>
+              ) : (
+                `${item.attendees.length} neighbour${item.attendees.length === 1 ? "" : "s"} attending.`
+              )}
             </Text>
             <TouchableOpacity onPress={onSeeAll} hitSlop={6}>
               <Text style={[styles.seeAll, { color: t.colors.brand }]}>See all</Text>
@@ -251,75 +263,24 @@ function EventFeedCard({ item, onLike, onComment, onRsvp, onSeeAll, onMore, onOp
         </TouchableOpacity>
       </View>
 
-      {item.canInteract !== false && (
-        <View style={[styles.footer, { borderTopColor: t.colors.border }]}>
-          <TouchableOpacity
-            style={[styles.action, styles.actionStart]}
-            onPress={onLike}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={`${item.isLiked ? "Unlike" : "Like"}, ${item.likeCount} ${item.likeCount === 1 ? "like" : "likes"}`}
-            accessibilityState={{ selected: item.isLiked }}
-          >
-            <Heart
-              size={20}
-              strokeWidth={1.75}
-              color={item.isLiked ? LIKED : t.colors.textSecondary}
-              fill={item.isLiked ? LIKED : "none"}
-            />
-            <Text style={[styles.actionCount, { color: t.colors.textSecondary }]}>{item.likeCount}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.action, styles.actionCenter]}
-            onPress={onComment}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={`Comments, ${item.commentCount}`}
-          >
-            <MessageSquare size={20} strokeWidth={1.75} color={t.colors.textSecondary} />
-            <Text style={[styles.actionCount, { color: t.colors.textSecondary }]}>{item.commentCount}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.action, styles.actionEnd]}
-            onPress={handleShare}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Share"
-          >
-            <Share2 size={20} strokeWidth={1.75} color={t.colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
-      )}
-    </TouchableOpacity>
+    </FeedCard>
   );
 }
 
 export default memo(EventFeedCard);
 
 const styles = StyleSheet.create({
-  // No overflow:hidden here — it would clip the iOS shadow. The hero clips its own top corners.
-  card: {
-    borderRadius: 16,
-    marginBottom: 15,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowColor: "#0F172A",
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-
   // Cover image: ~1.52 keeps the reference proportions on every width without stretching.
   hero: { width: "100%", aspectRatio: 1.52, borderTopLeftRadius: 15, borderTopRightRadius: 15, overflow: "hidden" },
   heroImage: { ...StyleSheet.absoluteFill },
-  scrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "55%" },
-  heroTop: { position: "absolute", top: 12, left: 12, right: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  scrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "30%" },
+  heroTop: { position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   heroTopLeft: { flexShrink: 0 },
-  heroTopRight: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 6 },
-  heroBottom: { position: "absolute", left: 12, right: 12, bottom: 12 },
+  heroTopRight: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+  heroBottom: { position: "absolute", left: 14, right: 14, bottom: 12 },
 
   // No photo: compact header row.
-  plainHeader: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 14 },
+  plainHeader: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 16 },
   plainAuthor: { flex: 1, minWidth: 0 },
   plainRight: { flexShrink: 1, maxWidth: "62%", flexDirection: "row", alignItems: "center", gap: 6 },
 
@@ -329,10 +290,11 @@ const styles = StyleSheet.create({
   categoryText: { fontSize: 12, lineHeight: 18, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
   more: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   moreOnImage: { backgroundColor: "rgba(15,23,42,0.45)" },
+  morePlain: { width: 18 },
 
-  body: { padding: 16, gap: 12 },
-  bodyPlain: { paddingTop: 12 },
-  title: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 27 },
+  body: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 15 },
+  titleBlock: { gap: 7 },
+  title: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", lineHeight: 26 },
 
   metaRow: { flexDirection: "row", flexWrap: "wrap", rowGap: 6, columnGap: 14 },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5, flexShrink: 1 },
@@ -352,7 +314,7 @@ const styles = StyleSheet.create({
   seeAll: { fontSize: 12, letterSpacing: 0.25, lineHeight: 18, fontFamily: "Roboto_400Regular" },
 
   cta: {
-    height: 44,
+    height: 40,
     borderRadius: 12,
     flexDirection: "row",
     alignItems: "center",
@@ -361,17 +323,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   ctaText: { fontSize: 15, letterSpacing: 0.5, fontFamily: "Roboto_700Bold", textTransform: "uppercase", flexShrink: 1 },
-
-  footer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  action: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6, minHeight: 28 },
-  actionStart: { justifyContent: "flex-start" },
-  actionCenter: { justifyContent: "center" },
-  actionEnd: { justifyContent: "flex-end" },
-  actionCount: { fontSize: 14, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
 });

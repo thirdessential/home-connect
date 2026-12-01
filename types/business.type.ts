@@ -118,6 +118,8 @@ export interface Product {
     category?: string;
     categoryId?: string[];
     avgRating?: number;
+    /** "mysql" for registered (Directory) businesses; absent for legacy listings. */
+    source?: string;
     /** Total ratings; set from the review POST response (the listing APIs do not return it). */
     reviewCount?: number;
     itemType?: string;
@@ -173,6 +175,8 @@ export type ProductStore = {
         catalogue: Partial<BusinessCatalogue>,
     ) => Promise<void>;
     getCatalogueByBusinessId: (businessId: string) => Promise<void>;
+    /** Loads saved ratings of a registered (Directory) business so they persist across opens. */
+    fetchBusinessReviews: (businessId: string) => Promise<void>;
     addOrUpdateBusinessReview: (
         businessId: string,
         userId: string,

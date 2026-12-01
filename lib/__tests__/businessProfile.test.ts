@@ -4,6 +4,7 @@ import {
   NOT_AVAILABLE,
   businessTypeTag,
   clean,
+  logoImage,
   deliveryLabel,
   dialable,
   galleryImages,
@@ -127,4 +128,14 @@ test("share link uses the myterraceapp.com business URL", () => {
   assert.equal(p!.title, "Kashmir Harvest & Dry Fruits");
   assert.ok(p!.message.endsWith("https://myterraceapp.com/business/kashmir-harvest-and-dry-fruits-42"));
   assert.equal(sharePayload({ title: "x" }), null);
+});
+
+// Directory "Local Businesses" card: the logo, never a gallery photo; nothing usable -> null (card shows initials).
+test("logoImage prefers the resolved profilePhotoUrl, falls back to logo_url, else null", () => {
+  assert.equal(logoImage({ profilePhotoUrl: "https://cdn/x.png", logo_url: "key.png", images: ["https://cdn/photo.jpg"] }), "https://cdn/x.png");
+  assert.equal(logoImage({ profilePhotoUrl: "  ", logo_url: "/uploads/logo.png" }), "/uploads/logo.png");
+  assert.equal(logoImage({ images: ["https://cdn/photo.jpg"] }), null);
+  assert.equal(logoImage({ profilePhotoUrl: null, logo_url: "" }), null);
+  assert.equal(logoImage(null), null);
+  assert.equal(logoImage(undefined), null);
 });

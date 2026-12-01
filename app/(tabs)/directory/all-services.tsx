@@ -11,6 +11,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { getVerificationStatus } from "@/lib/adminHelper";
 import { buildImageUrl } from "@/lib/imageUtils";
 import { useProductStore } from "@/store/useBusinessStore";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
 import { useDailyHelperStore } from "@/store/useDailyHelper";
 import { useSocietyStore } from "@/store/useSocietyStore";
 import { useTheme } from "@/theme/theme";
@@ -134,6 +135,7 @@ export default function AllServicesScreen() {
 
   // Store selectors
   const dailyHelperList = useDailyHelperStore((s) => s.dailyHelperList);
+  const { categoryName } = useServiceCategories();
   const societyId = useSocietyStore((s) => s.selectedSociety?._id);
   const getAllApprovedDailyServices = useDailyHelperStore((s) => s.getAllApprovedDailyServices);
   const fetchBusinessBySocietyId = useProductStore((s) => s.fetchBusinessBySocietyId);
@@ -193,14 +195,14 @@ export default function AllServicesScreen() {
       rawData.map((item: any) => ({
         id: item._id || item.id,
         name: item.name || item.title || "Unknown",
-        category: item.categoryId || item.category || "Service",
+        category: categoryName(item.serviceType, item.categoryId) ?? item.categoryId ?? item.category ?? "Service",
         image: buildImageUrl(item.images?.[0] || item.imageUrl),
         rating: parseFloat(item.averageRating || item.rating) || 4.5,
         reviewCount: item.reviews?.length || item.reviewCount || 0,
         tags: item.skills || item.tags || [],
         originalItem: item,
       })),
-    [rawData],
+    [rawData, categoryName],
   );
 
   // Filter by search query

@@ -2,6 +2,7 @@ import { COMMON_CONSTANTS } from "@/assets/constants/common.constant";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ActivityIndicator,
   Alert,
@@ -48,6 +49,7 @@ export default function EditQuantityModal({
   autoCloseDelay = 2000,
 }: EditQuantityModalProps) {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
 
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -176,7 +178,7 @@ export default function EditQuantityModal({
       borderTopRightRadius: 20,
       paddingHorizontal: 16,
       paddingTop: 16,
-      paddingBottom: Platform.OS === "ios" ? 34 : 16,
+      paddingBottom: Math.max(insets.bottom, 16),
       width: "100%",
     },
     header: {

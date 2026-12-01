@@ -25,6 +25,7 @@ const productStoreSelector = (state: ProductStore) => ({
   businessList: state.productList,
   product: state.product,
   addOrUpdateBusinessReview: state.addOrUpdateBusinessReview,
+  fetchBusinessReviews: state.fetchBusinessReviews,
   businessReviews: state.businessReviews,
 });
 
@@ -45,7 +46,7 @@ export default function BusinessScreen() {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const requestedBusinessRef = useRef<string | null>(null);
 
-  const { loading, getProductById, businessList, product, addOrUpdateBusinessReview, businessReviews } = useProductStore(
+  const { loading, getProductById, businessList, product, addOrUpdateBusinessReview, fetchBusinessReviews, businessReviews } = useProductStore(
     useShallow(productStoreSelector),
   );
   const { user } = useUserStore();
@@ -73,6 +74,13 @@ export default function BusinessScreen() {
     getProductById(businessId);
   }, [businessId, business, getProductById]);
 
+  // Saved ratings come from their own endpoint (the list/detail payloads don't carry them): load on open, so
+  // they are still there after reopening the page. A just-submitted rating is merged by the store immediately.
+  const isRegisteredBusiness = business?.source === "mysql";
+  useEffect(() => {
+    if (businessId && isRegisteredBusiness) void fetchBusinessReviews(businessId);
+  }, [businessId, isRegisteredBusiness, fetchBusinessReviews]);
+
   useEffect(() => {
     return () => {
       requestedBusinessRef.current = null;
@@ -94,27 +102,40 @@ export default function BusinessScreen() {
     Share.share({ title: payload.title, message: payload.message }).catch(() => {});
   }, [business]);
 
+  // The caller's own saved review (matched by user id), if any: drives "Edit Review" + the pre-filled form.
+  const currentUserId = user?._id;
+  const myReview = useMemo(
+    () => (currentUserId ? reviews.find((r) => r.userId && String(r.userId) === String(currentUserId)) : undefined),
+    [reviews, currentUserId],
+  );
+
+  // Resolves true on success / false on failure so the modal can keep its loader until the request is done
+  // and restore the button if it failed.
   const handleAddReview = useCallback(
-    (newReview: Omit<Review, "_id" | "createdAt" | "userName" | "profilePhotoUrl">) => {
+    async (newReview: Omit<Review, "_id" | "createdAt" | "userName" | "profilePhotoUrl">): Promise<boolean> => {
       if (!user?._id || !business?._id) {
         alert("Unable to submit review. Please try again.");
-        return;
+        return false;
       }
-      addOrUpdateBusinessReview(business._id, user._id, {
-        rating: newReview.rating ?? 0,
-        comment: newReview.comment ?? "",
-        userName: user.fullName || "Anonymous",
-        profilePhotoUrl: user.profilePhotoUrl || "",
-      })
+      try {
         // The store merges the saved review and the backend's new average into the business.
-        .then((result) => {
-          if (result) setShowSuccessModal(true);
-          else alert("Failed to add review. Please try again.");
-        })
-        .catch((error) => {
-          console.error("Error adding review:", error);
-          alert("Failed to add review. Please try again.");
+        const result = await addOrUpdateBusinessReview(business._id, user._id, {
+          rating: newReview.rating ?? 0,
+          comment: newReview.comment ?? "",
+          userName: user.fullName || "Anonymous",
+          profilePhotoUrl: user.profilePhotoUrl || "",
         });
+        if (result) {
+          setShowSuccessModal(true);
+          return true;
+        }
+        alert("Failed to add review. Please try again.");
+        return false;
+      } catch (error) {
+        console.error("Error adding review:", error);
+        alert("Failed to add review. Please try again.");
+        return false;
+      }
     },
     [user, business, addOrUpdateBusinessReview],
   );
@@ -196,6 +217,7 @@ export default function BusinessScreen() {
           restricted={isGuest}
           rateDisabled={isGuest}
           onRate={openAddReview}
+          hasReview={!!myReview}
           onOpenViewer={setViewerIndex}
         />
       </ScrollView>
@@ -206,6 +228,9 @@ export default function BusinessScreen() {
         visible={showAddReviewModal}
         onClose={closeAddReview}
         onSubmit={handleAddReview}
+        isEdit={!!myReview}
+        initialRating={myReview?.rating}
+        initialComment={myReview?.comment}
         businessName={business.title}
         businessId={business._id}
         userId={user?._id}

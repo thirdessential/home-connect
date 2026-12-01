@@ -2,6 +2,7 @@ import { useBottomNavInset } from "@/hooks/useBottomNavInset";
 import { useToast } from "@/components/common/Toast";
 import { useImageUploader } from "@/components/image-upload";
 import SuccessModal from "@/components/UI/SuccessModal";
+import FormSheetModal from "@/components/modals/FormSheetModal";
 import { uploadToBackend } from "@/lib/backendUpload";
 import { leaveCompletedTabFlow } from "@/lib/completedFlowNavigation";
 import { useFeedsStore } from "@/store/useFeedsStore";
@@ -32,26 +33,53 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ImgStatus = "uploading" | "success" | "failed";
 
-const MAX_LEN = 1000;
+// Client cap shown in the composer (the backend allows up to 1000).
+const MAX_LEN = 800;
 
 type CreateOption = {
-  key: "event" | "poll" | "business" | "service";
+  key: "wholesale" | "event" | "poll" | "business" | "service";
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
+  /** Not available yet: rendered with a "Coming Soon" badge and not pressable. */
+  comingSoon?: boolean;
 };
 
+const WHOLESALE_OPTION: CreateOption = {
+  key: "wholesale",
+  label: "Propose a wholesale deal",
+  comingSoon: true,
+};
+
+// Temporary copy — replace with the final Community Guidelines content.
+const GUIDELINES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: string }[] = [
+  {
+    icon: "heart-outline",
+    title: "Be respectful",
+    body: "Treat every neighbour with courtesy. Disagree politely, and avoid insults, harassment or personal attacks.",
+  },
+  {
+    icon: "ban-outline",
+    title: "No spam",
+    body: "Don't post repeated, irrelevant or promotional content, and don't share unverified links or chain messages.",
+  },
+  {
+    icon: "happy-outline",
+    title: "Keep it positive",
+    body: "Share helpful, relevant updates that make our community a better place to live. Report anything that breaks these rules.",
+  },
+];
+
 const OPTIONS: CreateOption[] = [
-  { key: "event", label: "Event", icon: "calendar-outline", color: "#7C3AED" },
-  { key: "poll", label: "Poll", icon: "bar-chart-outline", color: "#D97706" },
-  { key: "business", label: "Business", icon: "storefront-outline", color: "#0D9488" },
-  { key: "service", label: "Service", icon: "construct-outline", color: "#F97316" },
+  WHOLESALE_OPTION,
+  { key: "event", label: "Propose a Event" },
+  { key: "business", label: "List a business" },
+  { key: "poll", label: "Create a poll" },
+  { key: "service", label: "List a service" },
 ];
 
 // Business accounts only create Deals (coming soon) and Services.
-const BUSINESS_OPTIONS: (CreateOption & { disabled?: boolean })[] = [
-  { key: "business", label: "Deals", icon: "pricetag-outline", color: "#0D9488", disabled: true },
-  { key: "service", label: "Service", icon: "construct-outline", color: "#F97316" },
+const BUSINESS_OPTIONS: CreateOption[] = [
+  WHOLESALE_OPTION,
+  { key: "service", label: "List a service" },
 ];
 
 /** Full-screen Create page — reference: preview/craete-option.html.
@@ -83,6 +111,8 @@ export default function CreatePostScreen() {
   const [composerFocused, setComposerFocused] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [successVisible, setSuccessVisible] = useState(false);
+  const [guidelinesVisible, setGuidelinesVisible] = useState(false);
+  const closeGuidelines = useCallback(() => setGuidelinesVisible(false), []);
   const [image, setImage] = useState<{ localUri: string; status: ImgStatus; url?: string } | null>(null);
 
   // One universal flow: source sheet → crop (1:1 / 4:3 / 16:9) → preview →
@@ -130,6 +160,7 @@ export default function CreatePostScreen() {
 
   const handleSelectOption = useCallback(
     (key: CreateOption["key"]) => {
+      if (key === "wholesale") return; // coming soon — not available yet
       if (key === "event") {
         router.push("/(shared)/create-event");
         return;
@@ -243,12 +274,11 @@ export default function CreatePostScreen() {
                 {currentUser?.fullName || "Resident"}
               </Text>
               <View style={styles.locationRow}>
-                <Ionicons name="location-outline" size={12} color={t.colors.textSecondary} />
+                <Ionicons name="location-outline" size={13} color={t.colors.textSecondary} />
                 <Text style={[styles.locationText, { color: t.colors.textSecondary }]} numberOfLines={1}>
-                  {[currentUser?.flatNo, societyName].filter(Boolean).join(", ") || "Society not set"}
+                  {[currentUser?.flatNo, societyName].filter(Boolean).join(" - ") || "Society not set"}
                 </Text>
-                <Text style={{ color: t.colors.textSecondary }}>•</Text>
-                <Ionicons name="globe-outline" size={12} color={t.colors.textSecondary} />
+                <Ionicons name="globe" size={13} color={t.colors.textSecondary} style={styles.globeIcon} />
               </View>
             </View>
           </View>
@@ -281,11 +311,12 @@ export default function CreatePostScreen() {
                 placeholder="What's on your mind, neighbours?"
                 placeholderTextColor={t.colors.textSecondary}
                 multiline
+                scrollEnabled
                 style={[styles.textArea, { color: t.colors.textPrimary }]}
               />
               {lengthError && (
                 <Text style={{ color: t.colors.error, fontSize: 12, letterSpacing: 0.25, marginTop: 4 }}>
-                  You can't add more than 1000 characters in a post.
+                  {`You can't add more than ${MAX_LEN} characters in a post.`}
                 </Text>
               )}
 
@@ -316,10 +347,10 @@ export default function CreatePostScreen() {
                     onPress={handleAddPhoto}
                     accessibilityRole="button"
                     accessibilityLabel="Add photo"
-                    style={[styles.chip, { borderColor: t.colors.border }]}
+                    style={[styles.chip, { borderColor: t.colors.border, backgroundColor: t.colors.surface }]}
                   >
                     <Ionicons name="image-outline" size={16} color={t.colors.brand} />
-                    <Text style={[styles.chipText, { color: t.colors.textSecondary }]}>Photo</Text>
+                    <Text style={[styles.chipText, { color: t.colors.textPrimary }]}>Photo</Text>
                   </TouchableOpacity>
                 </View>
                 <Text style={[styles.counter, { color: t.colors.textSecondary }]}>
@@ -333,7 +364,7 @@ export default function CreatePostScreen() {
               disabled={!text.trim() || submitting}
               style={[
                 styles.postBtn,
-                { backgroundColor: t.colors.brand, opacity: !text.trim() || submitting ? 0.5 : 1 },
+                { backgroundColor: t.colors.brand, opacity: !text.trim() || submitting ? 0.8 : 1 },
               ]}
             >
               <Text style={styles.postBtnText}>{submitting ? "Posting…" : "Post"}</Text>
@@ -350,56 +381,101 @@ export default function CreatePostScreen() {
               <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
             </View>
 
-            <View style={styles.optionsGrid}>
+            <View style={styles.optionsList}>
               {options.map((opt) => {
-                const disabled = !!(opt as { disabled?: boolean }).disabled;
-                return (
-                  <TouchableOpacity
-                    key={opt.label}
-                    onPress={disabled ? undefined : () => handleSelectOption(opt.key)}
-                    disabled={disabled}
-                    accessibilityState={{ disabled }}
-                    style={[styles.optionItem, disabled && { opacity: 0.5 }]}
-                  >
-                    <View style={[styles.optionCircle, { backgroundColor: t.colors.surfaceAlt }]}>
-                      <Ionicons name={opt.icon} size={24} color={opt.color} />
-                    </View>
-                    <Text
-                      style={[
-                        styles.optionLabel,
-                        { color: t.colors.brand },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {opt.label}
-                    </Text>
-                    {disabled && (
-                      <Text style={{ color: t.colors.textSecondary, fontSize: 12, letterSpacing: 0.25, marginTop: 2 }}>
-                        Coming Soon
+                const disabled = !!opt.comingSoon;
+                const rowStyle = [
+                  styles.optionRow,
+                  { backgroundColor: t.colors.brandWeak, borderColor: t.colors.brand + "55" },
+                ];
+                const content = (
+                  <>
+                    <View style={[styles.optionLabelWrap, disabled && styles.optionDimmed]}>
+                      <Text style={[styles.optionLabel, { color: t.colors.brandDark }]} numberOfLines={1}>
+                        {opt.label}
                       </Text>
+                    </View>
+                    {disabled && (
+                      <View style={[styles.comingSoonBadge, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}>
+                        <Text style={[styles.comingSoonText, { color: t.colors.textSecondary }]}>Coming Soon</Text>
+                      </View>
                     )}
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color={t.colors.textPrimary}
+                      style={disabled ? styles.optionDimmed : undefined}
+                    />
+                  </>
+                );
+                // Coming-soon rows are plain Views: not focusable, not pressable.
+                return disabled ? (
+                  <View
+                    key={opt.key}
+                    style={rowStyle}
+                    accessible
+                    accessibilityLabel={`${opt.label}, coming soon`}
+                    accessibilityState={{ disabled: true }}
+                  >
+                    {content}
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    key={opt.key}
+                    onPress={() => handleSelectOption(opt.key)}
+                    accessibilityRole="button"
+                    accessibilityLabel={opt.label}
+                    activeOpacity={0.7}
+                    style={rowStyle}
+                  >
+                    {content}
                   </TouchableOpacity>
                 );
               })}
             </View>
           </View>
 
-          <View style={{ padding: 16 }}>
-            <View style={[styles.banner, { backgroundColor: t.colors.brandWeak, borderColor: t.colors.brand + "40" }]}>
-              <Ionicons name="shield-checkmark" size={20} color={t.colors.brandDark} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.bannerTitle, { color: t.colors.brandDark }]}>
-                  We keep Terrace positive and spam free.
-                </Text>
-                <Text style={[styles.bannerSubtitle, { color: t.colors.textSecondary }]}>
-                  No harmful or disruptive content.
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={16} color={t.colors.textSecondary} />
-            </View>
+          <View style={styles.bannerWrap}>
+            <TouchableOpacity
+              style={styles.banner}
+              onPress={() => setGuidelinesVisible(true)}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Open Community Guidelines"
+            >
+              <Ionicons name="shield-checkmark" size={24} color={t.colors.brand} />
+              <Text style={[styles.bannerTitle, { color: t.colors.brandDark }]}>
+                Keep Terrace positive and spam free.
+              </Text>
+              <Ionicons name="chevron-forward" size={18} color={t.colors.textSecondary} />
+            </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <FormSheetModal
+        visible={guidelinesVisible}
+        onClose={closeGuidelines}
+        title="Community Guidelines"
+        compactHeader
+        showHandle
+        contentContainerStyle={{ paddingBottom: 8 }}
+      >
+        <Text style={[styles.guidelineIntro, { color: t.colors.textSecondary }]}>
+          Help us keep Terrace a safe, friendly and useful space for everyone.
+        </Text>
+        {GUIDELINES.map((g) => (
+          <View key={g.title} style={styles.guidelineRow}>
+            <View style={[styles.guidelineIcon, { backgroundColor: t.colors.brandWeak }]}>
+              <Ionicons name={g.icon} size={18} color={t.colors.brand} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.guidelineTitle, { color: t.colors.textPrimary }]}>{g.title}</Text>
+              <Text style={[styles.guidelineBody, { color: t.colors.textSecondary }]}>{g.body}</Text>
+            </View>
+          </View>
+        ))}
+      </FormSheetModal>
 
       <SuccessModal
         visible={successVisible}
@@ -425,17 +501,21 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   headerBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular" },
-  postBtn: { marginTop: 16, alignItems: "center", paddingVertical: 14, borderRadius: 12 },
-  postBtnText: { color: "#fff", fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25 },
+  headerTitle: { fontSize: 14, letterSpacing: 0.25, lineHeight: 21, fontFamily: "Roboto_400Regular" },
+  postBtn: { marginTop: 16, alignItems: "center", paddingVertical: 14, borderRadius: 16 },
+  postBtnText: { color: "#fff", fontFamily: "Roboto_700Bold", fontSize: 17, letterSpacing: 0.25 },
   userRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16 },
   avatar: { width: 48, height: 48, borderRadius: 24 },
   avatarFallback: { alignItems: "center", justifyContent: "center" },
-  userName: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular" },
-  locationRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 },
-  locationText: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, flexShrink: 1 },
-  composer: { borderWidth: 1, borderRadius: 16, padding: 16, minHeight: 220 },
-  textArea: { flex: 1, fontFamily: "Roboto_400Regular", fontSize: 18, lineHeight: 27, letterSpacing: 0.25, textAlignVertical: "top" },
+  userName: { fontSize: 16, letterSpacing: 0.25, lineHeight: 24, fontFamily: "Roboto_400Regular" },
+  locationRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
+  locationText: { fontFamily: "Roboto_400Regular", fontSize: 13, letterSpacing: 0.25, flexShrink: 1 },
+  globeIcon: { marginLeft: 24 },
+  composer: { borderWidth: 1, borderRadius: 20, padding: 16, minHeight: 200 },
+  // Fixed height (= the previous default text area inside the 200 composer): a
+  // multiline TextInput otherwise auto-grows with its content and stretches the
+  // composer. Overflow scrolls inside the input, keeping Photo/counter in place.
+  textArea: { height: 120, fontFamily: "Roboto_400Regular", fontSize: 17, lineHeight: 24, letterSpacing: 0.25, textAlignVertical: "top" },
   imagePreview: {
     marginTop: 12,
     width: "100%",
@@ -460,21 +540,37 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
   },
-  chipText: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
-  counter: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25 },
+  chipText: { fontSize: 14, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  counter: { fontFamily: "Roboto_400Regular", fontSize: 13, letterSpacing: 0.25 },
   section: { paddingVertical: 20, paddingHorizontal: 16 },
   dividerRow: { flexDirection: "row", alignItems: "center", marginBottom: 20 },
   divider: { flex: 1, height: 1 },
-  sectionTitle: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", paddingHorizontal: 12 },
-  optionsGrid: { flexDirection: "row", justifyContent: "space-between" },
-  optionItem: { flex: 1, alignItems: "center", gap: 6, marginBottom: 16 },
-  optionCircle: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
-  optionLabel: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", textAlign: "center" },
-  banner: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: 14, padding: 14 },
-  bannerTitle: { fontSize: 12, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
-  bannerSubtitle: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginTop: 2 },
+  sectionTitle: { fontSize: 16, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", paddingHorizontal: 12 },
+  optionsList: { gap: 10 },
+  optionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 48,
+    borderWidth: 1.5,
+    borderRadius: 18,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  optionLabelWrap: { flex: 1 },
+  optionDimmed: { opacity: 0.55 },
+  optionLabel: { fontSize: 15, lineHeight: 22, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  comingSoonBadge: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, marginHorizontal: 8 },
+  comingSoonText: { fontSize: 10, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  bannerWrap: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 16 },
+  banner: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 8 },
+  guidelineIntro: { fontSize: 14, lineHeight: 20, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", marginBottom: 14 },
+  guidelineRow: { flexDirection: "row", gap: 12, marginBottom: 14 },
+  guidelineIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  guidelineTitle: { fontSize: 15, lineHeight: 22, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  guidelineBody: { fontSize: 13, lineHeight: 19, letterSpacing: 0.25, fontFamily: "Roboto_400Regular", marginTop: 2 },
+  bannerTitle: { flex: 1, fontSize: 14, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
 });

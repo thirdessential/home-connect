@@ -6,6 +6,8 @@ import HeartBounce from "@/components/inputs/HeartBounce";
 import { memo, useCallback } from "react";
 import { Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+const LIKED = "#c1121f";
+
 type Props = {
   likeCount: number;
   isLiked: boolean;
@@ -16,13 +18,12 @@ type Props = {
   shareUrl?: string | null;
   onLike: () => void;
   onComment: () => void;
-  /** The card draws its own full-width divider instead. */
-  noDivider?: boolean;
 };
 
 /**
  * The one Like / Comment / Share footer used by Event, Post and Poll cards, so
- * icon set, size, spacing and alignment stay identical across all three.
+ * icon set, size, colour, spacing and alignment stay identical across all three.
+ * Rendered by FeedCard's `footer` slot, flush with the card edges.
  */
 function FeedActions({
   likeCount,
@@ -33,7 +34,6 @@ function FeedActions({
   shareUrl,
   onLike,
   onComment,
-  noDivider = false,
 }: Props) {
   const t = useTheme();
   const { showToast } = useToast();
@@ -55,16 +55,9 @@ function FeedActions({
   }, [shareTitle, shareBody, shareUrl, showToast]);
 
   return (
-    <View
-      style={[
-        styles.row,
-        noDivider
-          ? styles.rowFlush
-          : { borderTopWidth: 1, borderTopColor: t.colors.border },
-      ]}
-    >
+    <View style={[styles.row, { borderTopColor: t.colors.surfaceAlt }]}>
       <TouchableOpacity
-        style={[styles.action, styles.actionStart]}
+        style={styles.action}
         onPress={onLike}
         hitSlop={8}
         accessibilityRole="button"
@@ -73,35 +66,34 @@ function FeedActions({
       >
         <HeartBounce liked={isLiked}>
           <Heart
-            size={24}
+            size={20}
             strokeWidth={1.75}
-            color={isLiked ? "#c1121f" : t.colors.textPrimary}
-            fill={isLiked ? "#c1121f" : "none"}
+            color={isLiked ? LIKED : muted}
+            fill={isLiked ? LIKED : "none"}
           />
         </HeartBounce>
-        <Text style={[styles.label, { color: t.colors.textSecondary }]}>{likeCount}</Text>
+        <Text style={[styles.label, { color: muted }]}>{likeCount}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[styles.action, styles.actionCenter]}
+        style={styles.action}
         onPress={onComment}
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={`Comments, ${commentCount}`}
       >
-        <MessageSquare size={24} strokeWidth={1.75} color={t.colors.textPrimary} />
-        <Text style={[styles.label, { color: t.colors.textSecondary }]}>{commentCount}</Text>
+        <MessageSquare size={20} strokeWidth={1.75} color={muted} />
+        <Text style={[styles.label, { color: muted }]}>{commentCount}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[styles.action, styles.actionEnd]}
+        style={styles.action}
         onPress={handleShare}
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel="Share"
       >
-        <Share2 size={24} strokeWidth={1.75} color={t.colors.textPrimary} />
-        <Text style={[styles.label, { color: t.colors.textSecondary }]}>Share</Text>
+        <Share2 size={20} strokeWidth={1.75} color={muted} />
       </TouchableOpacity>
     </View>
   );
@@ -114,13 +106,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: 12,
-    marginTop: 4,
+    marginHorizontal: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
   },
-  rowFlush: { paddingTop: 0, marginTop: 0 },
-  action: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 28 },
-  actionStart: { justifyContent: "flex-start" },
-  actionCenter: { justifyContent: "center" },
-  actionEnd: { justifyContent: "flex-end" },
-  label: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  action: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 28 },
+  label: { fontSize: 14, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
 });

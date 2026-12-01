@@ -189,8 +189,11 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
     else router.replace("/(tabs)/create");
   }, [isBusinessUser]);
 
-  const [step, setStep] = useState(1);
-  const stepRef = useRef(1);
+  // Edit mode ("Edit Your Business Account") opens straight on step 2 and never shows step 1
+  // (where the business runs) — that choice isn't re-asked, so step 2 is also the lowest step Back can reach.
+  const minStep = isEdit ? 2 : 1;
+  const [step, setStep] = useState(minStep);
+  const stepRef = useRef(minStep);
   stepRef.current = step;
   const [showDiscard, setShowDiscard] = useState(false);
   const navigation = useNavigation();
@@ -202,6 +205,8 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
   // form state
   const [operatingLocation, setOperatingLocation] = useState<OperatingLocation | null>(null);
   const [name, setName] = useState("");
+  // The account owner's own name (edit mode only) — saved to the user record, not the business.
+  const [fullName, setFullName] = useState(user?.fullName?.trim() ?? "");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
   const [categoryId, setCategoryId] = useState<number | null>(null);
@@ -244,6 +249,8 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
         else if (biz.business_type)
           setOperatingLocation(biz.business_type === "home_services" ? "HOME" : "SHOP_OR_OFFICE");
         setName(biz.business_name ?? "");
+        // Business-only accounts can have no personal name stored: fall back to the business name.
+        if (isEdit) setFullName(user?.fullName?.trim() || biz.business_name || "");
         // Pre-fill from the logged-in user's number when the draft has none.
         setMobile(strip91(biz.mobile_number) || strip91(user?.phone));
         setEmail(biz.email ?? "");
@@ -273,12 +280,10 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
         setPhotoUris((biz.photos ?? []).map((p) => toDisplayUrl(p.url || p.photo_url)!));
         if (biz.latitude != null) setLat(biz.latitude);
         if (biz.longitude != null) setLng(biz.longitude);
-        if (isEdit) {
-          setStep(2); // type/location choice (step 1) is not re-asked when managing
-        } else if (biz.business_status === "pending") {
-          setStep(7);
-        } else {
-          setStep(Math.min(Math.max(biz.current_step || 1, 1), 6));
+        // Edit mode already sits on step 2 (see minStep) — only the creation flow resumes a draft.
+        if (!isEdit) {
+          if (biz.business_status === "pending") setStep(7);
+          else setStep(Math.min(Math.max(biz.current_step || 1, 1), 6));
         }
         if (biz.business_type) s.getCategories(biz.business_type).catch(() => {});
       } catch (e: any) {
@@ -415,21 +420,28 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
   }, [addr1, pin, locality, city, state, mapUrl, user, showToast]);
 
   // One rule for every way of going back (header arrow, Android back, iOS swipe):
-  // step N>1 -> step N-1; step 1 -> confirm discard; success screen -> leave.
+  // step N>minStep -> step N-1; first step -> confirm discard (creation) / plain back (edit);
+  // success screen -> leave.
   useEffect(() => {
     const unsub = onBeforeRemove(navigation, (e) => {
       if (allowLeaveRef.current || stepRef.current >= 7) return;
+      // Edit mode: leaving from its first step is a normal back — never step 1, never the discard dialog.
+      if (isEdit && stepRef.current <= minStep) return;
       e.preventDefault();
-      if (stepRef.current > 1) setStep(stepRef.current - 1);
+      if (stepRef.current > minStep) setStep(stepRef.current - 1);
       else setShowDiscard(true);
     });
     return unsub;
-  }, [navigation]);
+  }, [navigation, isEdit, minStep]);
 
   const goBack = useCallback(() => {
-    if (step > 1) setStep((p) => p - 1);
-    else setShowDiscard(true);
-  }, [step]);
+    if (step > minStep) setStep((p) => p - 1);
+    else if (isEdit) {
+      allowLeaveRef.current = true;
+      if (router.canGoBack()) router.back();
+      else router.replace("/profile/my-profiles");
+    } else setShowDiscard(true);
+  }, [step, minStep, isEdit]);
 
   // Success exits the whole wizard: dismissTo pops it so Back can't reveal the form.
   const goHome = useCallback(() => router.dismissTo("/(tabs)/home"), []);
@@ -465,14 +477,20 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
   const next2 = async () => {
     const errs: Record<string, string> = {};
     if (name.trim().length < 2) errs.name = "Business name is required";
+    if (isEdit && !fullName.trim()) errs.fullName = "Name is required";
     if (mobile.replace(/\D/g, "").length < 10) errs.mobile = "Enter a valid 10-digit mobile number";
-    if (flagErrors(errs, ["name", "mobile"])) return;
+    if (flagErrors(errs, ["name", "fullName", "mobile"])) return;
     try {
       await s.saveStep2({
         business_name: name.trim(),
         mobile_number: mobile.trim(),
         ...(email.trim() ? { email: email.trim() } : {}),
       });
+      // Edit mode also carries the owner's name; only call the user API when it actually changed.
+      const nextFullName = fullName.trim();
+      if (isEdit && user?._id && nextFullName !== (user.fullName?.trim() ?? "")) {
+        await useUserStore.getState().updateUser({ fullName: nextFullName }, user._id);
+      }
       setStep(3);
     } catch (e) { err(e); }
   };
@@ -690,6 +708,7 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
           <View onLayout={(e) => { containerY.current = e.nativeEvent.layout.y; }}>
             <Text style={styles.title}>Basic details</Text>
             {fieldWrap("name", <TerraceTextField label="Business Name *" value={name} onChangeText={(v) => { setName(v); clearErr("name"); }} placeholder="Business name" error={fe.name || undefined} />, true)}
+            {isEdit && fieldWrap("fullName", <TerraceTextField label="Name *" value={fullName} onChangeText={(v) => { setFullName(v); clearErr("fullName"); }} placeholder="Enter your name" error={fe.fullName || undefined} />, true)}
             {fieldWrap("mobile", <PhoneField label="Mobile *" value={mobile} onChange={(v) => { setMobile(v); clearErr("mobile"); }} invalid={!!fe.mobile} />)}
             <TerraceTextField label="Email (optional)" value={email} onChangeText={setEmail} placeholder="email@example.com" keyboardType="email-address" autoCapitalize="none" />
           </View>
@@ -845,7 +864,7 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
       {step <= 6 ? (
         <View style={styles.footerBar}>
           <ActionButton
-            title={step === 6 ? (isEdit ? "Save changes" : "Submit") : "Continues"}
+            title={step === 6 ? (isEdit ? "Save changes" : "Submit") : "Continue"}
             onPress={
               step === 1 ? next1 : step === 2 ? next2 : step === 3 ? next3 : step === 4 ? next4 : step === 5 ? next5 : next6
             }

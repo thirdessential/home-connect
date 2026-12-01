@@ -1,8 +1,8 @@
 // "My Profiles" — account management inner page, opened from the main
 // Profile screen the same way My Events/My Reports open theirs (TitleHeader +
-// pushed route). Houses: Edit User Profile (name/email), Resident/Business
-// account creation or management (derived from the authenticated user's own
-// roles — never a client-only flag), and Delete Account.
+// pushed route). Houses: Resident/Business account creation or editing
+// (derived from the authenticated user's own roles — never a client-only
+// flag), and Delete Account.
 
 import { useVerificationStatus } from "@/hooks/useVerificationStatus";
 import { Card } from "@/components/UI/Card";
@@ -11,9 +11,6 @@ import { useToast } from "@/components/common/Toast";
 import ManageProfileForm from "@/components/form/ManageProfileForm";
 import FormSheetModal from "@/components/modals/FormSheetModal";
 import OrderSuccessModal from "@/components/modals/OrderSuccessModal";
-import EditUserProfileForm, {
-  EditUserProfilePayload,
-} from "@/components/profile/EditUserProfileForm";
 import { usePermissions } from "@/hooks/usePermissions";
 import { ManageProfilePayload } from "@/store/auth.type";
 import { verificationStatus } from "@/assets/enums/common.enum";
@@ -105,39 +102,15 @@ export default function MyProfilesScreen() {
     if (hasBusiness && !businessName) loadBusiness().catch(() => {});
   }, [hasBusiness, businessName, loadBusiness]);
 
-  const [editProfileVisible, setEditProfileVisible] = useState(false);
   const [manageResidentVisible, setManageResidentVisible] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [successVisible, setSuccessVisible] = useState(false);
   const [successMessage, setSuccessMessage] = useState({ title: "", subtitle: "" });
 
-  const closeEditProfile = useCallback(() => setEditProfileVisible(false), []);
   const closeManageResident = useCallback(() => setManageResidentVisible(false), []);
   const closeSuccess = useCallback(() => setSuccessVisible(false), []);
 
-  const onSubmitEditProfile = useCallback(
-    async (payload: EditUserProfilePayload) => {
-      if (!user?._id || submitting) return;
-      setSubmitting(true);
-      try {
-        await updateUser({ fullName: payload.fullName, email: payload.email }, user._id);
-        setEditProfileVisible(false);
-        setSuccessMessage({
-          title: "Profile updated",
-          subtitle: "Your name and email were saved.",
-        });
-        setSuccessVisible(true);
-      } catch (error) {
-        console.error("[MyProfiles] Edit user profile failed:", error);
-      } finally {
-        setSubmitting(false);
-      }
-    },
-    [updateUser, user?._id, submitting],
-  );
-
   // Same payload shape/API call as the previous "Update profile" flow on the
-  // main Profile screen — just relocated here as "Manage Your Resident Account".
+  // main Profile screen — just relocated here as "Edit Your Resident Account".
   const onSubmitManageResident = useCallback(
     async (payload: ManageProfilePayload) => {
       if (!user?._id) return closeManageResident();
@@ -200,7 +173,6 @@ export default function MyProfilesScreen() {
     router.push("/onboarding/business");
   }, [isBusinessPending, showToast]);
   const goManageBusiness = useCallback(() => router.push({ pathname: "/onboarding/business", params: { mode: "edit" } }), []);
-  const openEditProfile = useCallback(() => setEditProfileVisible(true), []);
   const openManageResident = useCallback(
     () => router.push({ pathname: "/onboarding/verify-step1", params: { role: "resident", mode: "edit" } }),
     [],
@@ -208,24 +180,22 @@ export default function MyProfilesScreen() {
   const openDelete = useCallback(() => router.push("/profile/delete-account"), []);
 
   const accountOptions = useMemo(() => {
-    const items: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; onPress: () => void }[] = [
-      { key: "edit-profile", label: "Edit User Profile", icon: "person-outline", onPress: openEditProfile },
-    ];
+    const items: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; onPress: () => void }[] = [];
     // Independent per role — a Resident-only (or Business-only) user must
     // still be able to manage the role they already have, not just be
     // offered to create the one they don't.
     if (hasResident) {
-      items.push({ key: "manage-resident", label: "Manage Your Resident Account", icon: "home-outline", onPress: openManageResident });
+      items.push({ key: "manage-resident", label: "Edit Your Resident Account", icon: "home-outline", onPress: openManageResident });
     } else {
       items.push({ key: "create-resident", label: isVerificationPending ? "Verification Pending" : "Create Your Resident Account", icon: "home-outline", onPress: goCreateResident });
     }
     if (hasBusiness) {
-      items.push({ key: "manage-business", label: "Manage Your Business Account", icon: "storefront-outline", onPress: goManageBusiness });
+      items.push({ key: "manage-business", label: "Edit Your Business Account", icon: "storefront-outline", onPress: goManageBusiness });
     } else {
       items.push({ key: "create-business", label: "Create Your Business Account", icon: "storefront-outline", onPress: goCreateBusiness });
     }
     return items;
-  }, [hasResident, hasBusiness, isVerificationPending, openEditProfile, openManageResident, goManageBusiness, goCreateBusiness, goCreateResident]);
+  }, [hasResident, hasBusiness, isVerificationPending, openManageResident, goManageBusiness, goCreateBusiness, goCreateResident]);
 
   return (
     <View style={[styles.container, { backgroundColor: t.colors.white, paddingTop: insets.top }]}>
@@ -300,27 +270,9 @@ export default function MyProfilesScreen() {
       </ScrollView>
 
       <FormSheetModal
-        visible={editProfileVisible}
-        onClose={closeEditProfile}
-        title="Edit User Profile"
-        subtitle="Update your name and email"
-        dismissOnBackdrop={!submitting}
-      >
-        {editProfileVisible ? (
-          <EditUserProfileForm
-            initialName={user?.fullName?.trim() || (hasBusiness ? businessName : undefined) || undefined}
-            initialEmail={user?.email}
-            submitting={submitting}
-            onCancel={closeEditProfile}
-            onSubmit={onSubmitEditProfile}
-          />
-        ) : null}
-      </FormSheetModal>
-
-      <FormSheetModal
         visible={manageResidentVisible}
         onClose={closeManageResident}
-        title="Manage Your Resident Account"
+        title="Edit Your Resident Account"
         subtitle="Update your resident details"
         dismissOnBackdrop
       >

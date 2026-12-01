@@ -1,4 +1,4 @@
-import { SERVICE_TYPE_OPTIONS } from "@/assets/mocks/category";
+import { useServiceCategories } from "@/hooks/useServiceCategories";
 import FilterChips from "@/components/common/FilterChips";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,9 +26,9 @@ const ApprovedDailyServicesView: React.FC<ApprovedDailyServicesViewProps> = ({
 }) => {
   const theme = useTheme();
   const router = useRouter();
-  const [selectedFilter, setSelectedFilter] = useState<string>(
-    SERVICE_TYPE_OPTIONS[0].id,
-  );
+  const { serviceTypes } = useServiceCategories();
+  // Starts on Daily Help (the first service type, `daily-help`); the chips themselves come from the backend.
+  const [selectedFilter, setSelectedFilter] = useState<string>("daily-help");
   const [search, setSearch] = useState("");
   const [filterVisible, setFilterVisible] = useState(false);
   const [towerFilter, setTowerFilter] = useState("all");
@@ -150,7 +150,7 @@ const ApprovedDailyServicesView: React.FC<ApprovedDailyServicesViewProps> = ({
         </View>
 
         <FilterChips
-          options={SERVICE_TYPE_OPTIONS}
+          options={serviceTypes}
           initialValue={selectedFilter}
           onChange={handleFilterChange}
           horizontal

@@ -255,6 +255,8 @@ function ProductCard({ productDetails, style, type, loading = false, onDelete, r
     [productDetails?.rsvps],
   );
   const joinedCount = rsvpList.length;
+  // The API blanks attendee names for guests (count only) — then show just the number, no avatars/names.
+  const attendeeNames = rsvpList.slice(0, 2).map((r: any) => r?.fullName).filter(Boolean);
 
   // Header subtitle: "Tower B • B-904 • 2h ago • 🌐" for events, a plain
   // "posted a deal · <time>" line for everything else. Never surface a raw
@@ -509,7 +511,7 @@ function ProductCard({ productDetails, style, type, loading = false, onDelete, r
       {/* Participant preview: overlapping avatars + "X, Y and N others are attending" */}
       {joinedCount > 0 && (
         <View style={styles.attendeesRow}>
-          <View style={styles.avatarStack}>
+          {attendeeNames.length > 0 && <View style={styles.avatarStack}>
             {rsvpList.slice(0, 2).map((rsvp: any, idx: number) => (
               <Image
                 key={idx}
@@ -522,11 +524,12 @@ function ProductCard({ productDetails, style, type, loading = false, onDelete, r
                 <Text style={styles.avatarMoreText}>+{joinedCount - 2}</Text>
               </View>
             )}
-          </View>
+          </View>}
 
           <Text style={styles.attendeesText} numberOfLines={2}>
-            {rsvpList.slice(0, 2).map((r: any) => r?.fullName).filter(Boolean).join(", ")}
-            {joinedCount > 2 ? ` and ${joinedCount - 2} neighbours are attending.` : " are attending."}
+            {attendeeNames.length > 0
+              ? `${attendeeNames.join(", ")}${joinedCount > 2 ? ` and ${joinedCount - 2} neighbours are attending.` : " are attending."}`
+              : `${joinedCount} neighbour${joinedCount === 1 ? "" : "s"} attending.`}
           </Text>
 
           <TouchableOpacity onPress={handleCtaPress} style={styles.seeAllButton}>

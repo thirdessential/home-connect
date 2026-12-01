@@ -1,7 +1,7 @@
 import { Post } from "@/lib/httpMethods";
 import { useNotificationStore } from "@/store/useNotificationStore";
 import { useUserStore } from "@/store/useUserStore";
-import Constants from "expo-constants";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 // Type-only import: erased at compile time, so it never triggers the native
 // module to load. The real (value) module is `require`d lazily below, only
 // after confirming we're not in Expo Go, so Expo Go never evaluates it.
@@ -17,7 +17,13 @@ import { AppState } from "react-native";
 // Remote push (getExpoPushTokenAsync / native push registration) was removed
 // from Expo Go in SDK 53+ and throws there. Local scheduling/handling still
 // works in Expo Go; only skip the remote-push parts when running in Expo Go.
-const isExpoGo = Constants.appOwnership === "expo";
+// `appOwnership` is deprecated and is null in Expo Go on SDK 58, so the old `=== "expo"` check was always false
+// there: Expo Go ran the native channel/token registration (NPE in setNotificationChannelAsync). Detect Expo Go the
+// way expo-router does (the ExpoGo native module) and keep the other signals as fallbacks.
+const isExpoGo =
+  !!(globalThis as { expo?: { modules?: { ExpoGo?: unknown } } }).expo?.modules?.ExpoGo ||
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+  Constants.appOwnership === "expo";
 
 let configured = false;
 let registeredForUserId: string | undefined; // dedupe permission/token work per login session

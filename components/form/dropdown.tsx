@@ -10,6 +10,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../theme/theme";
 import { Card } from "../UI/Card";
 
@@ -41,6 +42,7 @@ export default function SelectField({
   disabled = false,
 }: Props) {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
 
   // Add "Other" option if noOption is true
@@ -147,6 +149,7 @@ export default function SelectField({
             flex: 1,
             backgroundColor: "rgba(0,0,0,0.35)",
             padding: 16,
+            paddingBottom: 16 + insets.bottom,
             justifyContent: "flex-end",
           }}
         >

@@ -46,7 +46,7 @@ export interface UserStore {
     getPendingUsersBySocietyId: (societyId: string) => Promise<void>;
     getAllUserBySocietyId: (_id: string) => Promise<void>;
     updateUser: (user: Partial<User>, userId: string) => Promise<void>;
-    updateResidentProfile: (data: { full_name?: string; email?: string; document_url?: string; resident_proof_type?: string }) => Promise<void>;
+    updateResidentProfile: (data: { full_name?: string; email?: string; document_url?: string; resident_proof_type?: string; tower?: string; flat_no?: string }) => Promise<void>;
     getUserOrders: (userId: string) => Promise<void>;
     deleteUser: (userId: string) => Promise<void>;
     checkBusinessCreationAuthorization: (userId: string) => Promise<{
@@ -247,8 +247,8 @@ export const useUserStore = create<UserStore>()(
                     }
                 }
             },
-            // Restricted self-edit: backend only touches name/email/document and
-            // never tower/flat/verification status (no new admin request).
+            // Restricted self-edit: backend touches name/email/document (plus tower/flat for a
+            // Super Admin only, validated server-side) and never verification status (no new admin request).
             updateResidentProfile: async (data) => {
                 const response = await Patch<{ success: boolean; user: User }>(
                     "/api/user/resident-profile",

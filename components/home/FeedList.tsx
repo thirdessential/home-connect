@@ -82,7 +82,11 @@ const FeedRow = memo(function FeedRow({ item, h }: { item: HomeFeedItem; h: RowH
               hapticMedium();
               void joinGuard.run(item.id, () => Promise.resolve(h.actions.toggleRsvp(item.id)));
             }}
-            onSeeAll={() => h.setAttendeesFor(item.id)}
+            onSeeAll={() => {
+              // Participant identities are for verified members: guests get the shared gate popup instead.
+              if (!h.requireVerified("action")) return;
+              h.setAttendeesFor(item.id);
+            }}
             onOpen={() => {
               // Navigation is blocked before it happens — no brief open + redirect.
               if (!h.requireVerified("page")) return;
@@ -315,7 +319,7 @@ const joinGuard = createInFlightGuard();
 const MENU_ICONS = { "report-post": Flag, "report-user": User, delete: Trash2 } as const;
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 5, flexGrow: 1 },
+  content: { paddingTop: 16, flexGrow: 1 },
   footerSpinner: { marginVertical: 16 },
   moreWrap: { paddingHorizontal: 8, paddingBottom: 4 },
   moreItem: {

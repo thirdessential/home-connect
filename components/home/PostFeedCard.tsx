@@ -4,9 +4,10 @@ import { useTheme } from "@/theme/theme";
 import { HomeFeedItem } from "@/types/homeFeed.type";
 import { Image } from "expo-image";
 import { memo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import ExpandableText from "./ExpandableText";
 import FeedActions from "./FeedActions";
+import FeedCard from "./FeedCard";
 import FeedCardHeader from "./FeedCardHeader";
 
 type Props = {
@@ -21,7 +22,22 @@ function PostFeedCard({ item, onLike, onComment, onMore }: Props) {
   const t = useTheme();
 
   return (
-    <View style={[styles.card, { backgroundColor: t.colors.surface }]}>
+    <FeedCard
+      footer={
+        item.canInteract !== false ? (
+          <FeedActions
+            likeCount={item.likeCount}
+            isLiked={item.isLiked}
+            commentCount={item.commentCount}
+            shareTitle={item.title || "Post from HomeConnect"}
+            shareBody={item.description}
+            shareUrl={buildShareUrl("post", item.id, item.title)}
+            onLike={onLike}
+            onComment={onComment}
+          />
+        ) : undefined
+      }
+    >
       <FeedCardHeader
         author={item.author}
         meta={item.meta}
@@ -53,33 +69,13 @@ function PostFeedCard({ item, onLike, onComment, onMore }: Props) {
         />
       )}
 
-      {item.canInteract !== false && (
-      <FeedActions
-        likeCount={item.likeCount}
-        isLiked={item.isLiked}
-        commentCount={item.commentCount}
-        shareTitle={item.title || "Post from HomeConnect"}
-        shareBody={item.description}
-        shareUrl={buildShareUrl("post", item.id, item.title)}
-        onLike={onLike}
-        onComment={onComment}
-      />
-      )}
-    </View>
+    </FeedCard>
   );
 }
 
 export default memo(PostFeedCard);
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 15,
-    gap: 16,
-    borderWidth: 1,
-    borderColor: "#00000010"
-  },
   title: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginBottom: -8 },
   body: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular", },
   image: { width: "100%", aspectRatio: 1.6, borderRadius: 8 },
