@@ -5,7 +5,6 @@ import VerificationGateModal from "@/components/common/VerificationGateModal";
 import { useToast } from "@/components/common/Toast";
 import NoDataCard from "@/components/common/NoDataCard";
 import { useVerificationGate } from "@/hooks/useVerificationGate";
-import { useCommentsSync } from "@/hooks/useCommentsSync";
 import { usePermissions } from "@/hooks/usePermissions";
 import { UserRole } from "@/types/roles";
 import { getFeedMenuOptions } from "@/lib/feedMenu";
@@ -15,8 +14,8 @@ import { hapticLight, hapticMedium } from "@/lib/haptics";
 import { createInFlightGuard } from "@/lib/inFlightGuard";
 import { Flag, Trash2, User } from "lucide-react-native";
 import { router } from "expo-router";
-import { memo, useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Animated, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import AttendeesSheet from "./AttendeesSheet";
 import CommentsSheet from "./CommentsSheet";
 import ReportModal, { ReportType } from "@/components/modals/ReportModal";
@@ -34,7 +33,18 @@ type Props = {
   /** Infinite scroll: called when the user nears the end of the list. */
   onEndReached?: () => void;
   loadingMore?: boolean;
+  /** Deep link (e.g. from an admin report): scroll to + briefly highlight this exact item. */
+  focus?: { id: string; type: "POST" | "POLL" | "EVENT"; nonce?: string } | null;
+  /** Whether more pages exist, so the target can be searched for in unloaded pages. */
+  hasMore?: boolean;
 };
+
+const HIGHLIGHT_MS = 2000;
+const FADE_MS = 400;
+const matchesFocus = (item: HomeFeedItem, f: NonNullable<Props["focus"]>) =>
+  f.type === "EVENT"
+    ? item.kind === "event" && String(item.mysqlEventId ?? "") === f.id
+    : item.kind === (f.type === "POLL" ? "poll" : "post") && item.id === f.id;
 
 type RowHandlers = {
   actions: HomeFeedActions;
@@ -49,7 +59,27 @@ type RowHandlers = {
  * One feed row. Memoized on (item, h): `h` has a stable identity and an item keeps its identity unless
  * ITS feed changed, so liking/commenting on one post re-renders only that row, not the whole list.
  */
-const FeedRow = memo(function FeedRow({ item, h }: { item: HomeFeedItem; h: RowHandlers }) {
+const FeedRow = memo(function FeedRow({ item, h, highlighted }: { item: HomeFeedItem; h: RowHandlers; highlighted?: boolean }) {
+  const hl = useTheme().colors.brand;
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    // On: instant. Off: smooth fade back to the untouched card.
+    if (highlighted) fade.setValue(1);
+    else Animated.timing(fade, { toValue: 0, duration: FADE_MS, useNativeDriver: true }).start();
+  }, [highlighted, fade]);
+  return (
+    <View>
+      <FeedRowInner item={item} h={h} />
+      {/* Overlay: no layout shift and nothing left on the card once faded out. */}
+      <Animated.View
+        pointerEvents="none"
+        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderRadius: 14, borderColor: hl, backgroundColor: `${hl}14`, opacity: fade }}
+      />
+    </View>
+  );
+});
+
+const FeedRowInner = memo(function FeedRowInner({ item, h }: { item: HomeFeedItem; h: RowHandlers }) {
 
       const common = {
         onLike: () => {
@@ -122,14 +152,49 @@ function FeedList({
   contentPaddingBottom = 24,
   onEndReached,
   loadingMore = false,
+  focus = null,
+  hasMore = false,
 }: Props) {
   const t = useTheme();
+  const listRef = useRef<FlatList<HomeFeedItem>>(null);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const doneFocus = useRef<string | null>(null);
+  const focusKey = focus ? `${focus.type}:${focus.id}:${focus.nonce ?? ""}` : null;
+  const focusIndex = useMemo(() => (focus ? items.findIndex((i) => matchesFocus(i, focus)) : -1), [items, focus]);
+  // Timers live in refs: a re-render / feed refresh must NOT cancel the clear timer (that left the highlight stuck).
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => { timers.current.forEach(clearTimeout); timers.current = []; }, []);
+  useEffect(() => {
+    if (!focus || !focusKey || doneFocus.current === focusKey) return;
+    if (focusIndex >= 0) {
+      doneFocus.current = focusKey; // once per explicit View action
+      const id = items[focusIndex].id;
+      timers.current.push(
+        setTimeout(() => {
+          listRef.current?.scrollToIndex({ index: focusIndex, viewPosition: 0.15, animated: true });
+          setHighlightId(id);
+          timers.current.push(setTimeout(() => setHighlightId(null), HIGHLIGHT_MS));
+        }, 250),
+      );
+      return;
+    }
+    // Not loaded yet: page forward until found or exhausted (never highlights an unrelated item).
+    if (hasMore && !loadingMore) onEndReached?.();
+  }, [focus, focusKey, focusIndex, items, hasMore, loadingMore, onEndReached]);
   const { showToast } = useToast();
   const { requireVerified, gate, closeGate } = useVerificationGate();
   const { hasAnyRole } = usePermissions();
   const isAdmin = hasAnyRole([UserRole.ADMIN, UserRole.SUPER_ADMIN]);
+  // `commentsFor` is the last thread opened and is kept after close so the sheet's content doesn't blank
+  // out while its slide-out animation runs; `commentsOpen` is what shows/hides the sheet. One call sets
+  // both (batched into a single render). The thread sync itself lives in CommentsSheet.
   const [commentsFor, setCommentsFor] = useState<string | null>(null);
-  useCommentsSync(commentsFor);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const openComments = useCallback((id: string | null) => {
+    setCommentsFor(id);
+    setCommentsOpen(!!id);
+  }, []);
+  const closeComments = useCallback(() => setCommentsOpen(false), []);
   const [attendeesFor, setAttendeesFor] = useState<string | null>(null);
   const [moreFor, setMoreFor] = useState<string | null>(null);
   // Frozen at the moment Delete is tapped so the confirm dialog's wording
@@ -184,12 +249,12 @@ function FeedList({
 
   // Stable bundle for the rows: they re-render only when their own item changes.
   const rowHandlers = useMemo<RowHandlers>(
-    () => ({ actions, requireVerified, showToast, setCommentsFor, setMoreFor, setAttendeesFor }),
-    [actions, requireVerified, showToast],
+    () => ({ actions, requireVerified, showToast, setCommentsFor: openComments, setMoreFor, setAttendeesFor }),
+    [actions, requireVerified, showToast, openComments],
   );
   const renderItem = useCallback(
-    ({ item }: { item: HomeFeedItem }) => <FeedRow item={item} h={rowHandlers} />,
-    [rowHandlers],
+    ({ item }: { item: HomeFeedItem }) => <FeedRow item={item} h={rowHandlers} highlighted={item.id === highlightId} />,
+    [rowHandlers, highlightId],
   );
 
   const keyExtractor = useCallback((item: HomeFeedItem) => item.id, []);
@@ -197,6 +262,12 @@ function FeedList({
   return (
     <>
       <FlatList
+        ref={listRef}
+        extraData={highlightId}
+        onScrollToIndexFailed={(info) => {
+          listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+          setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.15, animated: true }), 150);
+        }}
         data={items}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
@@ -243,12 +314,13 @@ function FeedList({
       )}
 
       <CommentsSheet
-        visible={!!commentsFor}
-        onClose={() => setCommentsFor(null)}
+        visible={commentsOpen}
+        onClose={closeComments}
         comments={commentsFor ? (byId[commentsFor]?.comments ?? []) : []}
         feedId={commentsFor ?? undefined}
         onRetry={(id) => commentsFor && void useFeedsStore.getState().retryComment(commentsFor, id)}
         onDiscard={(id) => commentsFor && useFeedsStore.getState().discardComment(commentsFor, id)}
+        onDelete={(id) => (commentsFor ? useFeedsStore.getState().deleteComment(commentsFor, id) : Promise.resolve())}
         onSubmit={async (text, parentCommentId) => {
           if (commentsFor) await actions.addComment(commentsFor, text, parentCommentId);
         }}

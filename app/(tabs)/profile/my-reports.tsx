@@ -7,8 +7,9 @@ import TitleHeader from "@/components/UI/TitleHeader";
 import FormSheetModal from "@/components/modals/FormSheetModal";
 import { Get } from "@/lib/httpMethods";
 import { useTheme } from "@/theme/theme";
-import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { reportStatusColor, reportStatusLabel } from "@/lib/reportStatus";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -23,6 +24,9 @@ type MyReport = {
   targetType: string;
   targetId: number | string;
   reportedEntity?: ReportedEntity;
+  reportedTitle?: string | null;
+  contentDeleted?: boolean;
+  statusUpdatedAt?: string;
   reason: string;
   description?: string;
   status: string;
@@ -51,9 +55,12 @@ export default function MyReportsScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Refetch on every focus so status changes show up without logout/restart.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
   return (
     <View style={[styles.container, { backgroundColor: t.colors.white, paddingTop: insets.top }]}>
@@ -100,10 +107,10 @@ export default function MyReportsScreen() {
                   <Text style={[styles.rowTitle, { color: t.colors.textPrimary }]}>
                     Reported {item.targetType.charAt(0) + item.targetType.slice(1).toLowerCase()}
                   </Text>
-                  <Badge label={item.status} />
+                  <Badge label={reportStatusLabel(item.status)} color={reportStatusColor(item.status)} size="sm" />
                 </View>
                 <Text style={[styles.rowContent, { color: t.colors.textPrimary }]} numberOfLines={2}>
-                  {entity ? (entity.title ?? entity.content ?? `#${item.targetId}`) : "This content is no longer available"}
+                  {item.reportedTitle ?? entity?.title ?? entity?.content ?? (entity ? `#${item.targetId}` : "This content is no longer available")}{!entity ? " (Deleted)" : ""}
                 </Text>
                 {!!entity?.author?.name && (
                   <Text style={[styles.rowMeta, { color: t.colors.textSecondary }]}>By: {entity.author.name}</Text>
@@ -114,8 +121,8 @@ export default function MyReportsScreen() {
                 )}
                 <Text style={[styles.rowMeta, { color: t.colors.textSecondary }]}>
                   Reported: {new Date(item.createdAt).toLocaleDateString()}
-                  {item.updatedAt && item.updatedAt !== item.createdAt
-                    ? `  •  Updated: ${new Date(item.updatedAt).toLocaleDateString()}`
+                  {(item.statusUpdatedAt ?? item.updatedAt) && (item.statusUpdatedAt ?? item.updatedAt) !== item.createdAt
+                    ? `  •  Status updated: ${new Date((item.statusUpdatedAt ?? item.updatedAt)!).toLocaleDateString()}`
                     : ""}
                 </Text>
                 </View>
@@ -132,12 +139,10 @@ export default function MyReportsScreen() {
               <Text style={[styles.rowTitle, { color: t.colors.textPrimary }]}>
                 Reported {selected.targetType.charAt(0) + selected.targetType.slice(1).toLowerCase()}
               </Text>
-              <Badge label={selected.status} />
+              <Badge label={reportStatusLabel(selected.status)} color={reportStatusColor(selected.status)} size="sm" />
             </View>
             <Text style={[styles.rowContent, { color: t.colors.textPrimary }]}>
-              {selected.reportedEntity
-                ? (selected.reportedEntity.title ?? selected.reportedEntity.content ?? `#${selected.targetId}`)
-                : "This content is no longer available"}
+              {selected.reportedTitle ?? selected.reportedEntity?.title ?? selected.reportedEntity?.content ?? (selected.reportedEntity ? `#${selected.targetId}` : "This content is no longer available")}{!selected.reportedEntity ? " (Deleted)" : ""}
             </Text>
             {!!selected.reportedEntity?.author?.name && (
               <Text style={[styles.rowMeta, { color: t.colors.textSecondary }]}>By: {selected.reportedEntity.author.name}</Text>

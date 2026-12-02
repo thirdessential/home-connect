@@ -7,10 +7,10 @@ import Skeleton from "@/components/UI/Skeleton";
 import TitleHeader from "@/components/UI/TitleHeader";
 import { Get } from "@/lib/httpMethods";
 import { useTheme } from "@/theme/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { REPORT_FILTERS, ReportFilter, reportStatusColor, reportStatusLabel } from "@/lib/reportStatus";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useRef, useState } from "react";
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ReportedEntity = {
@@ -26,6 +26,8 @@ type AdminReport = {
   targetType: string;
   targetId: number | string;
   reportedEntity?: ReportedEntity;
+  reportedTitle?: string | null;
+  contentDeleted?: boolean;
   reason: string;
   description?: string;
   status: string;
@@ -46,42 +48,76 @@ export default function SocietyReportsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [filter, setFilter] = useState<ReportFilter>("PENDING");
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  // Guards against out-of-order responses when tabs are switched quickly.
+  const requestSeq = useRef(0);
 
-  const load = useCallback(async (pageToLoad = 1) => {
+  const load = useCallback(async (pageToLoad = 1, activeFilter: ReportFilter = filter) => {
+    const seq = ++requestSeq.current;
     setLoading(true);
     setError(null);
     try {
       // Real shape: { success, data: { reports: [...], pagination: { page, totalPages } } }
-      const res = await Get<{ success: boolean; data: { reports: AdminReport[]; pagination: { page: number; totalPages: number } } }>(
-        `/api/admin/reports?page=${pageToLoad}&limit=20${societyId ? `&societyId=${encodeURIComponent(String(societyId))}` : ""}`,
+      const res = await Get<{ success: boolean; data: { reports: AdminReport[]; counts?: Record<string, number>; pagination: { page: number; totalPages: number } } }>(
+        `/api/admin/reports?page=${pageToLoad}&limit=20${activeFilter !== "ALL" ? `&status=${activeFilter}` : ""}${societyId ? `&societyId=${encodeURIComponent(String(societyId))}` : ""}`,
       );
+      if (seq !== requestSeq.current) return;
       const rows = res?.data?.reports ?? [];
-      setReports((prev) => (pageToLoad > 1 ? [...prev, ...rows] : rows));
+      if (res?.data?.counts) setCounts(res.data.counts);
+      setReports((prev) => {
+        if (pageToLoad <= 1) return rows;
+        const seen = new Set(prev.map((r) => String(r.id)));
+        return [...prev, ...rows.filter((r) => !seen.has(String(r.id)))];
+      });
       setPage(res?.data?.pagination?.page ?? pageToLoad);
       setTotalPages(res?.data?.pagination?.totalPages ?? 1);
     } catch (err: any) {
-      setError(err?.message ?? "Failed to load reports");
+      if (seq === requestSeq.current) setError(err?.message ?? "Failed to load reports");
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
-  }, [societyId]);
+  }, [societyId, filter]);
 
-  useEffect(() => {
-    load(1);
-  }, [load]);
+  // Refetch on focus too, so a moderation action in Report Details is reflected
+  // (list + counts) as soon as the admin comes back.
+  useFocusEffect(
+    useCallback(() => {
+      void load(1);
+    }, [load]),
+  );
+
+  const selectFilter = (f: ReportFilter) => {
+    if (f === filter) return;
+    setFilter(f);
+    setReports([]);
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: t.colors.white, paddingTop: insets.top }]}>
       <TitleHeader title="Society Reports" onBackPress={() => router.back()} />
-      <TouchableOpacity
-        onPress={() => router.back()}
-        hitSlop={8}
-        accessibilityRole="button"
-        style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 20, paddingVertical: 10, alignSelf: "flex-start" }}
-      >
-        <Ionicons name="arrow-back" size={16} color={t.colors.brandDark ?? t.colors.primary} />
-        <Text style={{ fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", color: t.colors.brandDark ?? t.colors.primary }}>Back to Dashboard</Text>
-      </TouchableOpacity>
+      <View style={[styles.tabsWrap, { borderBottomColor: t.colors.border }]}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+          {REPORT_FILTERS.map((f) => {
+            const active = f === filter;
+            const color = reportStatusColor(f);
+            return (
+              <TouchableOpacity
+                key={f}
+                onPress={() => selectFilter(f)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={[styles.tab, { borderBottomColor: active ? color : "transparent" }]}
+              >
+                <Text style={[styles.tabText, { color: active ? color : t.colors.textSecondary }]}>
+                  {reportStatusLabel(f)}
+                  {counts[f] != null ? ` (${counts[f]})` : ""}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
       {loading && reports.length === 0 ? (
         <View style={styles.skeletons}>
           {[0, 1, 2].map((i) => (
@@ -93,11 +129,16 @@ export default function SocietyReportsScreen() {
       ) : (
         <FlatList
           data={reports}
+          extraData={filter}
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }, reports.length === 0 && styles.listEmpty]}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={() => load(1)} />}
           ListEmptyComponent={
-            <NoDataCard iconName="flag-outline" message="No reports submitted" subText="Reports residents submit will appear here." />
+            <NoDataCard
+              iconName="flag-outline"
+              message={filter === "ALL" ? "No reports submitted" : `No ${reportStatusLabel(filter).toLowerCase()} reports`}
+              subText="Reports residents submit will appear here."
+            />
           }
           renderItem={({ item }) => {
             const entity = item.reportedEntity;
@@ -110,9 +151,10 @@ export default function SocietyReportsScreen() {
                 <View style={styles.rowTitleLine}>
                   <Text style={[styles.rowTitle, { color: t.colors.textPrimary }]}>
                     {item.targetType}
-                    {entity ? `: ${entity.title ?? entity.content ?? `#${item.targetId}`}` : ` #${item.targetId} (deleted)`}
+                    {`: ${item.reportedTitle ?? entity?.title ?? entity?.content ?? `#${item.targetId}`}`}
+                    {!entity ? " (Deleted)" : ""}
                   </Text>
-                  <Badge label={item.status} />
+                  <Badge label={reportStatusLabel(item.status)} color={reportStatusColor(item.status)} size="sm" />
                 </View>
                 {!!entity?.content && !!entity?.title && (
                   <Text style={[styles.rowMeta, { color: t.colors.textSecondary }]} numberOfLines={2}>{entity.content}</Text>
@@ -136,7 +178,7 @@ export default function SocietyReportsScreen() {
           }}
           onEndReachedThreshold={0.4}
           onEndReached={() => {
-            if (!loading && page < totalPages) load(page + 1);
+            if (!loading && page < totalPages) void load(page + 1);
           }}
         />
       )}
@@ -151,6 +193,10 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: 16, paddingTop: 8 },
   listEmpty: { flexGrow: 1, justifyContent: "center" },
   row: { padding: 12, marginBottom: 12, borderRadius: 12, borderWidth: 1, gap: 4 },
+  tabsWrap: { borderBottomWidth: StyleSheet.hairlineWidth },
+  tabs: { paddingHorizontal: 12 },
+  tab: { paddingHorizontal: 12, paddingVertical: 12, borderBottomWidth: 3 },
+  tabText: { fontSize: 13, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   rowTitleLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   rowTitle: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", flexShrink: 1 },
   rowMeta: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginTop: 1 },

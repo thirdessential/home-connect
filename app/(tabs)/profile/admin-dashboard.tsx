@@ -723,11 +723,11 @@ export default function AdminDashboard() {
               <View onLayout={(e) => { sectionY.current = e.nativeEvent.layout.y; }}>
                 {currentView === "pending" && (
                   <>
-                    <DrillDownHeader
+                    {/* <DrillDownHeader
                       title="Pending Requests"
                       societyName={adminSociety?.name}
                       countLabel={`${pendingContent.totalCount} pending`}
-                    />
+                    /> */}
                     <PendingRequestsSection
                       requests={displayData.requests}
                       allRequestsSelected={allRequestsSelected}

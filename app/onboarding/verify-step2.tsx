@@ -9,7 +9,7 @@ import { useUserStore } from "@/store/useUserStore";
 import { getHeight, getWidth } from "@/theme/theme";
 import { TERRACE_COLORS } from "@/assets/constants/auth.constant";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -25,6 +25,7 @@ function VerifyStep2Screen() {
   }>();
   const { showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false); // state updates are async: a fast double tap must not send two requests
   const [ownerOrTenant, setOwnerOrTenant] = useState<OwnerOrTenant | null>(null);
 
   const towerList = useSocietyStore((s) => s.towerList);
@@ -47,6 +48,8 @@ function VerifyStep2Screen() {
         router.replace("/onboarding/verify-confirmation");
         return;
       }
+      if (submittingRef.current) return;
+      submittingRef.current = true;
       setSubmitting(true);
       try {
         const towerName = towerId ? getTowerById(towerId, towerList)?.name : undefined;
@@ -73,6 +76,7 @@ function VerifyStep2Screen() {
       } catch (err: any) {
         showToast(err?.message || "Failed to submit verification. Please try again.", "error");
       } finally {
+        submittingRef.current = false;
         setSubmitting(false);
       }
     },

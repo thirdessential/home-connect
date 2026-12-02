@@ -4,7 +4,7 @@ import { createDebouncedStorage } from "@/lib/debouncedStorage";
 import { dedupeFeeds, isFeedCacheFresh, persistableFeeds } from "@/lib/feedCache";
 import { createInFlightGuard } from "@/lib/inFlightGuard";
 import { createLikeCoordinator, isLikedBy, withLiked } from "@/lib/likeSync";
-import { reconcileConfirmedComment } from "@/lib/commentReconcile";
+import { isCommentAlreadyGone, reconcileConfirmedComment, removeCommentTree, sameCommentIds } from "@/lib/commentReconcile";
 import { FEED_PAGE_SIZE, mergeFeedPage } from "@/lib/feedPaging";
 import { hasVoted, revertVote } from "@/lib/pollVote";
 import { zustandStorage } from "@/lib/storage";
@@ -81,6 +81,7 @@ const sendComment = async (fid: string, id: string, payload: any) => {
 // Persisting the whole feed list on every tap (twice per like: optimistic + server result) blocked
 // the JS thread with a large JSON.stringify + storage write. Coalesce writes: latest state wins.
 const commentSyncGuard = createInFlightGuard();
+const commentDeleteGuard = createInFlightGuard();
 // A rejected write is caught (never an unhandled rejection) and pending state is flushed when the
 // app leaves the foreground, so the last second of changes is not lost if the OS then kills it.
 const debouncedFeedStorage = createDebouncedStorage(zustandStorage, 1500);
@@ -387,6 +388,32 @@ export const useFeedsStore = create<FeedsState>()(
                         f._id === feedId ? { ...f, comments: (f.comments || []).filter((c: any) => c._id !== tempId) } : f,
                     ),
                 })),
+            // Deletes a posted comment (the server checks ownership / moderation scope). The row and its replies leave
+            // the store only after the server confirmed, so the count and the list never run ahead of the backend.
+            // Rejects with the server's message on failure; a second call for the same comment while one is in flight
+            // is ignored. An unsent (pending/failed) row exists only locally and is simply discarded.
+            deleteComment: async (feedId, commentId) => {
+                const row = get().feeds.find((f) => f._id === feedId)?.comments?.find((c: any) => c._id === commentId) as any;
+                if (row?.pending || row?.failed) {
+                    get().discardComment(feedId, commentId);
+                    return;
+                }
+                await commentDeleteGuard.run(`${feedId}:${commentId}`, async () => {
+                    try {
+                        await Delete(`/api/feed/comment/${feedId}/${commentId}`);
+                    } catch (e: any) {
+                        // Already deleted elsewhere (owner on another device, a moderator): drop it locally too.
+                        if (!isCommentAlreadyGone(e)) throw e;
+                    }
+                    set((state) => ({
+                        feeds: state.feeds.map((f) =>
+                            f._id === feedId
+                                ? { ...f, comments: removeCommentTree(f.comments as any[], commentId) }
+                                : f,
+                        ),
+                    }));
+                });
+            },
             // Pulls only this thread's comments (other users' new comments) without rebuilding the feed.
             // Skipped while one of our own optimistic comments is in flight so it can't be clobbered or
             // duplicated; the POST response replaces the list when it lands. Returns false on failure.
@@ -396,6 +423,9 @@ export const useFeedsStore = create<FeedsState>()(
                     if (!current || (current.comments || []).some((c: any) => c.pending || c.failed)) return true;
                     const response = await Get<{ success: boolean; comments: any[] }>(`/api/feed/comment/${feedId}`);
                     if (!response?.success || !Array.isArray(response.comments)) return false;
+                    // Nothing new: skip the write (it would re-render the whole Home list while the sheet opens).
+                    const latest = get().feeds.find((f) => f._id === feedId);
+                    if (latest && sameCommentIds(latest.comments, response.comments)) return true;
                     set((state) => ({
                         feeds: state.feeds.map((f) => {
                             if (f._id !== feedId) return f;

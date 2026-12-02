@@ -1,5 +1,6 @@
 import { AUTH_PAGE, TERRACE_AUTH, TERRACE_COLORS } from "@/assets/constants/auth.constant";
 import { images } from "@/assets/images";
+import AuthHeroImage from "@/components/auth/AuthHeroImage";
 import TerraceHeader from "@/components/auth/TerraceHeader";
 import { useToast } from "@/components/common/Toast";
 import ActionButton from "@/components/inputs/ActionButton";
@@ -9,12 +10,10 @@ import { useUserStore } from "@/store/useUserStore";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { describeOtpError, isOtpRejection } from "@/lib/authErrors";
 import { createTapGuard } from "@/lib/tapGuard";
-import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { manropeFamily } from "@/theme/fonts";
 import { getHeight, getWidth } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -53,7 +52,6 @@ export default function VerifyOtpScreen() {
     },
     [showStatusToast],
   );
-  const keyboardHeight = useKeyboardHeight();
   const params = useLocalSearchParams<{ phone?: string }>();
   const phone = typeof params.phone === "string" ? params.phone : "";
 
@@ -71,20 +69,16 @@ export default function VerifyOtpScreen() {
 
   const shift = useRef(new Animated.Value(0)).current;
   const cardRef = useRef<HostInstance>(null);
-  const lift = useKeyboardLift(cardRef, getHeight(30));
-  const logoOpacity = useRef(new Animated.Value(1)).current;
+  const { lift, keyboardOpen, expectKeyboard } = useKeyboardLift(cardRef, insets.top);
+  // The logo stays visible (same as Login); only the card moves.
   useEffect(() => {
-    const open = keyboardHeight > 0;
-    Animated.parallel([
-      Animated.timing(shift, {
-        toValue: -lift,
-        duration: 260,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.timing(logoOpacity, { toValue: open ? 0 : 1, duration: 220, useNativeDriver: true }),
-    ]).start();
-  }, [keyboardHeight, lift, shift, logoOpacity]);
+    Animated.timing(shift, {
+      toValue: -lift,
+      duration: 260,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [lift, shift]);
 
   const startTimer = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -191,15 +185,18 @@ export default function VerifyOtpScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.flex}>
-        <Animated.View style={[styles.top, { opacity: logoOpacity }]}>
+        <Animated.View style={[styles.top]}>
           <TerraceHeader onBack={goBack} />
         </Animated.View>
 
-        <HeroImage />
+        <AuthHeroImage source={images.OtpBgimage} collapsed={keyboardOpen} />
     
 
-        <Animated.View ref={cardRef} style={[styles.cardWrap, { transform: [{ translateY: shift }] }]}>
-          <View style={[styles.card, { paddingBottom: insets.bottom + getHeight(20) }]}>
+        {/* Static slot (measured) + animated child (translated): see useKeyboardLift. */}
+        <View ref={cardRef} style={[styles.cardWrap, keyboardOpen && styles.cardWrapKeyboard]}>
+        <Animated.View style={{ transform: [{ translateY: shift }] }}>
+          {/* With the keyboard open the nav-bar inset is under the keyboard: don't leave it as blank space. */}
+          <View style={[styles.card, { paddingBottom: keyboardOpen ? getHeight(16) : insets.bottom + getHeight(20) }]}>
             <Text style={styles.title}>Verify Your Number</Text>
             <Text style={styles.sentText}>
               We've sent a 6-digit verification code to your mobile number.
@@ -223,7 +220,7 @@ export default function VerifyOtpScreen() {
             </View>
 
             <View style={styles.otpWrap}>
-              <BoxedOTP value={otp} onChange={handleOtpChange} error={error} />
+              <BoxedOTP value={otp} onChange={handleOtpChange} error={error} onFocusIntent={expectKeyboard} />
             </View>
 
             <Text style={styles.didnt}>Didn't receive the code?</Text>
@@ -261,26 +258,11 @@ export default function VerifyOtpScreen() {
             />
           </View>
         </Animated.View>
+        </View>
       </View>
     </SafeAreaView>
   );
 }
-
-// Memoised so typing / timer ticks never re-render the image.
-const HeroImage = React.memo(function HeroImage() {
-  return (
-    <View style={styles.heroWrap}>
-      <Image
-        source={images.OtpBgimage}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        contentPosition="top"
-        transition={200}
-        cachePolicy="memory-disk"
-      />
-    </View>
-  );
-});
 
 const styles = StyleSheet.create({
   safe: { flex: 1, overflow: "hidden", backgroundColor: TERRACE_COLORS.screenBg },
@@ -290,9 +272,12 @@ const styles = StyleSheet.create({
     paddingTop: getHeight(8),
     paddingBottom: getHeight(10),
     backgroundColor: TERRACE_COLORS.screenBg,
+    // Above the lifted card: on a short screen the card tucks under the logo instead of covering it.
+    zIndex: 2,
   },
-  heroWrap: { flex:1, minHeight: 0, overflow: "hidden", backgroundColor: "#EDE7DD"},
   cardWrap: { marginTop: -getHeight(28), flexShrink: 0 },
+  // The card no longer overlaps an illustration while the keyboard is open.
+  cardWrapKeyboard: { marginTop: 0 },
   card: {
     backgroundColor: TERRACE_COLORS.screenBg,
     borderTopLeftRadius: getWidth(32),

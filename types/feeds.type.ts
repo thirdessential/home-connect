@@ -29,6 +29,7 @@ export interface FeedsState {
     addComment: (feedId: string, comment: any) => Promise<void>;
     retryComment: (feedId: string, tempId: string) => Promise<void>;
     discardComment: (feedId: string, tempId: string) => void;
+    deleteComment: (feedId: string, commentId: string) => Promise<void>;
     syncComments: (feedId: string) => Promise<boolean>;
     addReply: (feedId: string, commentId: string, reply: any) => void;
     votePoll: (feedId: string, optionId: string, userId: string) => Promise<void>;

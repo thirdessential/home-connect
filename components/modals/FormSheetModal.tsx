@@ -1,6 +1,6 @@
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Animated,
   Modal,
@@ -44,6 +44,8 @@ export type FormSheetModalProps = {
   fullHeight?: boolean;
   /** Opt-in: shows a drag handle and lets the user swipe the sheet down to dismiss it. */
   showHandle?: boolean;
+  /** Fired once the sheet is on screen (after the slide-in). */
+  onShow?: () => void;
 };
 
 type PanHandlers = ReturnType<typeof PanResponder.create>["panHandlers"];
@@ -89,7 +91,7 @@ function SwipeDismissPanel({
 
 export default function FormSheetModal({
   visible,
-  onClose,
+  onClose: onCloseProp,
   title,
   subtitle,
   children,
@@ -100,25 +102,33 @@ export default function FormSheetModal({
   compactHeader = false,
   fullHeight = false,
   showHandle = false,
+  onShow,
 }: FormSheetModalProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-    const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  // Every close path (X, backdrop, swipe, Android back) blurs the focused input first, in the same
+  // tap. If the sheet is unmounted while the input still has focus, the keyboard hides only after
+  // the Modal window is gone: a second tap, a stuck keyboard-sized gap, or a frozen half-open sheet.
+  const onClose = useCallback(() => {
+    Keyboard.dismiss();
+    onCloseProp();
+  }, [onCloseProp]);
 
   useEffect(() => {
-      const show = Keyboard.addListener("keyboardDidShow", () => {
-        setKeyboardOpen(true);
-      });
-  
-      const hide = Keyboard.addListener("keyboardDidHide", () => {
-        setKeyboardOpen(false);
-      });
-  
-      return () => {
-        show.remove();
-        hide.remove();
-      };
-    }, []);
+    // iOS reports the keyboard BEFORE it animates (Will*), Android only after (Did*). Using Did* on
+    // iOS kept the nav-bar inset (+16) stacked on the keyboard padding for the whole animation, then
+    // snapped it away — the blank gap above the keyboard and the layout jump.
+    const showEvt = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvt = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const show = Keyboard.addListener(showEvt, () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener(hideEvt, () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   const Header = compactHeader ? (
     <View style={styles.compactHeaderRow}>
@@ -217,6 +227,7 @@ export default function FormSheetModal({
       visible={visible}
       animationType="slide"
       onRequestClose={onClose}
+      onShow={onShow}
       statusBarTranslucent
     >
       <KeyboardAvoidingView

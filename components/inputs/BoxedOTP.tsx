@@ -9,6 +9,8 @@ type Props = {
   length?: number;
   autoFocus?: boolean;
   error?: boolean;
+  /** Called when the user presses / focuses the field — i.e. just before the keyboard opens. */
+  onFocusIntent?: () => void;
 };
 
 /**
@@ -21,6 +23,7 @@ export default function BoxedOTP({
   length = 6,
   autoFocus = false,
   error = false,
+  onFocusIntent,
 }: Props) {
   const theme = useTheme();
   const inputRef = useRef<TextInputInstance>(null);
@@ -58,7 +61,7 @@ export default function BoxedOTP({
   };
 
   return (
-    <Pressable onPress={() => focus()} style={styles.row}>
+    <Pressable onPress={() => focus()} onPressIn={onFocusIntent} style={styles.row}>
       {Array.from({ length }).map((_, i) => {
         const char = value[i] ?? "";
         const isFilled = char !== "";
@@ -76,6 +79,7 @@ export default function BoxedOTP({
           <Pressable
             key={i}
             onPress={() => focus(i)}
+            onPressIn={onFocusIntent}
             style={[
               styles.cell,
               {
@@ -100,7 +104,10 @@ export default function BoxedOTP({
         maxLength={length}
         autoFocus={autoFocus}
         caretHidden
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          onFocusIntent?.();
+        }}
         onBlur={() => setFocused(false)}
         style={styles.hiddenInput}
       />

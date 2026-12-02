@@ -1,5 +1,5 @@
 import { useFeedsStore } from "@/store/useFeedsStore";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 
 const POLL_MS = 12_000;
@@ -10,7 +10,10 @@ const MAX_FAILURES = 3;
  * poll while the sheet is open and the app is in the foreground. Stops after repeated failures
  * (offline, or an item with no server thread) instead of retrying forever, and tears down on close.
  */
-export function useCommentsSync(feedId: string | null) {
+export function useCommentsSync(feedId: string | null): { loading: boolean } {
+  // Which thread has finished its first sync. `loading` is derived from it (no state set in the effect body),
+  // so a thread that was synced before reopens straight on its cached comments.
+  const [syncedFor, setSyncedFor] = useState<string | null>(null);
   useEffect(() => {
     if (!feedId) return;
     let failures = 0;
@@ -25,6 +28,7 @@ export function useCommentsSync(feedId: string | null) {
       } catch {
         ok = false;
       }
+      if (!stopped) setSyncedFor(feedId);
       failures = ok ? 0 : failures + 1;
       if (failures >= MAX_FAILURES) {
         stopped = true;
@@ -43,4 +47,5 @@ export function useCommentsSync(feedId: string | null) {
       sub.remove();
     };
   }, [feedId]);
+  return { loading: !!feedId && syncedFor !== feedId };
 }

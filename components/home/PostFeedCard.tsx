@@ -3,8 +3,9 @@ import { buildShareUrl } from "@/lib/links";
 import { useTheme } from "@/theme/theme";
 import { HomeFeedItem } from "@/types/homeFeed.type";
 import { Image } from "expo-image";
-import { memo } from "react";
-import { StyleSheet, Text } from "react-native";
+import { memo, useState } from "react";
+import { Pressable, StyleSheet, Text } from "react-native";
+import ImageViewerModal from "../UI/ImageViewerModal";
 import ExpandableText from "./ExpandableText";
 import FeedActions from "./FeedActions";
 import FeedCard from "./FeedCard";
@@ -20,6 +21,8 @@ type Props = {
 /** Standard text / photo post. */
 function PostFeedCard({ item, onLike, onComment, onMore }: Props) {
   const t = useTheme();
+  const [aspect, setAspect] = useState(1.25);
+  const [viewerOpen, setViewerOpen] = useState(false);
 
   return (
     <FeedCard
@@ -59,14 +62,27 @@ function PostFeedCard({ item, onLike, onComment, onMore }: Props) {
       )}
 
       {!!item.image && (
-        <Image
-          source={{ uri: item.image, cacheKey: stableImageCacheKey(item.image) }}
-          style={[styles.image, { backgroundColor: t.colors.surfaceAlt }]}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          recyclingKey={item.id}
-          transition={150}
-        />
+        <>
+          <Pressable onPress={() => setViewerOpen(true)} accessibilityRole="imagebutton">
+            <Image
+              source={{ uri: item.image, cacheKey: stableImageCacheKey(item.image) }}
+              style={[styles.image, { aspectRatio: aspect, backgroundColor: t.colors.surfaceAlt }]}
+              contentFit="contain"
+              cachePolicy="memory-disk"
+              recyclingKey={item.id}
+              transition={150}
+              onLoad={(e) => {
+                const { width, height } = e.source;
+                if (width > 0 && height > 0) setAspect(Math.min(Math.max(width / height, 0.5), 2.5));
+              }}
+            />
+          </Pressable>
+          <ImageViewerModal
+            images={[item.image]}
+            visible={viewerOpen}
+            onClose={() => setViewerOpen(false)}
+          />
+        </>
       )}
 
     </FeedCard>
@@ -78,5 +94,5 @@ export default memo(PostFeedCard);
 const styles = StyleSheet.create({
   title: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginBottom: -8 },
   body: { fontSize: 15, letterSpacing: 0.25, lineHeight: 22.5, fontFamily: "Roboto_400Regular", },
-  image: { width: "100%", aspectRatio: 1.6, borderRadius: 8 },
+  image: { width: "100%", borderRadius: 8 },
 });

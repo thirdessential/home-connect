@@ -48,6 +48,7 @@ function SocietyAdminsSection({ societyId, societyName }: Props) {
 
   const [admins, setAdmins] = useState<SocietyAdmin[]>([]);
   const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState(false); // collapsed by default (also after a refresh/remount); UI only: toggling never refetches or drops the loaded admins
   const [pickerVisible, setPickerVisible] = useState(false);
   const [search, setSearch] = useState("");
   const [residents, setResidents] = useState<EligibleResident[]>([]);
@@ -148,10 +149,23 @@ function SocietyAdminsSection({ societyId, societyName }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.heading, { color: t.colors.textPrimary }]}>Society Admins</Text>
+      <View style={styles.headerRow}>
+        <Text style={[styles.heading, { color: t.colors.textPrimary }]} numberOfLines={1}>Society Admins</Text>
+        <TouchableOpacity
+          onPress={() => setExpanded((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          accessibilityLabel={expanded ? "Hide Society Admins" : "Show Society Admins"}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={styles.toggle}
+        >
+          <Text style={[styles.toggleText, { color: t.colors.primary }]}>{expanded ? "Hide" : "Show"}</Text>
+          <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={16} color={t.colors.primary} />
+        </TouchableOpacity>
+      </View>
       <Text style={[styles.sub, { color: t.colors.textSecondary }]}>{societyName}</Text>
 
-      {loading ? (
+      {!expanded ? null : loading ? (
         <ActivityIndicator style={{ marginVertical: 16 }} color={t.colors.primary} />
       ) : admins.length === 0 ? (
         <Text style={[styles.empty, { color: t.colors.textSecondary }]}>
@@ -270,7 +284,10 @@ export default memo(SocietyAdminsSection);
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingVertical: 12 },
-  heading: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  heading: { flexShrink: 1, fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  toggle: { flexDirection: "row", alignItems: "center", gap: 2 },
+  toggleText: { fontSize: 14, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   sub: { fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25, marginBottom: 12 },
   empty: { fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25, marginVertical: 12 },
   card: {

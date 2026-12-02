@@ -1,6 +1,8 @@
 import ActionButton from "@/components/inputs/ActionButton";
 import TextArea from "@/components/inputs/TextArea";
+import { useToast } from "@/components/common/Toast";
 import { Post } from "@/lib/httpMethods";
+import { isDuplicateReportError } from "@/lib/reportErrors";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -12,6 +14,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -113,12 +116,18 @@ export default function ReportModal({
   parentId,
 }: ReportModalProps) {
   const t = useTheme();
+  const { showToast } = useToast();
+  const submittingRef = useRef(false);
+  const { height: windowHeight } = useWindowDimensions();
   const { user: currentUser } = useUserStore();
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
   const [customReason, setCustomReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // "You already have an open report for this item": applies to the whole item, so it is NOT tied to the selected
+  // reason — it stays (with its red styling) when another reason is picked and is cleared only when the modal
+  // closes / reopens.
+  const [duplicateError, setDuplicateError] = useState<string | null>(null);
 
   // Use ref to track previous visible state
   const previousVisibleRef = useRef(visible);
@@ -131,8 +140,9 @@ export default function ReportModal({
       setSelectedReason(null);
       setCustomReason("");
       setSubmitting(false);
-      setSubmitted(false);
+      submittingRef.current = false;
       setError(null);
+      setDuplicateError(null);
     }
     // Update the ref
     previousVisibleRef.current = visible;
@@ -145,6 +155,7 @@ export default function ReportModal({
     selectedReason === "other" ? customReason : selectedReason || "";
 
   const handleSubmit = async () => {
+    if (submittingRef.current) return;
     if (!selectedReason) {
       alert("Please select a reason for reporting");
       return;
@@ -155,7 +166,9 @@ export default function ReportModal({
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
+    setError(null);
     try {
       if (!currentUser?._id) {
         throw new Error("User ID not found");
@@ -177,40 +190,52 @@ export default function ReportModal({
         reason: reasonToSubmit,
       });
 
-      // Only show success if we reach here without throwing
-      setSubmitted(true);
-
-      // Reset and close after showing success
-      setTimeout(() => {
-        setSubmitted(false);
-        setSelectedReason(null);
-        setCustomReason("");
-        setSubmitting(false);
-        onClose();
-      }, 1500);
+      // Confirmed success: reset, close immediately, then toast.
+      setSelectedReason(null);
+      setCustomReason("");
+      setError(null);
+      setSubmitting(false);
+      submittingRef.current = false;
+      onClose();
+      // The RN Modal is its own native window and sits above the root toast while it fades
+      // out, so show the toast once it has gone.
+      setTimeout(
+        () =>
+          showToast(
+            "Report submitted successfully. Thank you for your feedback.",
+            "success",
+          ),
+        350,
+      );
     } catch (error) {
       let message =
         error instanceof Error
           ? error.message
           : "Failed to submit report. Please try again.";
-
-      // Handle specific error cases
+      // Duplicate report (HTTP 409): inline message + red error styling, modal stays open, no toast.
+      if (isDuplicateReportError(message)) {
+        setDuplicateError(message);
+        setSubmitting(false);
+        submittingRef.current = false;
+        return;
+      }
       if (message.includes("already reported")) {
         message =
           "You have already reported this item. Thank you for helping keep our community safe.";
       }
-
+      // Keep the modal open so the user can retry.
       setError(message);
       setSubmitting(false);
-
-      // Don't close modal on error - user can try again or close manually
+      submittingRef.current = false;
+      showToast(message, "error");
     }
   };
 
   const handleClose = () => {
     setSelectedReason(null);
     setCustomReason("");
-    setSubmitted(false);
+    setError(null);
+    setDuplicateError(null);
     onClose();
   };
 
@@ -253,60 +278,10 @@ export default function ReportModal({
               </TouchableOpacity>
             </View>
 
-            {/* Submitted State */}
-            {submitted ? (
-              <View style={styles.successContainer}>
-                <View style={styles.successIcon}>
-                  <Ionicons name="checkmark-circle" size={64} color="#10B981" />
-                </View>
-                <Text
-                  style={[styles.successTitle, { color: t.colors.textPrimary }]}
-                >
-                  Thank you!
-                </Text>
-                <Text
-                  style={[
-                    styles.successMessage,
-                    { color: t.colors.textSecondary },
-                  ]}
-                >
-                  We have received your report and will review it shortly.
-                </Text>
-              </View>
-            ) : error ? (
-              <View style={styles.successContainer}>
-                <View style={styles.errorIcon}>
-                  <Ionicons name="close-circle" size={64} color="#EF4444" />
-                </View>
-                <Text
-                  style={[styles.successTitle, { color: t.colors.textPrimary }]}
-                >
-                  Report Failed
-                </Text>
-                <Text
-                  style={[
-                    styles.successMessage,
-                    { color: t.colors.textSecondary },
-                  ]}
-                >
-                  {error}
-                </Text>
-                <ActionButton
-                  title="Close"
-                  onPress={handleClose}
-                  size="md"
-                  containerStyle={{
-                    marginTop: 20,
-                    width: "80%",
-                    alignSelf: "center",
-                  }}
-                />
-              </View>
-            ) : (
               <ScrollView
                 ref={scrollRef}
                 keyboardShouldPersistTaps="handled"
-                style={styles.content}
+                style={[styles.content, { maxHeight: windowHeight * 0.55 }]}
                 contentContainerStyle={{ paddingVertical: 8 }}
                 showsVerticalScrollIndicator={false}
               >
@@ -321,7 +296,10 @@ export default function ReportModal({
                     Why are you reporting this?*
                   </Text>
 
-                  {reasons.map((reason) => (
+                  {reasons.map((reason) => {
+                    // Selected option turns red (instead of green) while the duplicate-report error is showing.
+                    const accent = duplicateError ? t.colors.error : t.colors.primary;
+                    return (
                     <TouchableOpacity
                       key={reason.id}
                       style={[
@@ -329,11 +307,13 @@ export default function ReportModal({
                         {
                           borderColor:
                             selectedReason === reason.id
-                              ? t.colors.primary
+                              ? accent
                               : t.colors.border,
                           backgroundColor:
                             selectedReason === reason.id
-                              ? t.colors.lightBackground
+                              ? duplicateError
+                                ? t.colors.error + "10"
+                                : t.colors.primary + 10
                               : t.colors.surface,
                         },
                       ]}
@@ -349,7 +329,7 @@ export default function ReportModal({
                           {
                             borderColor:
                               selectedReason === reason.id
-                                ? t.colors.primary
+                                ? accent
                                 : t.colors.border,
                           },
                         ]}
@@ -358,7 +338,7 @@ export default function ReportModal({
                           <View
                             style={[
                               styles.radioInner,
-                              { backgroundColor: t.colors.primary },
+                              { backgroundColor: accent },
                             ]}
                           />
                         )}
@@ -372,7 +352,12 @@ export default function ReportModal({
                         {reason.label}
                       </Text>
                     </TouchableOpacity>
-                  ))}
+                    );
+                  })}
+                  {/* Duplicate-report message next to the reasons; with "Other" the reason box below shows it instead. */}
+                  {duplicateError && selectedReason !== "other" ? (
+                    <Text style={[styles.duplicateText, { color: t.colors.error }]}>{duplicateError}</Text>
+                  ) : null}
                 </View>
 
                 {/* Details Section */}
@@ -387,6 +372,7 @@ export default function ReportModal({
                       maxLength={120}
                       lines={3}
                       disabled={submitting}
+                      error={duplicateError ?? undefined}
                     />
                   </View>
                 )}
@@ -395,7 +381,7 @@ export default function ReportModal({
                 <View
                   style={[
                     styles.infoBanner,
-                    { backgroundColor: t.colors.lightBackground },
+                  { backgroundColor: t.colors.primary+"10" },
                   ]}
                 >
                   <Ionicons
@@ -410,11 +396,15 @@ export default function ReportModal({
                     information to help us improve community safety.
                   </Text>
                 </View>
+                {error ? (
+                  <Text style={{ color: "#EF4444", marginBottom: 12, fontSize: 13 }}>
+                    {error}
+                  </Text>
+                ) : null}
               </ScrollView>
-            )}
 
             {/* Footer Buttons */}
-            {!submitted && !error && (
+            {(
               <View style={styles.footer}>
                 <ActionButton
                   title="Cancel"
@@ -474,6 +464,12 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 0,
     flexShrink: 1,
+  },
+  duplicateText: {
+    marginTop: 4,
+    fontSize: 13,
+    letterSpacing: 0.25,
+    fontFamily: "Roboto_400Regular",
   },
   section: {
     marginBottom: 24,
@@ -535,32 +531,6 @@ const styles = StyleSheet.create({
     fontFamily: "Roboto_400Regular", fontSize: 12, letterSpacing: 0.25,
     flex: 1,
     lineHeight: 18,
-  },
-  successContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-    paddingVertical: 40,
-  },
-  successIcon: {
-    marginBottom: 16,
-  },
-  errorIcon: {
-    marginBottom: 16,
-    alignSelf: "center",
-  },
-  successTitle: {
-    fontSize: 18, letterSpacing: 0.25,
-    fontFamily: "Roboto_700Bold",
-    marginBottom: 8,
-    textAlign: "center",
-  },
-  successMessage: {
-    fontFamily: "Roboto_400Regular", fontSize: 15, letterSpacing: 0.25,
-    textAlign: "center",
-    paddingHorizontal: 24,
-    lineHeight: 22,
   },
   footer: {
     flexDirection: "row",

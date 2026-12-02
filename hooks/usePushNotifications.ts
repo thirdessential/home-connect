@@ -7,7 +7,6 @@ import Constants, { ExecutionEnvironment } from "expo-constants";
 // after confirming we're not in Expo Go, so Expo Go never evaluates it.
 import type * as NotificationsType from "expo-notifications";
 import { router } from "expo-router";
-import { notificationRoute } from "@/lib/notificationRoute";
 import { setRegisteredPushToken } from "@/lib/pushTokenRegistry";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
@@ -333,7 +332,9 @@ export function usePushNotifications() {
         receivedAt: new Date().toISOString(),
       });
       void useNotificationStore.getState().fetchAll();
-      router.push(notificationRoute(content.data as any));
+      // A tap (foreground, background or cold start) opens the Notifications screen and nothing else: the payload
+      // never picks the destination. `navigate` reuses an already-open Notifications screen instead of stacking one.
+      router.navigate("/(shared)/notifications");
     };
     responseSub.current = Notifications.addNotificationResponseReceivedListener(handleResponse);
     // A tap that cold-started the app happens before this listener exists

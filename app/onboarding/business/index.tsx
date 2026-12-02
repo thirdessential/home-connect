@@ -167,6 +167,8 @@ const toDisplayUrl = (p?: string | null) => buildImageUrl(p) ?? null;
 
 const isRemote = (uri: string) => uri.startsWith("http") || uri.startsWith("/uploads");
 
+const ALREADY_HAS_BUSINESS = "You already have a business account.";
+
 function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => void; isEdit?: boolean }) {
   const { showToast } = useToast();
   const s = useBusinessRegistrationStore();
@@ -184,10 +186,11 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
   const allowLeaveRef = useRef(false);
   useEffect(() => {
     if (!isBusinessUser) return;
+    showToast(ALREADY_HAS_BUSINESS, "info");
     allowLeaveRef.current = true;
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/create");
-  }, [isBusinessUser]);
+  }, [isBusinessUser, showToast]);
 
   // Edit mode ("Edit Your Business Account") opens straight on step 2 and never shows step 1
   // (where the business runs) — that choice isn't re-asked, so step 2 is also the lowest step Back can reach.
@@ -242,7 +245,15 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
       try {
         if (user?.phone) setMobile((m) => m || strip91(user.phone));
         const biz = await s.loadCurrent();
-        if (!biz || (biz.business_status === "approved" && !isEdit)) return;
+        if (!biz) return;
+        if (biz.business_status === "approved" && !isEdit) {
+          // Verified account reached via a non-role path (deep link / stale roles).
+          showToast(ALREADY_HAS_BUSINESS, "info");
+          allowLeaveRef.current = true;
+          if (router.canGoBack()) router.back();
+          else router.replace("/(tabs)/create");
+          return;
+        }
         // hydrate local state from the returned draft
         // Draft resume: prefer the stored answer; older drafts only have a type.
         if (biz.operating_location) setOperatingLocation(biz.operating_location);

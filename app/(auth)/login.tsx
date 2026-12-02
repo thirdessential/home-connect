@@ -4,6 +4,7 @@ import {
 } from "@/assets/constants/auth.constant";
 import { images } from "@/assets/images";
 import TermsSheet from "@/components/auth/TermsSheet";
+import AuthHeroImage from "@/components/auth/AuthHeroImage";
 import TerraceHeader from "@/components/auth/TerraceHeader";
 import { useToast } from "@/components/common/Toast";
 import ActionButton from "@/components/inputs/ActionButton";
@@ -31,22 +32,6 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-// Memoised so keystrokes / validation / keyboard state never re-render the image.
-const HeroImage = React.memo(function HeroImage() {
-  return (
-    <View style={styles.heroWrap}>
-      <Image
-        source={images.LoginBgimage}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        contentPosition="top"
-        transition={200}
-        cachePolicy="memory-disk"
-      />
-    </View>
-  );
-});
-
 export default function LoginScreen() {
   const { showStatusToast } = useToast();
   const showError = useCallback(
@@ -73,7 +58,7 @@ export default function LoginScreen() {
   // Extra lift while the keyboard is open. Done with the native transform
   // (not an animated paddingBottom) so the card never changes the layout and
   // the flex:1 hero image is not resized/re-rendered on every frame.
-  const lift = useKeyboardLift(cardRef, getHeight(30));
+  const { lift, keyboardOpen, expectKeyboard } = useKeyboardLift(cardRef, insets.top);
   useEffect(() => {
     Animated.timing(shift, {
       toValue: -lift,
@@ -131,11 +116,14 @@ export default function LoginScreen() {
         </Animated.View>
 
         {/* Hero — edge to edge, keeps the asset's aspect ratio */}
-        <HeroImage />
+        <AuthHeroImage source={images.LoginBgimage} collapsed={keyboardOpen} />
 
         {/* Bottom card — overlaps hero with rounded top corners */}
-        <Animated.View ref={cardRef} style={[styles.cardWrap, { transform: [{ translateY: shift }] }]}>
-        <View style={[styles.card, { paddingBottom: insets.bottom + getHeight(20) }]}>
+        {/* Static slot (measured) + animated child (translated): see useKeyboardLift. */}
+        <View ref={cardRef} style={[styles.cardWrap, keyboardOpen && styles.cardWrapKeyboard]}>
+        <Animated.View style={{ transform: [{ translateY: shift }] }}>
+        {/* With the keyboard open the nav-bar inset is under the keyboard: don't leave it as blank space. */}
+        <View style={[styles.card, { paddingBottom: keyboardOpen ? getHeight(16) : insets.bottom + getHeight(20) }]}>
           <Text style={styles.cardTitle}>{TERRACE_AUTH.getStartedTitle}</Text>
 
           <View style={styles.separator}>
@@ -150,6 +138,7 @@ export default function LoginScreen() {
               focused && { borderColor: TERRACE_COLORS.orange },
               !!mobileError && { borderColor: "#DC2626" },
             ]}
+            onPressIn={expectKeyboard}
             onPress={() => inputRef.current?.focus()}
           >
             <View style={styles.ccWrap}>
@@ -167,7 +156,11 @@ export default function LoginScreen() {
               maxLength={16} // room for a pasted "+91 ..." prefix; normalizeMobileInput trims to 10 digits
               multiline={false}
               numberOfLines={1}
-              onFocus={() => setFocused(true)}
+              onPressIn={expectKeyboard}
+              onFocus={() => {
+                setFocused(true);
+                expectKeyboard();
+              }}
               onBlur={() => setFocused(false)}
               returnKeyType="done"
               onSubmitEditing={Keyboard.dismiss}
@@ -215,6 +208,7 @@ export default function LoginScreen() {
           />
         </View>
         </Animated.View>
+        </View>
       </View>
 
       <TermsSheet
@@ -234,17 +228,15 @@ const styles = StyleSheet.create({
     paddingTop: getHeight(8),
     paddingBottom: getHeight(10),
     backgroundColor: TERRACE_COLORS.screenBg,
-  },
-  heroWrap: {
-    flex: 1,
-    minHeight: 0,
-    overflow: "hidden",
-    backgroundColor: "#EDE7DD",
+    // Above the lifted card: on a short screen the card tucks under the logo instead of covering it.
+    zIndex: 2,
   },
   cardWrap: {
     marginTop: -getHeight(28),
     flexShrink: 0,
   },
+  // The card no longer overlaps an illustration while the keyboard is open.
+  cardWrapKeyboard: { marginTop: 0 },
   card: {
     backgroundColor: TERRACE_COLORS.screenBg,
     borderTopLeftRadius: getWidth(32),

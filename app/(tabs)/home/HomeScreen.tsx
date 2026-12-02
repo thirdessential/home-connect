@@ -23,7 +23,7 @@ import { useWholesaleDealStore } from "@/store/useWholesaleDealStore";
 import { useTheme } from "@/theme/theme";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useToast } from "@/components/common/Toast";
@@ -89,6 +89,15 @@ function HomeScreen() {
     (state) => state.getAllDealsBySocietyId,
   );
   const loadMoreFeeds = useFeedsStore((s) => s.loadMoreFeeds);
+  const feedsHasMore = useFeedsStore((s) => s.feedsHasMore);
+  const { focusId, focusType, focusNonce } = useLocalSearchParams<{ focusId?: string; focusType?: string; focusNonce?: string }>();
+  const focus = useMemo(
+    () =>
+      focusId && (focusType === "POST" || focusType === "POLL" || focusType === "EVENT")
+        ? { id: String(focusId), type: focusType as "POST" | "POLL" | "EVENT", nonce: focusNonce }
+        : null,
+    [focusId, focusType, focusNonce],
+  );
   const loadingMoreFeeds = useFeedsStore((s) => s.loadingMoreFeeds);
   const fetchFeedsBySociety = useFeedsStore(
     (state) => state.fetchFeedsBySociety,
@@ -262,6 +271,10 @@ function HomeScreen() {
 
   // Real API when it has data, isolated dummy layer when it doesn't.
   const { items: homeItems, actions: homeActions } = useHomeFeed();
+  // A deep link must not be hidden by a stale filter chip.
+  useEffect(() => {
+    if (focus) setFeedFilter("all");
+  }, [focus]);
   const visibleFeeds = useMemo(
     () => filterHomeFeed(homeItems, feedFilter),
     [homeItems, feedFilter],
@@ -401,6 +414,8 @@ function HomeScreen() {
           if (selectedSocietyId) loadMoreFeeds(selectedSocietyId).catch(() => {});
         }}
         loadingMore={loadingMoreFeeds}
+        focus={focus}
+        hasMore={!!feedsHasMore}
         ListHeaderComponent={listHeader}
         contentPaddingBottom={(showVerificationChrome ? 76 : 24) + navInset}
       />

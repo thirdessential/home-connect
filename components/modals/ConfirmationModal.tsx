@@ -1,7 +1,7 @@
 import { useTheme } from "@/theme/theme";
 import { BusinessCategory } from "@/types/business.type";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import SelectField from "../form/dropdown";
 
@@ -50,7 +50,13 @@ export default function ConfirmationModal({
   const [showSuccess, setShowSuccess] = useState(false);
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
 
+  // Synchronous guard: `disabled` only applies after the next render, so a fast
+  // double tap could otherwise fire onConfirm (the API call) twice.
+  const submittingRef = useRef(false);
+
   const handleConfirm = async () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setLoading(true);
     try {
       await onConfirm(selectedReason || undefined);
@@ -66,9 +72,11 @@ export default function ConfirmationModal({
 
       setTimeout(() => {
         setShowSuccess(false);
+        submittingRef.current = false;
         onClose();
       }, autoCloseDelay);
     } catch (error) {
+      submittingRef.current = false;
       setLoading(false);
       setShowSuccess(false);
       console.error("Confirmation action failed:", error);
@@ -168,9 +176,9 @@ export default function ConfirmationModal({
                       styles.cancelButtonText,
                       { color: t.colors.textPrimary },
                     ]}
-                    numberOfLines={2}
+                    numberOfLines={stackButtons ? 2 : 1}
                     adjustsFontSizeToFit
-                    minimumFontScale={0.85}
+                    minimumFontScale={0.8}
                   >
                     {cancelText}
                   </Text>
@@ -193,15 +201,24 @@ export default function ConfirmationModal({
                   }}
                   disabled={loading || isLoading}
                 >
+                  {/* The label stays laid out (hidden) while loading so the button
+                      keeps its width instead of collapsing to the spinner. */}
+                  <Text
+                    style={[styles.confirmButtonText, (loading || isLoading) && styles.hiddenText]}
+                    numberOfLines={stackButtons ? 2 : 1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
+                    {confirmText}
+                  </Text>
                   {loading || isLoading ? (
                     <Ionicons
                       name="ellipsis-horizontal"
                       size={20}
                       color="#fff"
+                      style={styles.confirmSpinner}
                     />
-                  ) : (
-                    <Text style={styles.confirmButtonText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>{confirmText}</Text>
-                  )}
+                  ) : null}
                 </TouchableOpacity>
               </View>
             </>
@@ -251,12 +268,17 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   buttonContainerStacked: { flexDirection: "column-reverse" },
-  buttonStacked: { flex: 0, alignSelf: "stretch" },
+  buttonStacked: { flexGrow: 0, flexShrink: 0, alignSelf: "stretch" },
+  // Each button is as wide as its label (flexBasis auto) and then shares the
+  // spare width, instead of a fixed 50/50 split that forced "Close registration"
+  // onto two lines at the left edge. flexShrink only kicks in on very narrow screens.
   button: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "auto",
     minHeight: 48,
     paddingVertical: 12,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
@@ -266,6 +288,7 @@ const styles = StyleSheet.create({
   },
   cancelButtonText: {
     textAlign: "center",
+    textAlignVertical: "center",
     fontSize: 15, letterSpacing: 0.25,
     fontFamily: "Roboto_700Bold",
   },
@@ -275,10 +298,13 @@ const styles = StyleSheet.create({
   },
   confirmButtonText: {
     textAlign: "center",
+    textAlignVertical: "center",
     fontSize: 15, letterSpacing: 0.25,
     fontFamily: "Roboto_700Bold",
     color: "#fff",
   },
+  hiddenText: { opacity: 0 },
+  confirmSpinner: { position: "absolute" },
   successIconContainer: {
     alignItems: "center",
     marginBottom: 16,

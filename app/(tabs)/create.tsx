@@ -10,6 +10,7 @@ import { useSocietyStore } from "@/store/useSocietyStore";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useVerificationStatus } from "@/hooks/useVerificationStatus";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -70,7 +71,7 @@ const GUIDELINES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: s
 
 const OPTIONS: CreateOption[] = [
   WHOLESALE_OPTION,
-  { key: "event", label: "Propose a Event" },
+  { key: "event", label: "Propose an event" },
   { key: "business", label: "List a business" },
   { key: "poll", label: "Create a poll" },
   { key: "service", label: "List a service" },
@@ -100,7 +101,14 @@ export default function CreatePostScreen() {
   const isBusinessOnly =
     hasRole(UserRole.BUSINESS) &&
     !hasRole([UserRole.RESIDENT, UserRole.ADMIN, UserRole.SUPER_ADMIN]);
-  const options = isBusinessOnly ? BUSINESS_OPTIONS : OPTIONS;
+  // A verified business account (role granted on approval, or approved status)
+  // must not be offered "List a business" again; the wizard and the backend
+  // reject a duplicate too. Pending/rejected/none keep the option.
+  const { businessApproved } = useVerificationStatus();
+  const hasBusinessAccount = hasRole(UserRole.BUSINESS) || businessApproved;
+  const options = isBusinessOnly
+    ? BUSINESS_OPTIONS
+    : OPTIONS.filter((o) => !(o.key === "business" && hasBusinessAccount));
   const societyId = useUserStore((s) => (s.user as any)?.societyId);
   const societyName = useSocietyStore((s) => s.selectedSociety?.name);
   const createFeed = useFeedsStore((s) => s.createFeed);
