@@ -3,7 +3,7 @@ import { Card } from "@/components/UI/Card";
 import { useTheme } from "@/theme/theme";
 import { Tower } from "@/types/society.type";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 

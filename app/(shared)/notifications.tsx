@@ -1,5 +1,6 @@
 import { useNotificationStore } from "@/store/useNotificationStore";
 import { useToast } from "@/components/common/Toast";
+import { notificationRoute } from "@/lib/notificationRoute";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
@@ -111,7 +112,15 @@ const NotificationRow = memo(function NotificationRow({
       <GestureDetector gesture={pan}>
         <Animated.View style={cardStyle}>
           <Pressable
-            onPress={() => (x.value < -4 ? (x.value = withSpring(0)) : onRead(id))}
+            onPress={() => {
+              if (x.value < -4) {
+                x.value = withSpring(0);
+                return;
+              }
+              onRead(id);
+              // Wholesale Deals notifications open their screen (detail / manage / my orders per `data.screen`).
+              if (item.data?.entityType === "deal") router.push(notificationRoute(item.data));
+            }}
             style={{
               paddingVertical: 12,
               paddingHorizontal: 12,

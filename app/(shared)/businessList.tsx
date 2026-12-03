@@ -6,7 +6,8 @@ import OrderSuccessModal from "@/components/modals/OrderSuccessModal";
 import { useProductStore } from "@/store/useBusinessStore";
 import { useTheme } from "@/theme/theme";
 import { BusinessCatalogue } from "@/types/business.type";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   FlatList,

@@ -1,52 +1,6 @@
-import { WHOLESALE_DEALS_CAT } from "@/assets/mocks/category";
-import FilterChips from "@/components/common/FilterChips";
-import NoDataCard from "@/components/common/NoDataCard";
-import ProductCard from "@/components/product/ProductCard";
-import { useWholesaleDealStore } from "@/store/useWholesaleDealStore";
-import { useTheme } from "@/theme/theme";
-import { useMemo, useState } from "react";
-import { FlatList, Platform, ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import DealsHome from "@/components/deals/DealsHome";
 
+/** Deals tab: the Wholesale Deals home (the legacy `/api/wholesale-deal` list is no longer used here). */
 export default function DealsScreen() {
-  const t = useTheme();
-  const insets = useSafeAreaInsets();
-  const productList = useWholesaleDealStore((state) => state.activeDeals);
-  const [selectedCat, setSelectedCat] = useState<string>("all");
-  // console.log("productList", JSON.stringify(productList, null, 4))
-
-  // All other deals
-  const filteredBusinesses = useMemo(() => {
-    if (!selectedCat || selectedCat === "all") return productList ?? [];
-    return (productList ?? []).filter((b) =>
-      Array.isArray(b.category)
-        ? b.category.includes(selectedCat)
-        : b.category === selectedCat
-    );
-  }, [productList, selectedCat]);
-
-  return (
-    <View
-      style={{
-        paddingTop: insets.top,
-        flex: 1,
-        backgroundColor: t.colors.white,
-      }}
-    >
-      {/* Fixed Header (non-scrollable) */}
-      <Text style={{  fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, padding: 16 }}>
-        Community Deals
-      </Text>
-
-      {/* Deals feature not live yet — content/API list hidden until launch */}
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
-        <Text style={{  fontFamily: "Roboto_700Bold", fontSize: 18, letterSpacing: 0.25, color: t.colors.textPrimary, marginBottom: 8 }}>
-          Coming Soon
-        </Text>
-        <Text style={{ fontSize: 15, letterSpacing: 0.25, color: t.colors.textSecondary, textAlign: "center", fontFamily: "Roboto_400Regular", }}>
-          Deals are coming soon to My Terrace.
-        </Text>
-      </View>
-    </View>
-  );
+  return <DealsHome />;
 }

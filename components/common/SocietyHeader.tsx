@@ -1,7 +1,7 @@
 import { useSocietyStore } from "@/store/useSocietyStore";
 import { useTheme } from "@/theme/theme";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { useCallback } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 

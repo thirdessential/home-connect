@@ -2,7 +2,7 @@ import CircularImage from "@/components/form/CircularImage";
 import { Card } from "@/components/UI/Card";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import {
   Pressable,

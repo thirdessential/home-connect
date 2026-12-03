@@ -2,7 +2,7 @@ import { useServiceCategories } from "@/hooks/useServiceCategories";
 import FilterChips from "@/components/common/FilterChips";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   ScrollView,

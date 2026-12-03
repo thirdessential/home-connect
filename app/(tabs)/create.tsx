@@ -1,4 +1,5 @@
 import { useBottomNavInset } from "@/hooks/useBottomNavInset";
+import { dealRoutes } from "@/lib/dealRoutes";
 import { useToast } from "@/components/common/Toast";
 import { useImageUploader } from "@/components/image-upload";
 import SuccessModal from "@/components/UI/SuccessModal";
@@ -47,7 +48,6 @@ type CreateOption = {
 const WHOLESALE_OPTION: CreateOption = {
   key: "wholesale",
   label: "Propose a wholesale deal",
-  comingSoon: true,
 };
 
 // Temporary copy — replace with the final Community Guidelines content.
@@ -77,7 +77,7 @@ const OPTIONS: CreateOption[] = [
   { key: "service", label: "List a service" },
 ];
 
-// Business accounts only create Deals (coming soon) and Services.
+// Business accounts only create Deals and Services.
 const BUSINESS_OPTIONS: CreateOption[] = [
   WHOLESALE_OPTION,
   { key: "service", label: "List a service" },
@@ -168,7 +168,10 @@ export default function CreatePostScreen() {
 
   const handleSelectOption = useCallback(
     (key: CreateOption["key"]) => {
-      if (key === "wholesale") return; // coming soon — not available yet
+      if (key === "wholesale") {
+        router.push(dealRoutes.create);
+        return;
+      }
       if (key === "event") {
         router.push("/(shared)/create-event");
         return;

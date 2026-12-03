@@ -17,7 +17,7 @@ import { useUserStore } from "@/store/useUserStore";
 import { getHeight, getWidth } from "@/theme/theme";
 import { Society } from "@/types/society.type";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,

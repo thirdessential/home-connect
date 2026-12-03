@@ -5,7 +5,7 @@ import { useTheme } from "@/theme/theme";
 import { UserRole } from "@/types/roles";
 import { IC_LocationHome, IC_NotificationBell } from "@/assets/images";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useToast } from "./Toast";

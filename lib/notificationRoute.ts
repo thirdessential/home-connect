@@ -9,6 +9,13 @@ export function notificationRoute(data?: Record<string, any>): any {
       // New join request → organizer lands on the dashboard (opens the requests list).
       if (data.type === "EVENT_JOIN_REQUEST" && id) return { pathname: "/(shared)/event-dashboard", params: { eventId: id, openRequests: "1" } };
       return id ? { pathname: "/(shared)/event-details", params: { eventId: id } } : "/(shared)/notifications";
+    case "deal": {
+      // Wholesale Deals: the contract's `screen` picks detail (default) / manage / my-orders.
+      if (!id) return "/(shared)/notifications";
+      if (data.screen === "manage") return { pathname: "/(shared)/manage-deal", params: { dealId: id } };
+      if (data.screen === "my-orders") return { pathname: "/(shared)/my-deal-orders", params: { dealId: id } };
+      return { pathname: "/(shared)/deal-details", params: { dealId: id } };
+    }
     case "admin_request":
       return id ? { pathname: "/profile/admin-request-details", params: { type: data.requestType === "business" ? "business" : "resident", id } } : "/(shared)/notifications";
     case "report":

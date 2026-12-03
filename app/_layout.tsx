@@ -1,5 +1,6 @@
 import { useFonts } from "expo-font";
-import { Stack, router, useNavigationContainerRef, useRouter } from "expo-router";
+import { Stack, router, useNavigationContainerRef } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { StatusBar } from "react-native";
 import { useEffect, useRef } from "react";
 import { AppState, Platform, StyleSheet, Text, TextInput, View } from "react-native";
@@ -28,6 +29,7 @@ import {
 
 import { ThemeProvider as NavigationThemeProvider } from "expo-router";
 import CreatePostModal from "../components/common/createPostModal";
+import DealFlagsSync from "../components/deals/DealFlagsSync";
 import ConfigWarningBanner from "../components/common/ConfigWarningBanner";
 import InternetStatusStrip from "../components/common/InternetStatusStrip";
 import { ToastProvider, useToast } from "../components/common/Toast";
@@ -190,6 +192,7 @@ function NavLinker() {
           <ToastProvider>
           <SessionWatcher />
           <PendingLinkOpener />
+          <DealFlagsSync />
           <ImageUploadProvider>
               {/* <StatusBarBackdrop /> */}
           <Stack

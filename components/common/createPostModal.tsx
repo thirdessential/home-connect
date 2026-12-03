@@ -23,7 +23,7 @@ import { InfoBannerProps, OptionItem } from "@/types/common.type";
 import { ActionType, ResourceType } from "@/types/permissions";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Modal,

@@ -4,7 +4,8 @@ import { buildImageUrl } from "@/lib/imageUtils";
 import { sendWhatsAppMessage } from "@/lib/utils";
 import { useProductStore } from "@/store/useBusinessStore";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import React, { useCallback, useMemo } from "react";
 import {
   Alert,

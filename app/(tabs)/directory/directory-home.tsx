@@ -12,7 +12,8 @@ import { useDailyHelperStore } from "@/store/useDailyHelper";
 import { useSocietyStore } from "@/store/useSocietyStore";
 import { useTheme } from "@/theme/theme";
 import { ServiceProvider } from "@/types/common.type";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,

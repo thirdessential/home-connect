@@ -7,6 +7,7 @@ import Constants, { ExecutionEnvironment } from "expo-constants";
 // after confirming we're not in Expo Go, so Expo Go never evaluates it.
 import type * as NotificationsType from "expo-notifications";
 import { router } from "expo-router";
+import { notificationRoute } from "../lib/notificationRoute";
 import { setRegisteredPushToken } from "@/lib/pushTokenRegistry";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
@@ -334,6 +335,14 @@ export function usePushNotifications() {
       void useNotificationStore.getState().fetchAll();
       // A tap (foreground, background or cold start) opens the Notifications screen and nothing else: the payload
       // never picks the destination. `navigate` reuses an already-open Notifications screen instead of stacking one.
+      // Exception: Wholesale Deals notifications deep-link to the deal. Only a DEAL_* type with a numeric deal id is
+      // honoured, and `notificationRoute` can only return the three fixed deal screens; the server still decides
+      // whether the viewer may see the deal (404 otherwise).
+      const d = (content.data ?? {}) as Record<string, unknown>;
+      if (typeof d.type === "string" && d.type.startsWith("DEAL_") && d.entityType === "deal" && /^\d{1,12}$/.test(String(d.entityId ?? ""))) {
+        router.navigate(notificationRoute({ type: d.type, entityType: "deal", entityId: String(d.entityId), screen: d.screen }));
+        return;
+      }
       router.navigate("/(shared)/notifications");
     };
     responseSub.current = Notifications.addNotificationResponseReceivedListener(handleResponse);

@@ -9,7 +9,8 @@ import { capitalizeWords } from "@/lib/utils";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { memo, useCallback, useMemo, useState } from "react";
 import {
   FlatList,

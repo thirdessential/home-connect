@@ -12,11 +12,14 @@ import { sendDevelopmentTestPushToCurrentDevice } from "@/hooks/usePushNotificat
 import { usePermissions } from "@/hooks/usePermissions";
 import { uploadToBackendKeyed } from "@/lib/backendUpload";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useDealsStore } from "@/store/useDealsStore";
+import { dealRoutes } from "@/lib/dealRoutes";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { memo, useCallback, useMemo, useState } from "react";
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -136,6 +139,10 @@ export default function ProfileScreen() {
   const updateUserField = useUserStore((s) => s.updateUserField);
   const signOut = useAuthStore((s) => s.signOut);
   const { hasRole, hasAnyRole } = usePermissions();
+  // Wholesale Deals rows: driven ONLY by GET /api/deals/me/flags (sticky-true, persisted per user), so a
+  // loading state, a failed request or an empty cache can never hide a row the user once earned.
+  const hasCreatedDeals = useDealsStore((s) => s.flags.hasCreatedDeals);
+  const hasPlacedOrders = useDealsStore((s) => s.flags.hasPlacedOrders);
 
   // Only the two dynamic values belong in useMemo — static keys moved to staticStyles
   const dynamicStyles = useMemo(
@@ -305,6 +312,13 @@ export default function ProfileScreen() {
     router.navigate("/profile/my-profiles");
   }, [router]);
 
+  const goMyDeals = useCallback(() => {
+    router.push(dealRoutes.myDeals);
+  }, [router]);
+  const goMyDealOrders = useCallback(() => {
+    router.push(dealRoutes.myOrders);
+  }, [router]);
+
   const menuItems = useMemo(() => {
     const items: {
       label: string;
@@ -322,6 +336,12 @@ export default function ProfileScreen() {
         icon: "calendar-outline",
         onPress: goEventDashboard,
       });
+    }
+    if (hasCreatedDeals) {
+      items.push({ label: "My Deals", icon: "pricetags-outline", onPress: goMyDeals });
+    }
+    if (hasPlacedOrders) {
+      items.push({ label: "My Orders", icon: "receipt-outline", onPress: goMyDealOrders });
     }
     if (!hasRole(UserRole.GUEST)) {
       items.push({
@@ -346,6 +366,10 @@ export default function ProfileScreen() {
     goMyProfiles,
     goEventDashboard,
     goAdminDashboard,
+    hasCreatedDeals,
+    hasPlacedOrders,
+    goMyDeals,
+    goMyDealOrders,
   ]);
 
   return (

@@ -1,10 +1,5 @@
-import { View } from "react-native";
-import DealsComingSoon from "./dealsComingSoon";
+import DealsHome from "@/components/deals/DealsHome";
 
 export default function BusinessIndexScreen() {
-  return (
-    <View style={{ flex: 1 }}>
-      <DealsComingSoon />
-    </View>
-  );
+  return <DealsHome />;
 }

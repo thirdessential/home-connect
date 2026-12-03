@@ -20,7 +20,8 @@ import { WorkingHour } from "@/types/business.type";
 import { Review } from "@/types/common.type";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { memo, useCallback, useMemo, useState } from "react";
 import {
   Image,

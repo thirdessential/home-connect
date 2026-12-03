@@ -5,7 +5,7 @@ import { capitalizeWords } from "@/lib/utils";
 import { useTheme } from "@/theme/theme";
 import { ServiceProvider } from "@/types/common.type";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { memo, useCallback } from "react";
 import {
   Dimensions,

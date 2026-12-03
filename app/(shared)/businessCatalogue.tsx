@@ -9,7 +9,7 @@ import { useProductStore } from "@/store/useBusinessStore";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { useCallback, useEffect, useState } from "react";
 import {
   Alert,

@@ -38,7 +38,8 @@ import { OrderData } from "@/types/business.type";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
 import * as ExpoLinking from "expo-linking";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { dealRoutes } from "@/lib/dealRoutes";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -1874,4 +1875,17 @@ const styles = StyleSheet.create({
 });
 
 // Export with React.memo to prevent unnecessary re-renders
-export default React.memo(ProductDetail);
+const LegacyProductDetail = React.memo(ProductDetail);
+
+/**
+ * Wholesale deals now live on the Deals module (/api/deals). Any `/(shared)/<id>?flow=deal` entry (old
+ * links, stale navigation) lands on the new Deal Details screen; the business flow below is unchanged.
+ */
+function ProductDetailEntry() {
+  const params = useLocalSearchParams<{ id?: string; _id?: string; flow?: string }>();
+  const id = params.id ?? params._id;
+  if (params.flow === "deal" && id) return <Redirect href={dealRoutes.details(id)} />;
+  return <LegacyProductDetail />;
+}
+
+export default ProductDetailEntry;

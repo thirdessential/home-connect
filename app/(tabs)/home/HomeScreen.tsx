@@ -1,9 +1,8 @@
 import { useBottomNavInset } from "@/hooks/useBottomNavInset";
 import { BUSINESS_LIMITS } from "@/assets/constants/common.constant";
-import { PRODUCTS_CONSTANTS } from "@/assets/constants/products.constant";
 import { verificationStatus } from "@/assets/enums/common.enum";
 import { useVerificationStatus } from "@/hooks/useVerificationStatus";
-import ProductCarousel from "@/components/business/ProductCarousel";
+import HomeDealsCarousel from "@/components/deals/HomeDealsCarousel";
 import AdminDashboardButton from "@/components/home/AdminDashboardButton";
 import FeedList from "@/components/home/FeedList";
 import HomeFilterChips, { HomeFeedFilter } from "@/components/UI/HomeFilterChips";
@@ -19,7 +18,7 @@ import { useDailyHelperStore } from "@/store/useDailyHelper";
 import { useFeedsStore } from "@/store/useFeedsStore";
 import { useSocietyStore } from "@/store/useSocietyStore";
 import { useUserStore } from "@/store/useUserStore";
-import { useWholesaleDealStore } from "@/store/useWholesaleDealStore";
+import { useDealsStore } from "@/store/useDealsStore";
 import { useTheme } from "@/theme/theme";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
@@ -28,8 +27,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useToast } from "@/components/common/Toast";
 import { checkInternetConnection, onlineState } from "@/lib/connectivity";
-
-const handlePressProductItem = () => {};
 
 function HomeScreen() {
   const t = useTheme();
@@ -82,12 +79,7 @@ function HomeScreen() {
   // MySQL business registrations live in their own store, not on user.businessStatus.
   const mysqlBusinessStatus = useBusinessRegistrationStore((state) => state.business?.business_status);
   const loadCurrentBusiness = useBusinessRegistrationStore((state) => state.loadCurrent);
-  const activeDeals = useWholesaleDealStore((state) => state.activeDeals);
-  const wholesaleDealsLoading = useWholesaleDealStore((state) => state.loading);
   const { hasRole, hasAnyRole } = usePermissions();
-  const getAllDealsBySocietyId = useWholesaleDealStore(
-    (state) => state.getAllDealsBySocietyId,
-  );
   const loadMoreFeeds = useFeedsStore((s) => s.loadMoreFeeds);
   const feedsHasMore = useFeedsStore((s) => s.feedsHasMore);
   const { focusId, focusType, focusNonce } = useLocalSearchParams<{ focusId?: string; focusType?: string; focusNonce?: string }>();
@@ -107,9 +99,6 @@ function HomeScreen() {
   );
   const getAllApprovedDailyServices = useDailyHelperStore(
     (state) => state.getAllApprovedDailyServices,
-  );
-  const updateExpiredDeals = useWholesaleDealStore(
-    (state) => state.updateExpiredDeals,
   );
   // Feeds the pending-count badge on the admin FAB — admins only.
   const getAllPendingContent = useAdminStore(
@@ -169,9 +158,8 @@ function HomeScreen() {
   // Single consolidated fetch — Promise.allSettled waits for all, uses successes, ignores failures
   const fetchAllData = useCallback(async (sid: string, force = false) => {
     await Promise.allSettled([
-      updateExpiredDeals(sid),
       fetchFeedsBySociety(sid, force),
-      getAllDealsBySocietyId(sid),
+      useDealsStore.getState().loadHome("active", "", "silent"),
       fetchBusinessBySocietyId(sid),
       getAllApprovedDailyServices(sid),
     ]);
@@ -218,8 +206,7 @@ function HomeScreen() {
       }
     }
     Promise.allSettled([
-      updateExpiredDeals(selectedSocietyId),
-      getAllDealsBySocietyId(selectedSocietyId),
+      useDealsStore.getState().loadHome("active", "", "silent"),
       fetchBusinessBySocietyId(selectedSocietyId),
       getAllApprovedDailyServices(selectedSocietyId),
       ...(isAdmin ? [getAllPendingContent(selectedSocietyId)] : []),
@@ -329,13 +316,7 @@ function HomeScreen() {
 
         <HomeFilterChips selected={feedFilter} onSelect={setFeedFilter} />
 
-        <ProductCarousel
-          products={activeDeals ?? []}
-          onPressProductItem={handlePressProductItem}
-          ctaName={PRODUCTS_CONSTANTS.VIEW_DEAL_}
-          key={PRODUCTS_CONSTANTS.WHOLESALE_DEAL_ID}
-          loading={wholesaleDealsLoading}
-        />
+        <HomeDealsCarousel />
       </View>
     ),
     [
@@ -348,8 +329,6 @@ function HomeScreen() {
       hasExcessPendingBusinesses,
       pendingBusinessCount,
       feedFilter,
-      activeDeals,
-      wholesaleDealsLoading,
     ],
   );
 

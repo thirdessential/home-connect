@@ -44,7 +44,7 @@ export function shareRoute(kind: ShareKind, id: string): string {
     case "event": return `/(shared)/event-details?eventId=${q}`;
     case "business": return `/(tabs)/directory/business/${q}`;
     case "service": return `/(tabs)/directory/service/${q}`;
-    case "deal": return `/(shared)/${q}?flow=deal`;
+    case "deal": return `/(shared)/deal-details?dealId=${q}`;
     default: return "/(tabs)/home"; // posts/polls have no standalone screen
   }
 }

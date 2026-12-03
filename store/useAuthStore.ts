@@ -13,6 +13,7 @@ import { useAdminStore } from "./useAdminStore";
 import { useBusinessRegistrationStore } from "./useBusinessRegistrationStore";
 import { useProductStore } from "./useBusinessStore";
 import { useDailyHelperStore } from "./useDailyHelper";
+import { useDealsStore } from "./useDealsStore";
 import { useEventStore } from "./useEventStore";
 import { useFeedsStore } from "./useFeedsStore";
 import { useLocationStore } from "./useLocationStore";
@@ -79,6 +80,7 @@ export const useAuthStore = create<AuthStore>()(
         useAdminStore.getState().clear();
         useBusinessRegistrationStore.getState().clear();
         useEventStore.getState().clear();
+        useDealsStore.getState().clear();
         useNotificationStore.getState().clear();
         useLocationStore.getState().reset();
         // Delivered pushes stay in the OS tray after logout; drop them so the next
@@ -102,6 +104,8 @@ export const useAuthStore = create<AuthStore>()(
         useWholesaleDealStore.getState().clear();
         useAdminStore.getState().clear();
         useEventStore.getState().clear();
+        // Deal lists/details are society-scoped; the persisted profile flags are per user and are kept.
+        useDealsStore.getState().clearSocietyData();
       },
       _setHasHydrated: (v) => set({ _hasHydrated: v }),
 

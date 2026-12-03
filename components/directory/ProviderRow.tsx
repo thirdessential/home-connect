@@ -5,7 +5,7 @@ import { capitalizeWords } from "@/lib/utils";
 import { dir, tintFor } from "@/theme/directory";
 import { ServiceProvider } from "@/types/common.type";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter } from "@/lib/navigationGuard";
 import { memo, useCallback } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 

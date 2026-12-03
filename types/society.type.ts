@@ -1,6 +1,8 @@
 
 export interface Society {
     _id: string;       // unique id
+    /** Numeric (SQL) id when the API provides it. */
+    id?: number | string;
     name: string;      // society name
     totalFlats?: number;
     maintenanceCharge?: number;
