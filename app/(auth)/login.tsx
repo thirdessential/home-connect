@@ -18,7 +18,7 @@ import { getHeight, getWidth } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   type HostInstance,
@@ -47,7 +47,6 @@ export default function LoginScreen() {
   const cardRef = useRef<HostInstance>(null);
   const sendOtp = useAuthStore((s) => s.sendOtp);
   const verifyOtp = useAuthStore((s) => s.verifyOtp);
-  const isSendingOtp = useAuthStore((s) => s.isSendingOtp);
 
   const [mobile, setMobile] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -56,6 +55,15 @@ export default function LoginScreen() {
   const [sheetVisible, setSheetVisible] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
   const submittingRef = useRef(false);
+  // One continuous loading state from press until the next screen opens (the store's isSendingOtp drops
+  // between send-otp and the auto verify call). Cleared on failure, or when this screen regains focus.
+  const [submitting, setSubmitting] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }, []),
+  );
 
   const shift = useRef(new Animated.Value(0)).current;
   // Extra lift while the keyboard is open. Done with the native transform
@@ -94,6 +102,7 @@ export default function LoginScreen() {
     if (!accepted) return showError(TERRACE_AUTH.checkTerms);
 
     submittingRef.current = true;
+    setSubmitting(true);
     try {
       await sendOtp(mobile);
       // Isolated test builds only (see lib/testOtp): verify the configured OTP through the normal verify API and
@@ -111,8 +120,8 @@ export default function LoginScreen() {
     } catch (err: any) {
       // Friendly text for 429 / 503 / offline / timeout; the typed number is kept.
       showError(describeOtpError(err, TERRACE_AUTH.otpSendFailed || "Failed to send OTP. Please try again."));
-    } finally {
       submittingRef.current = false;
+      setSubmitting(false);
     }
   }, [accepted, mobile, sendOtp, verifyOtp, showError]);
 
@@ -215,8 +224,8 @@ export default function LoginScreen() {
             variant="primary"
             size="lg"
             fullWidth
-            disabled={isSendingOtp}
-            loading={isSendingOtp}
+            disabled={submitting}
+            loading={submitting}
             containerStyle={styles.continueBtn}
           />
         </View>
