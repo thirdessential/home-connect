@@ -9,6 +9,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { useShallow } from "zustand/react/shallow";
 import "../global.css";
 import { manropeAssets } from "../theme/fonts";
+import VideoSplash from "../components/common/VideoSplash";
 import { hasPendingLink, takePendingLink } from "../lib/links";
 import { flushPendingRevoke } from "../lib/sessionRevoke";
 import { useNotificationStore } from "../store/useNotificationStore";
@@ -42,12 +43,17 @@ import { UserRole } from "../types/roles";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(manropeAssets);
-  if (!fontsLoaded) return null; // keep native splash up until Roboto is ready
-
+  // The video splash overlays the app (rendered even before fonts load so it
+  // preloads immediately); the app initialises and routes underneath it.
   return (
-    <AppThemeProvider forceScheme="light">
-      <NavLinker />
-    </AppThemeProvider>
+    <View style={styles.container}>
+      {fontsLoaded && (
+        <AppThemeProvider forceScheme="light">
+          <NavLinker />
+        </AppThemeProvider>
+      )}
+      <VideoSplash />
+    </View>
   );
 }
 

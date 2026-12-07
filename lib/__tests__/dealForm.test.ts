@@ -216,3 +216,14 @@ test("numericSocietyId accepts SQL ids and numeric strings, rejects mongo ids", 
   assert.equal(numericSocietyId({ _id: "64b9f0c2e4b0a1d2c3e4f5a6" }), null);
   assert.equal(numericSocietyId(null), null);
 });
+
+test("price limits: MRP up to ₹1,00,000 and deal price up to ₹50,000 pass; above them is blocked", async () => {
+  const { livePriceErrors, MARKET_MAX_MESSAGE, DEAL_MAX_MESSAGE } = await import("../dealForm");
+  assert.deepEqual(livePriceErrors({ marketPrice: "100000", dealPrice: "50000" }), {});
+  assert.equal(livePriceErrors({ marketPrice: "100000.01", dealPrice: "" }).marketPrice, MARKET_MAX_MESSAGE);
+  assert.equal(livePriceErrors({ marketPrice: "99999999999", dealPrice: "" }).marketPrice, MARKET_MAX_MESSAGE);
+  assert.equal(livePriceErrors({ marketPrice: "100000", dealPrice: "50000.01" }).dealPrice, DEAL_MAX_MESSAGE);
+  assert.match(livePriceErrors({ marketPrice: "-5", dealPrice: "abc" }).marketPrice ?? "", /valid price/);
+  assert.match(livePriceErrors({ marketPrice: "-5", dealPrice: "abc" }).dealPrice ?? "", /valid price/);
+  assert.match(livePriceErrors({ marketPrice: "100", dealPrice: "100" }).dealPrice ?? "", /less than market/);
+});

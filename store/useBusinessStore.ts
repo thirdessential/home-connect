@@ -159,7 +159,9 @@ export const useProductStore = create<ProductStore>()(
                         if (data.reviews && Array.isArray(data.reviews)) {
                             businessReviewsUpdate[productId] = data.reviews;
                         }
-                        set({ product: data, businessReviews: businessReviewsUpdate, loading: false });
+                        // Also refresh the cached list entry, so a profile reopened after an edit shows the saved values.
+                        const productList = get().productList?.map((b) => (b._id === productId ? { ...b, ...data } : b));
+                        set({ product: data, ...(productList ? { productList } : {}), businessReviews: businessReviewsUpdate, loading: false });
                     } else {
                         set({ error: "Failed to fetch product", loading: false });
                     }

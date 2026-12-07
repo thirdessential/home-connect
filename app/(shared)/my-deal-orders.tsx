@@ -59,7 +59,7 @@ export default function MyDealOrdersScreen() {
         onEndReached={more}
         onEndReachedThreshold={0.5}
         refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={refresh} tintColor={t.colors.brandDark} />}
-        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 16, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: 6, paddingBottom: insets.bottom + 16, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
         windowSize={7}
         removeClippedSubviews

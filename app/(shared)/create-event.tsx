@@ -23,6 +23,7 @@ import {
   STEP_FIELDS,
   buildCreateEventPayload,
   computeEnd,
+  eventFeeError,
   firstInvalidField,
   initialEventFormValues,
   partsToDate,
@@ -164,6 +165,9 @@ export default function CreateEventScreen() {
   const [flagged, setFlagged] = useState<EventFormField[]>([]);
   const stepKey = step as 1 | 2 | 3 | 4;
   const errors = visibleFieldErrors(flagged, validateEventStep(stepKey, values));
+  // Fee limit / format is checked on every keystroke (inline message) and blocks Next / Publish until fixed.
+  const liveFeeError = participationType === "paid" ? eventFeeError(feeAmount) : null;
+  if (liveFeeError) errors.feeAmount = liveFeeError;
 
   const scrollRef = useRef<ScrollViewRef>(null);
   const contentRef = useRef<ViewRef>(null);
@@ -543,8 +547,8 @@ export default function CreateEventScreen() {
           size="lg"
           fullWidth
           loading={saving}
-          disabled={saving}
-          containerStyle={{ backgroundColor: t.colors.brandDark, borderRadius: t.radii.medium }}
+          disabled={saving || !!liveFeeError}
+          containerStyle={{ backgroundColor: t.colors.brandDark, borderRadius: t.radii.medium, opacity: liveFeeError ? 0.5 : 1 }}
         />
       </View>
       </KeyboardAvoidingView>

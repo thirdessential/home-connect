@@ -9,8 +9,10 @@ import TerraceHeader from "@/components/auth/TerraceHeader";
 import { useToast } from "@/components/common/Toast";
 import ActionButton from "@/components/inputs/ActionButton";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
+import { getAutoVerifyOtp } from "@/lib/testOtp";
 import { describeOtpError, isValidIndianMobile, normalizeMobileInput } from "@/lib/authErrors";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useUserStore } from "@/store/useUserStore";
 import { manropeFamily } from "@/theme/fonts";
 import { getHeight, getWidth } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -44,6 +46,7 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const cardRef = useRef<HostInstance>(null);
   const sendOtp = useAuthStore((s) => s.sendOtp);
+  const verifyOtp = useAuthStore((s) => s.verifyOtp);
   const isSendingOtp = useAuthStore((s) => s.isSendingOtp);
 
   const [mobile, setMobile] = useState("");
@@ -93,6 +96,16 @@ export default function LoginScreen() {
     submittingRef.current = true;
     try {
       await sendOtp(mobile);
+      // Isolated test builds only (see lib/testOtp): verify the configured OTP through the normal verify API and
+      // skip the OTP screen. A failed verification shows its error and stays here - nothing is bypassed.
+      const autoOtp = getAutoVerifyOtp();
+      if (autoOtp) {
+        await verifyOtp(mobile, autoOtp);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        const hasSociety = !!useUserStore.getState().user?.societyId;
+        router.replace(hasSociety ? "/(tabs)/home" : "/onboarding/location-permission");
+        return;
+      }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       router.push({ pathname: "/(auth)/verify-otp", params: { phone: mobile } });
     } catch (err: any) {
@@ -101,7 +114,7 @@ export default function LoginScreen() {
     } finally {
       submittingRef.current = false;
     }
-  }, [accepted, mobile, sendOtp, showError]);
+  }, [accepted, mobile, sendOtp, verifyOtp, showError]);
 
   const handleAgree = useCallback(() => {
     setAccepted(true);

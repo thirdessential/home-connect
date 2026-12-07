@@ -32,6 +32,7 @@ import { manageKey, selectDeal, selectDetailMeta, useDealsStore } from "@/store/
 import { useTheme } from "@/theme/theme";
 import type { DealHistoryEntry, DealOrder, DealRatingsResponse } from "@/types/deals";
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
@@ -217,12 +218,34 @@ export default function ManageDealScreen() {
 
   const header = (
     <View style={{ gap: 14, padding: 16 }}>
-      <View style={{ gap: 6 }}>
-        <Pill label={dealStatus.label} tone={dealStatus.tone} />
-        <Text style={[t.typography.h4, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]}>{deal.title}</Text>
-        <Text style={[t.typography.small, { color: t.colors.secondaryText }]}>
-          Order deadline {formatYmd(deal.orderDeadlineDate)} · Delivery {formatYmd(deal.estimatedDeliveryDate)}
-        </Text>
+      <View style={[styles.hero, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}>
+        <View style={styles.heroTop}>
+          {deal.thumbnail ? (
+            <Image source={{ uri: deal.thumbnail }} style={styles.heroThumb} contentFit="cover" />
+          ) : (
+            <View style={[styles.heroThumb, { backgroundColor: t.colors.white, alignItems: "center", justifyContent: "center" }]}>
+              <Ionicons name="pricetags-outline" size={26} color={t.colors.secondaryText} />
+            </View>
+          )}
+          <View style={{ flex: 1, gap: 6, alignItems: "flex-start" }}>
+            <Pill label={dealStatus.label} tone={dealStatus.tone} />
+            <Text style={[t.typography.h4, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]} numberOfLines={2}>
+              {deal.title}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.heroMeta}>
+          <Ionicons name="people-outline" size={16} color={t.colors.brandDark} />
+          <Text style={[t.typography.small, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]}>
+            {deal.orderedUnits}/{deal.maxUnits} Joined · {deal.buyerCount} {deal.buyerCount === 1 ? "buyer" : "buyers"}
+          </Text>
+        </View>
+        <View style={styles.heroMeta}>
+          <Ionicons name="time-outline" size={16} color={t.colors.secondaryText} />
+          <Text style={[t.typography.small, { color: t.colors.secondaryText }]}>
+            Order by {formatYmd(deal.orderDeadlineDate)} · Delivery {formatYmd(deal.estimatedDeliveryDate)}
+          </Text>
+        </View>
       </View>
 
       <Section title="Summary">
@@ -377,8 +400,10 @@ function Stat({ label, value, warn }: { label: string; value: string | number; w
   const t = useTheme();
   return (
     <View style={styles.stat}>
+      <View style={[styles.statTile, { backgroundColor: t.colors.white, borderColor: warn ? t.colors.warning : t.colors.border }]}>
       <Text style={[t.typography.h5, { color: warn ? t.colors.warning : t.colors.text, fontFamily: "Roboto_700Bold" }]}>{value}</Text>
       <Text style={[t.typography.small, { color: t.colors.secondaryText }]}>{label}</Text>
+      </View>
     </View>
   );
 }
@@ -542,6 +567,11 @@ const humanize = (s?: string | null) => (s ? s.replace(/[_-]+/g, " ").toLowerCas
 const styles = StyleSheet.create({
   statGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 12 },
   stat: { width: "33.33%", paddingRight: 8 },
+  statTile: { borderWidth: 1, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10 },
+  hero: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 10 },
+  heroTop: { flexDirection: "row", gap: 12, alignItems: "center" },
+  heroThumb: { width: 72, height: 72, borderRadius: 14, overflow: "hidden" },
+  heroMeta: { flexDirection: "row", alignItems: "center", gap: 6 },
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   search: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12 },
   row: { marginHorizontal: 16, marginBottom: 12, borderWidth: 1, borderRadius: 14, padding: 12, gap: 8 },

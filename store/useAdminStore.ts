@@ -297,7 +297,7 @@ export interface AdminStore {
     /** Fetch all reported content for a specific society */
     getAllReportedContent: (societyId: string) => Promise<void>;
 
-    /** Fetch just the total count of the unified report queue, for the dashboard stats card. */
+    /** Fetch just the PENDING count of the unified report queue, for the dashboard stats card. */
     getReportsCount: (societyId?: string) => Promise<void>;
 
     /** Fetch all pending approval requests for a specific society */
@@ -366,11 +366,13 @@ export const useAdminStore = create<AdminStore>()((set, get) => ({
     getReportsCount: async (societyId?: string) => {
         set({ reportsCountLoading: true });
         try {
-            const response = await Get<{ success: boolean; data: { pagination: { total: number } } }>(
-                `/api/admin/reports?page=1&limit=1${societyId ? `&societyId=${encodeURIComponent(societyId)}` : ""}`,
+            // Pending reports only (resolved / rejected / deleted never count). The server scopes the
+            // queue to the caller's society and re-checks admin authorization.
+            const response = await Get<{ success: boolean; data: { counts?: Record<string, number>; pagination: { total: number } } }>(
+                `/api/admin/reports?page=1&limit=1&status=PENDING${societyId ? `&societyId=${encodeURIComponent(societyId)}` : ""}`,
             );
             if (response?.success && response.data) {
-                set({ reportsCount: response.data.pagination?.total ?? 0, reportsCountLoading: false });
+                set({ reportsCount: response.data.counts?.PENDING ?? response.data.pagination?.total ?? 0, reportsCountLoading: false });
             } else {
                 set({ reportsCountLoading: false });
             }

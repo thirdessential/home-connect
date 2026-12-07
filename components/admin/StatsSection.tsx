@@ -89,7 +89,7 @@ const StatsSection = memo(function StatsSection({
       </View>
       <View style={styles.item}>
         <StatsCard
-          title="Reports"
+          title="Pending Reports"
           value={stats.reportsCount}
           icon="flag"
           caption="Posts, comments, deals, events & more"

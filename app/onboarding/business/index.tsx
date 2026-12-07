@@ -10,6 +10,7 @@ import TerraceTextField from "@/components/inputs/TerraceTextField";
 import TerraceStepper from "@/components/onboarding/TerraceStepper";
 import INDIA_STATES_CITIES from "@/lib/data/indiaStatesCities.json";
 import { buildImageUrl } from "@/lib/imageUtils";
+import { normalizeSocialInput, socialLinks } from "@/lib/businessProfile";
 import { usePermissions } from "@/hooks/usePermissions";
 import {
   toFile,
@@ -233,7 +234,10 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
   const [altMobile, setAltMobile] = useState("");
   const [bizEmail, setBizEmail] = useState("");
   const [logoUri, setLogoUri] = useState<string[]>([]);
-  const [socialUrl, setSocialUrl] = useState("");
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [websiteUrl, setWebsiteUrl] = useState("");
   const [photoUris, setPhotoUris] = useState<string[]>([]);
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
@@ -283,7 +287,12 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
         setBizPhone(strip91(biz.business_phone));
         setAltMobile(biz.alternative_mobile ?? "");
         setBizEmail(biz.business_email ?? "");
-        setSocialUrl(biz.social_media_url ?? "");
+        // Dedicated links first; older records only have the single legacy link (classified by host).
+        const links = socialLinks(biz);
+        setInstagramUrl(links.instagram ?? "");
+        setFacebookUrl(links.facebook ?? "");
+        setYoutubeUrl(links.youtube ?? "");
+        setWebsiteUrl(links.website ?? "");
         // Already-uploaded files come back as server paths — show them instead
         // of making the user pick everything again.
         setProofUri(biz.registration_proof ? [toDisplayUrl(biz.registration_proof)!] : []);
@@ -613,7 +622,13 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
   const next6 = async () => {
     const errs: Record<string, string> = {};
     if (bizPhone.replace(/\D/g, "").length < 10) errs.bizphone = "Enter a valid 10-digit business phone";
-    if (flagErrors(errs, ["bizphone"])) return;
+    // Optional links: empty is fine; otherwise http(s) only (a bare host like site.com is accepted).
+    const socialInputs = { instagram: instagramUrl, facebook: facebookUrl, youtube: youtubeUrl, website: websiteUrl };
+    (Object.keys(socialInputs) as (keyof typeof socialInputs)[]).forEach((k) => {
+      const v = socialInputs[k].trim();
+      if (v && !normalizeSocialInput(v)) errs[k] = "Enter a valid link starting with http:// or https://";
+    });
+    if (flagErrors(errs, ["bizphone", "instagram", "facebook", "youtube", "website"])) return;
     try {
       if (logoUri[0] && !isRemote(logoUri[0])) {
         await s.uploadLogo(toFile(logoUri[0], "logo.jpg"));
@@ -634,7 +649,12 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
         business_phone: bizPhone.trim(),
         ...(altMobile.trim() ? { alternative_mobile: altMobile.trim() } : {}),
         ...(bizEmail.trim() ? { business_email: bizEmail.trim() } : {}),
-        ...(socialUrl.trim() ? { social_media_url: socialUrl.trim() } : {}),
+        // "" removes a saved link; the legacy single field is cleared once the dedicated ones are in use.
+        social_media_url: "",
+        instagram_url: normalizeSocialInput(instagramUrl) ?? "",
+        facebook_url: normalizeSocialInput(facebookUrl) ?? "",
+        youtube_url: normalizeSocialInput(youtubeUrl) ?? "",
+        website_url: normalizeSocialInput(websiteUrl) ?? "",
       });
       if (isEdit) {
         // Update only: the existing record keeps its verification status.
@@ -719,7 +739,7 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
           <View onLayout={(e) => { containerY.current = e.nativeEvent.layout.y; }}>
             <Text style={styles.title}>Basic details</Text>
             {fieldWrap("name", <TerraceTextField label="Business Name *" value={name} onChangeText={(v) => { setName(v); clearErr("name"); }} placeholder="Business name" error={fe.name || undefined} />, true)}
-            {isEdit && fieldWrap("fullName", <TerraceTextField label="Name *" value={fullName} onChangeText={(v) => { setFullName(v); clearErr("fullName"); }} placeholder="Enter your name" error={fe.fullName || undefined} />, true)}
+            {isEdit && fieldWrap("fullName", <TerraceTextField label="Your Name *" value={fullName} onChangeText={(v) => { setFullName(v); clearErr("fullName"); }} placeholder="Enter Your Name" error={fe.fullName || undefined} />, true)}
             {fieldWrap("mobile", <PhoneField label="Mobile *" value={mobile} onChange={(v) => { setMobile(v); clearErr("mobile"); }} invalid={!!fe.mobile} />)}
             <TerraceTextField label="Email (optional)" value={email} onChangeText={setEmail} placeholder="email@example.com" keyboardType="email-address" autoCapitalize="none" />
           </View>
@@ -848,7 +868,10 @@ function BusinessWizard({ onSubmitted, isEdit = false }: { onSubmitted: () => vo
             {fieldWrap("bizphone", <PhoneField label="Business Phone / WhatsApp *" value={bizPhone} onChange={(v) => { setBizPhone(v); clearErr("bizphone"); }} invalid={!!fe.bizphone} />)}
             <TerraceTextField label="Alternative Mobile (Optional)" value={altMobile} onChangeText={setAltMobile} placeholder="Alternate number" keyboardType="phone-pad" maxLength={13} />
             <TerraceTextField label="Email (Optional)" value={bizEmail} onChangeText={setBizEmail} placeholder="business@example.com" keyboardType="email-address" autoCapitalize="none" />
-            <TerraceTextField label="Social Media / Website (Optional)" value={socialUrl} onChangeText={setSocialUrl} placeholder="https://..." autoCapitalize="none" />
+            {fieldWrap("instagram", <TerraceTextField label="Instagram (Optional)" leftIcon="logo-instagram" value={instagramUrl} onChangeText={(v) => { setInstagramUrl(v); clearErr("instagram"); }} placeholder="https://instagram.com/yourbusiness" keyboardType="url" autoCapitalize="none" autoCorrect={false} error={fe.instagram || undefined} />, true)}
+            {fieldWrap("facebook", <TerraceTextField label="Facebook (Optional)" leftIcon="logo-facebook" value={facebookUrl} onChangeText={(v) => { setFacebookUrl(v); clearErr("facebook"); }} placeholder="https://facebook.com/yourbusiness" keyboardType="url" autoCapitalize="none" autoCorrect={false} error={fe.facebook || undefined} />, true)}
+            {fieldWrap("youtube", <TerraceTextField label="YouTube (Optional)" leftIcon="logo-youtube" value={youtubeUrl} onChangeText={(v) => { setYoutubeUrl(v); clearErr("youtube"); }} placeholder="https://youtube.com/@yourbusiness" keyboardType="url" autoCapitalize="none" autoCorrect={false} error={fe.youtube || undefined} />, true)}
+            {fieldWrap("website", <TerraceTextField label="Website (Optional)" leftIcon="globe-outline" value={websiteUrl} onChangeText={(v) => { setWebsiteUrl(v); clearErr("website"); }} placeholder="https://yourbusiness.com" keyboardType="url" autoCapitalize="none" autoCorrect={false} error={fe.website || undefined} />, true)}
             <ImagePickerField
               label="Logo"
               mode="single"

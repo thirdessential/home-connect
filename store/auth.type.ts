@@ -97,11 +97,20 @@ export interface AuthState {
   isVerifyingOtp: boolean;
 }
 
+export interface SendOtpResult {
+  success?: boolean;
+  status?: string;
+  sandbox?: boolean;
+  /** Only set by the backend for a designated test phone in sandbox mode. */
+  autoVerify?: boolean;
+  testOtp?: string;
+}
+
 export interface AuthActions {
   setToken: (t: string | null) => void;
   setRoles: (r: string[]) => void;
   setExpiresAt: (e: string | null) => void;
-  sendOtp: (phone: string) => Promise<void>;
+  sendOtp: (phone: string) => Promise<SendOtpResult | undefined>;
   verifyOtp: (phone: string, code: string) => Promise<void>;
   signOut: () => void;
   clearAllStoreData: () => void;

@@ -3,7 +3,7 @@
 // imports, so it runs under `npm test`. Limits mirror the API contract (`GET /api/deals/config`);
 // the backend stays authoritative for every rule.
 
-import { centsToString, discountPercent, parseCents, parsePriceCents } from "./dealMoney";
+import { MAX_DEAL_CENTS, MAX_MARKET_CENTS, centsToString, discountPercent, parseCents, parsePriceCents } from "./dealMoney";
 import type { CreateDealPayload, DealConfigLimits } from "@/types/deals";
 
 export const DEAL_UNITS = ["Box", "Dozen", "Gram", "Kg", "Liter", "ml", "Pair", "Pieces", "Plate", "Set", "Others"] as const;
@@ -184,12 +184,23 @@ const parseWholeNumber = (text: string): number | null => (/^\d{1,4}$/.test(text
  * Instant (onChange) price checks: only for what the user has already typed, so an empty field is never an
  * error here (the step validation handles "required" on Next). Re-evaluated on every keystroke of EITHER price.
  */
+export const MARKET_MAX_MESSAGE = "Market price cannot exceed ₹1,00,000.";
+export const DEAL_MAX_MESSAGE = "Deal price cannot exceed ₹50,000.";
+const INVALID_PRICE = "Enter a valid price (up to 2 decimals)";
+
 export function livePriceErrors(v: Pick<DealFormValues, "marketPrice" | "dealPrice">): { marketPrice?: string; dealPrice?: string } {
   const out: { marketPrice?: string; dealPrice?: string } = {};
-  const market = v.marketPrice.trim() ? parsePriceCents(v.marketPrice) : null;
-  const deal = v.dealPrice.trim() ? parsePriceCents(v.dealPrice) : null;
-  if (market !== null && market <= 0) out.marketPrice = "Market price must be greater than zero.";
-  if (deal !== null && deal <= 0) out.dealPrice = "Deal price must be greater than zero.";
+  // parseCents (not parsePriceCents) so an over-limit amount reads as "too high", while junk / negatives read as invalid.
+  const mText = v.marketPrice.trim();
+  const dText = v.dealPrice.trim();
+  const market = mText ? parseCents(mText) : null;
+  const deal = dText ? parseCents(dText) : null;
+  if (mText && market === null) out.marketPrice = INVALID_PRICE;
+  else if (market !== null && market <= 0) out.marketPrice = "Market price must be greater than zero.";
+  else if (market !== null && market > MAX_MARKET_CENTS) out.marketPrice = MARKET_MAX_MESSAGE;
+  if (dText && deal === null) out.dealPrice = INVALID_PRICE;
+  else if (deal !== null && deal <= 0) out.dealPrice = "Deal price must be greater than zero.";
+  else if (deal !== null && deal > MAX_DEAL_CENTS) out.dealPrice = DEAL_MAX_MESSAGE;
   else if (deal !== null && market !== null && market > 0 && deal >= market) out.dealPrice = "Deal price must be less than market price.";
   return out;
 }
@@ -213,13 +224,15 @@ const validateStep1 = (v: DealFormValues, ctx: DealValidationContext): DealField
 
   const market = parsePriceCents(v.marketPrice);
   if (!v.marketPrice.trim()) e.marketPrice = "Enter the market price";
-  else if (market === null) e.marketPrice = "Enter a valid price (up to 2 decimals)";
+  else if (market === null) e.marketPrice = (parseCents(v.marketPrice) ?? 0) > MAX_MARKET_CENTS ? MARKET_MAX_MESSAGE : "Enter a valid price (up to 2 decimals)";
   else if (market <= 0) e.marketPrice = "Market price must be greater than 0";
+  else if (market > MAX_MARKET_CENTS) e.marketPrice = MARKET_MAX_MESSAGE;
 
   const deal = parsePriceCents(v.dealPrice);
   if (!v.dealPrice.trim()) e.dealPrice = "Enter the deal price";
-  else if (deal === null) e.dealPrice = "Enter a valid price (up to 2 decimals)";
+  else if (deal === null) e.dealPrice = (parseCents(v.dealPrice) ?? 0) > MAX_DEAL_CENTS ? DEAL_MAX_MESSAGE : "Enter a valid price (up to 2 decimals)";
   else if (deal <= 0) e.dealPrice = "Deal price must be greater than 0";
+  else if (deal > MAX_DEAL_CENTS) e.dealPrice = DEAL_MAX_MESSAGE;
   else if (market !== null && market > 0 && deal >= market) e.dealPrice = "Deal price must be less than market price.";
 
   if (v.images.length > limits.images) e.images = `You can add at most ${limits.images} images`;

@@ -4,7 +4,7 @@
 
 import { DealMenuSheet } from "@/components/deals/DealModals";
 import { ListError } from "@/components/deals/ListStates";
-import { DealsHeader, IconButton, InfoRow, Pill, Section, Stars } from "@/components/deals/Primitives";
+import { DealsHeader, IconButton, Pill, Section, Stars } from "@/components/deals/Primitives";
 import ActionButton from "@/components/inputs/ActionButton";
 import Skeleton from "@/components/UI/Skeleton";
 import UserAvatar from "@/components/UI/UserAvatar";
@@ -37,6 +37,18 @@ const ISSUE_STATUSES: DealOrderStatus[] = ["delivery_refused", "disputed", "pend
 
 const fmtDate = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
+
+/** Aligned label / value line (label column on the left, value beside it); renders nothing for an empty value. */
+function Row({ label, value, color, bold }: { label: string; value?: string | null; color?: string; bold?: boolean }) {
+  const t = useTheme();
+  if (value === undefined || value === null || value === "") return null;
+  return (
+    <View style={styles.row}>
+      <Text style={[styles.rowLabel, { color: t.colors.secondaryText }]}>{label}</Text>
+      <Text style={[styles.rowValue, { color: color ?? t.colors.text, fontFamily: bold ? "Roboto_700Bold" : "Roboto_400Regular" }]}>{value}</Text>
+    </View>
+  );
+}
 
 type Load = { status: "loading" | "ready" | "error" | "notfound"; order: DealOrder | null; deal: DealCardData | null; error?: string };
 
@@ -144,7 +156,8 @@ export default function OrderDetailsScreen() {
     <View style={{ flex: 1, backgroundColor: t.colors.white }}>
       <DealsHeader title="Order Details" onBack={goBack} right={<IconButton icon="ellipsis-vertical" label="More options" onPress={() => setMenuOpen(true)} />} />
       <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: insets.bottom + 24 }}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 20 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.brandDark} />}
       >
@@ -152,14 +165,22 @@ export default function OrderDetailsScreen() {
           <View style={styles.rowBetween}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.small, { color: t.colors.secondaryText }]}>Order ID</Text>
-              <Text style={[t.typography.h5, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]}>#{order.id}</Text>
+              <Text style={[styles.value, { color: t.colors.text }]}>#{order.id}</Text>
             </View>
+            {order.orderedAt ? (
+              <View style={{ alignItems: "flex-end" }}>
+                <Text style={[styles.small, { color: t.colors.secondaryText }]}>Order Date</Text>
+                <Text style={[styles.value, { color: t.colors.text }]}>{fmtDate(order.orderedAt)}</Text>
+              </View>
+            ) : null}
+          </View>
+          <View style={styles.rowBetween}>
+            <Text style={[styles.small, { color: t.colors.secondaryText }]}>Status</Text>
             <Pill label={ui.label} tone={ui.tone} />
           </View>
-          <InfoRow icon="calendar-outline" label="Placed on" value={fmtDate(order.orderedAt)} />
         </Section>
 
-        <Section title="Deal">
+        <Section title="Product">
           <View style={styles.dealRow}>
             {deal.thumbnail ? (
               <Image source={{ uri: deal.thumbnail }} style={styles.thumb} contentFit="cover" />
@@ -168,12 +189,16 @@ export default function OrderDetailsScreen() {
                 <Ionicons name="pricetag-outline" size={24} color={t.colors.brandDark} />
               </View>
             )}
-            <View style={{ flex: 1, gap: 6 }}>
-              <Text style={[t.typography.h5, { color: t.colors.text, fontFamily: "Roboto_700Bold" }]} numberOfLines={2}>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={[styles.productTitle, { color: t.colors.text }]} numberOfLines={2}>
                 {deal.title}
               </Text>
+              <Text style={[styles.small, { color: t.colors.secondaryText }]} numberOfLines={1}>
+                {order.quantity} {deal.unitLabel} × {formatMoney(order.unitPrice, { fixed: true })}
+              </Text>
+              <Text style={[styles.price, { color: t.colors.brandDark }]}>{formatMoney(order.total, { fixed: true })}</Text>
               <View style={styles.creator}>
-                <UserAvatar uri={deal.creator.photoUrl} name={deal.creator.name} userId={deal.creator.id} size={22} />
+                <UserAvatar uri={deal.creator.photoUrl} name={deal.creator.name} userId={deal.creator.id} size={18} />
                 <Text style={[styles.small, { color: t.colors.secondaryText, flex: 1 }]} numberOfLines={1}>
                   {deal.creator.name}
                 </Text>
@@ -183,20 +208,20 @@ export default function OrderDetailsScreen() {
         </Section>
 
         <Section title="Order summary">
-          <InfoRow label="Quantity" value={`${order.quantity} ${deal.unitLabel}`} />
-          <InfoRow label="Market price" value={`${formatMoney(order.marketPrice, { fixed: true })} / ${deal.unitLabel}`} />
-          <InfoRow label="Deal price" value={`${formatMoney(order.unitPrice, { fixed: true })} / ${deal.unitLabel}`} />
-          {Number(order.savings) > 0 ? <InfoRow label="Total savings" value={formatMoney(order.savings, { fixed: true })} valueColor={t.colors.brand} /> : null}
-          <InfoRow label="Total payable" value={formatMoney(order.total, { fixed: true })} valueColor={t.colors.brandDark} />
-          <InfoRow icon="cash-outline" label="Payment" value="Cash on Delivery" />
+          <Row label="Quantity" value={`${order.quantity} ${deal.unitLabel}`} />
+          <Row label="Market price" value={`${formatMoney(order.marketPrice, { fixed: true })} / ${deal.unitLabel}`} />
+          <Row label="Deal price" value={`${formatMoney(order.unitPrice, { fixed: true })} / ${deal.unitLabel}`} />
+          {Number(order.savings) > 0 ? <Row label="Total savings" value={formatMoney(order.savings, { fixed: true })} color={t.colors.brand} /> : null}
+          <Row label="Total payable" value={formatMoney(order.total, { fixed: true })} color={t.colors.brandDark} bold />
+          <Row label="Payment" value="Cash on Delivery" />
         </Section>
 
         <Section title="Delivery">
-          <InfoRow icon="home-outline" label="Delivery" value="Doorstep delivery" />
-          <InfoRow icon="location-outline" label="Delivery address" value={order.deliveryAddress?.text || null} />
-          <InfoRow icon="calendar-outline" label={revised ? "Revised delivery date" : "Estimated delivery date"} value={formatYmd(deal.estimatedDeliveryDate)} />
-          {revised ? <InfoRow label="Originally planned" value={formatYmd(deal.originalDeliveryDate)} /> : null}
-          {order.deliveredAt ? <InfoRow icon="checkmark-circle-outline" label="Delivered on" value={fmtDate(order.deliveredAt)} /> : null}
+          <Row label="Delivery" value="Doorstep delivery" />
+          <Row label="Address" value={order.deliveryAddress?.text || null} />
+          <Row label={revised ? "Revised date" : "Est. delivery"} value={formatYmd(deal.estimatedDeliveryDate)} />
+          {revised ? <Row label="Originally" value={formatYmd(deal.originalDeliveryDate)} /> : null}
+          {order.deliveredAt ? <Row label="Delivered on" value={fmtDate(order.deliveredAt)} /> : null}
           {!cancelled ? (
             <View style={{ marginTop: 6, gap: 10 }} accessibilityLabel={`Delivery progress: ${ui.delivery}`}>
               {issue ? (
@@ -218,9 +243,9 @@ export default function OrderDetailsScreen() {
 
         {cancelled ? (
           <Section title="Cancellation">
-            <InfoRow icon="close-circle-outline" label="Reason" value={order.cancelReason || "No reason given"} />
-            <InfoRow label="Cancelled on" value={fmtDate(order.cancelledAt)} />
-            <InfoRow label="Cancelled by" value={order.cancelledBy === "buyer" ? "You" : order.cancelledBy ? "Seller / admin" : null} />
+            <Row label="Reason" value={order.cancelReason || "No reason given"} />
+            <Row label="Cancelled on" value={fmtDate(order.cancelledAt)} />
+            <Row label="Cancelled by" value={order.cancelledBy === "buyer" ? "You" : order.cancelledBy ? "Seller / admin" : null} />
           </Section>
         ) : null}
 
@@ -238,8 +263,17 @@ export default function OrderDetailsScreen() {
         ) : null}
 
         {order.canReportIssue ? <ActionButton title="Report Delivery Issue" variant="outline" size="md" fullWidth onPress={() => actions.reportIssue(deal)} /> : null}
-        <ActionButton title="View Deal" size="lg" fullWidth onPress={viewDeal} containerStyle={{ backgroundColor: t.colors.brandDark, borderRadius: t.radii.medium }} />
       </ScrollView>
+      {/* Bottom bar: the existing order total and the existing "View Deal" action. */}
+      <View style={[styles.bottomBar, { backgroundColor: t.colors.white, borderTopColor: t.colors.border, paddingBottom: insets.bottom + 12 }]}>
+        <View>
+          <Text style={[styles.small, { color: t.colors.secondaryText }]}>Total payable</Text>
+          <Text style={[styles.totalText, { color: t.colors.text }]}>{formatMoney(order.total, { fixed: true })}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <ActionButton title="View Deal" size="md" fullWidth onPress={viewDeal} containerStyle={{ backgroundColor: t.colors.brandDark, borderRadius: t.radii.medium }} />
+        </View>
+      </View>
       <DealMenuSheet visible={menuOpen} items={items} onClose={() => setMenuOpen(false)} onSelect={onMenuSelect} />
       {actions.element}
     </View>
@@ -250,7 +284,15 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   dealRow: { flexDirection: "row", gap: 12 },
-  thumb: { width: 72, height: 72, borderRadius: 12 },
+  thumb: { width: 84, height: 84, borderRadius: 12, overflow: "hidden" },
+  value: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_700Bold", marginTop: 2 },
+  productTitle: { fontSize: 15, lineHeight: 21, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  price: { fontSize: 17, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  rowLabel: { width: 108, fontSize: 13, lineHeight: 19, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
+  rowValue: { flex: 1, flexShrink: 1, fontSize: 14, lineHeight: 19, letterSpacing: 0.25 },
+  bottomBar: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  totalText: { fontSize: 18, letterSpacing: 0.25, fontFamily: "Roboto_700Bold" },
   creator: { flexDirection: "row", alignItems: "center", gap: 6 },
   small: { fontSize: 12, lineHeight: 18, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },
   step: { flexDirection: "row", alignItems: "center", gap: 10 },

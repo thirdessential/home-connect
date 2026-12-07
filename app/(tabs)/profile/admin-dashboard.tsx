@@ -116,6 +116,12 @@ export default function AdminDashboard() {
   useEffect(() => {
     getReportsCount(adminSocietyId);
   }, [getReportsCount, adminSocietyId]);
+  // A report status change happens on other screens: refresh the pending count whenever we return here.
+  useFocusEffect(
+    useCallback(() => {
+      void getReportsCount(adminSocietyId);
+    }, [getReportsCount, adminSocietyId]),
+  );
 
   // Society admins: auto-load their own society's data. Re-runs (not mount-only)
   // because `ownSociety` comes from the persisted society store, which can still

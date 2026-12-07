@@ -83,6 +83,10 @@ export type BusinessRegistration = {
   business_email: string | null;
   logo_url: string | null;
   social_media_url: string | null;
+  instagram_url?: string | null;
+  facebook_url?: string | null;
+  youtube_url?: string | null;
+  website_url?: string | null;
   photos: BusinessPhoto[];
 
   current_step: number;
@@ -150,5 +154,11 @@ export type Step6Payload = {
   alternative_mobile?: string;
   business_email?: string;
   logo_url?: string | null;
+  /** Legacy single link; new clients send "" to clear it and use the four dedicated fields. */
   social_media_url?: string;
+  /** Optional links: "" removes a saved link, an omitted key leaves it untouched. */
+  instagram_url?: string;
+  facebook_url?: string;
+  youtube_url?: string;
+  website_url?: string;
 };

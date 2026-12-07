@@ -13,7 +13,8 @@ import { ProductStore } from "@/types/business.type";
 import { Review } from "@/types/common.type";
 import { UserRole } from "@/types/roles";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
+import ActionButton from "@/components/inputs/ActionButton";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useRouter } from "@/lib/navigationGuard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -149,6 +150,24 @@ export default function BusinessScreen() {
   const businessOwnerId = typeof business?.userId === "object" ? business?.userId?._id : business?.userId;
   const isOwnBusiness = !!user?._id && !!businessOwnerId && String(businessOwnerId) === String(user._id);
 
+  // Owner-only: opens the existing Edit Business wizard (prefilled from the saved record). The server
+  // re-checks ownership on every save; hiding the button for other viewers is only presentation.
+  const handleEditBusiness = useCallback(() => {
+    router.push({ pathname: "/onboarding/business", params: { mode: "edit" } });
+  }, [router]);
+
+  // Coming back from Edit Business: reload the profile so saved changes show without restarting the app.
+  const mountedFocusRef = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (!mountedFocusRef.current) {
+        mountedFocusRef.current = true;
+        return;
+      }
+      if (isOwnBusiness && businessId) void getProductById(businessId);
+    }, [isOwnBusiness, businessId, getProductById]),
+  );
+
   const handleReportBusiness = useCallback(() => {
     setReportType("business");
     setReportVisible(true);
@@ -212,6 +231,11 @@ export default function BusinessScreen() {
         showsVerticalScrollIndicator={false}
         removeClippedSubviews={false}
       >
+        {isOwnBusiness && isRegisteredBusiness ? (
+          <View style={styles.ownerBar}>
+            <ActionButton title="Edit Business" leftIconName="create-outline" onPress={handleEditBusiness} />
+          </View>
+        ) : null}
         <BusinessProfileView
           business={business}
           reviews={reviews}
@@ -270,6 +294,7 @@ export default function BusinessScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { flex: 1 },
+  ownerBar: { paddingHorizontal: 16, paddingTop: 12 },
   shareBtn: { padding: 8 },
   center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 14 },
   emptyText: { fontSize: 15, letterSpacing: 0.25, fontFamily: "Roboto_400Regular" },

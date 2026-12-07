@@ -477,6 +477,15 @@ export default function BusinessProfileView({ business, reviews, restricted, rat
                 <Text style={[s.socialText, { color: t.colors.textPrimary }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Facebook</Text>
               </Pressable>
               <Pressable
+                onPress={() => open(social.youtube)}
+                disabled={!social.youtube}
+                style={[s.social, { backgroundColor: t.colors.surfaceAlt, borderColor: t.colors.border, opacity: social.youtube ? 1 : 0.45 }]}
+                accessibilityLabel="YouTube"
+              >
+                <Ionicons name="logo-youtube" size={18} color="#FF0000" />
+                <Text style={[s.socialText, { color: t.colors.textPrimary }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>YouTube</Text>
+              </Pressable>
+              <Pressable
                 onPress={() => open(social.website)}
                 disabled={!social.website}
                 style={[s.socialIcon, { backgroundColor: t.colors.brandWeak, opacity: social.website ? 1 : 0.45 }]}
@@ -486,7 +495,7 @@ export default function BusinessProfileView({ business, reviews, restricted, rat
               </Pressable>
             </View>
           </View>
-          {!social.instagram && !social.facebook && !social.website ? (
+          {!social.instagram && !social.facebook && !social.youtube && !social.website ? (
             <Text style={[s.socialNA, { color: MUTED }]}>{NOT_AVAILABLE}</Text>
           ) : null}
         </Card>

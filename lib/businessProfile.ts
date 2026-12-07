@@ -177,7 +177,7 @@ export function mergeReview<T extends Obj>(list: T[] | undefined, review: T): T[
 
 // ---- Links ----------------------------------------------------------------
 
-export type SocialKind = "instagram" | "facebook" | "website";
+export type SocialKind = "instagram" | "facebook" | "youtube" | "website";
 export type SocialLinks = Record<SocialKind, string | null>;
 
 function normaliseUrl(raw: string): string | null {
@@ -186,9 +186,41 @@ function normaliseUrl(raw: string): string | null {
   return toSafeUrl(withScheme);
 }
 
-/** The API has a single `socialMediaUrl`; classify each URL in it by host. First of each kind wins. */
+/** Form input -> value to save: "" / whitespace -> null (clear), a valid http(s) link (bare host gets https://) -> the URL, anything else -> undefined (invalid). */
+export function normalizeSocialInput(raw: string | null | undefined): string | null | undefined {
+  const v = (raw ?? "").trim();
+  if (!v) return null;
+  if (v.length > 255) return undefined;
+  const url = normaliseUrl(v);
+  return url && /^https?:\/\//i.test(url) ? url : undefined;
+}
+
+const classify = (host: string): SocialKind =>
+  /(^|\.)(instagram\.com|instagr\.am)$/.test(host)
+    ? "instagram"
+    : /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)
+      ? "facebook"
+      : /(^|\.)(youtube\.com|youtu\.be)$/.test(host)
+        ? "youtube"
+        : "website";
+
+/**
+ * Dedicated fields (`instagramUrl`, `facebookUrl`, `youtubeUrl`, `websiteUrl`, or the snake_case registration
+ * keys) win. For older records that only have the single `socialMediaUrl`, each URL in it is classified by host
+ * (first of each kind wins) to fill whatever the dedicated fields leave empty.
+ */
 export function socialLinks(b: Obj | null | undefined): SocialLinks {
-  const out: SocialLinks = { instagram: null, facebook: null, website: null };
+  const out: SocialLinks = { instagram: null, facebook: null, youtube: null, website: null };
+  const explicit: Record<SocialKind, unknown> = {
+    instagram: b?.instagramUrl ?? b?.instagram_url,
+    facebook: b?.facebookUrl ?? b?.facebook_url,
+    youtube: b?.youtubeUrl ?? b?.youtube_url,
+    website: b?.websiteUrl ?? b?.website_url,
+  };
+  (Object.keys(explicit) as SocialKind[]).forEach((k) => {
+    const v = clean(explicit[k]);
+    out[k] = v ? normaliseUrl(v) : null;
+  });
   const raw = clean(b?.socialMediaUrl ?? b?.social_media_url);
   if (!raw) return out;
   for (const part of raw.split(/[\s,;|]+/)) {
@@ -200,11 +232,7 @@ export function socialLinks(b: Obj | null | undefined): SocialLinks {
     } catch {
       continue;
     }
-    const kind: SocialKind = /(^|\.)(instagram\.com|instagr\.am)$/.test(host)
-      ? "instagram"
-      : /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)
-        ? "facebook"
-        : "website";
+    const kind = classify(host);
     if (!out[kind]) out[kind] = url;
   }
   return out;

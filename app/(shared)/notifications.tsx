@@ -1,6 +1,5 @@
 import { useNotificationStore } from "@/store/useNotificationStore";
 import { useToast } from "@/components/common/Toast";
-import { notificationRoute } from "@/lib/notificationRoute";
 import { useTheme } from "@/theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
@@ -117,9 +116,8 @@ const NotificationRow = memo(function NotificationRow({
                 x.value = withSpring(0);
                 return;
               }
-              onRead(id);
-              // Wholesale Deals notifications open their screen (detail / manage / my orders per `data.screen`).
-              if (item.data?.entityType === "deal") router.push(notificationRoute(item.data));
+              // A row tap only marks it read (optimistic, no refetch) — notifications never redirect to detail screens.
+              if (!item.read) onRead(id);
             }}
             style={{
               paddingVertical: 12,

@@ -18,6 +18,7 @@ import {
   registrationTag,
   sharePayload,
   socialLinks,
+  normalizeSocialInput,
   splitNumbers,
   valueOrNA,
   whatsappNumber,
@@ -107,8 +108,8 @@ test("social links are classified by host; unsafe schemes are dropped", () => {
   assert.equal(s.instagram, "https://instagram.com/kh");
   assert.equal(s.facebook, "https://facebook.com/kh");
   assert.equal(s.website, "https://www.kh.in");
-  assert.deepEqual(socialLinks({ socialMediaUrl: "javascript:alert(1)" }), { instagram: null, facebook: null, website: null });
-  assert.deepEqual(socialLinks({}), { instagram: null, facebook: null, website: null });
+  assert.deepEqual(socialLinks({ socialMediaUrl: "javascript:alert(1)" }), { instagram: null, facebook: null, youtube: null, website: null });
+  assert.deepEqual(socialLinks({}), { instagram: null, facebook: null, youtube: null, website: null });
 });
 
 test("maps: coordinates > saved link > address > nothing", () => {
@@ -138,4 +139,21 @@ test("logoImage prefers the resolved profilePhotoUrl, falls back to logo_url, el
   assert.equal(logoImage({ profilePhotoUrl: null, logo_url: "" }), null);
   assert.equal(logoImage(null), null);
   assert.equal(logoImage(undefined), null);
+});
+
+test("socialLinks: dedicated fields win, legacy value fills the gaps, youtube is classified", () => {
+  const s = socialLinks({ instagramUrl: "https://instagram.com/a", youtube_url: "youtube.com/@a", socialMediaUrl: "https://youtu.be/x https://instagram.com/old https://a.in" });
+  assert.equal(s.instagram, "https://instagram.com/a");
+  assert.equal(s.youtube, "https://youtube.com/@a");
+  assert.equal(s.website, "https://a.in");
+  assert.equal(s.facebook, null);
+});
+
+test("normalizeSocialInput: empty clears, http(s) kept, bare host gets https, other schemes rejected", () => {
+  assert.equal(normalizeSocialInput("  "), null);
+  assert.equal(normalizeSocialInput("https://x.com/a"), "https://x.com/a");
+  assert.equal(normalizeSocialInput("x.com/a"), "https://x.com/a");
+  assert.equal(normalizeSocialInput("javascript:alert(1)"), undefined);
+  assert.equal(normalizeSocialInput("ftp://x.com"), undefined);
+  assert.equal(normalizeSocialInput("not a url"), undefined);
 });

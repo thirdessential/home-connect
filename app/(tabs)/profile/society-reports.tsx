@@ -100,7 +100,8 @@ export default function SocietyReportsScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
           {REPORT_FILTERS.map((f) => {
             const active = f === filter;
-            const color = reportStatusColor(f);
+            // One selected style for every tab (status colours live only on the row badges).
+            const color = t.colors.brand;
             return (
               <TouchableOpacity
                 key={f}

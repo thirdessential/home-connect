@@ -261,10 +261,27 @@ const validateStep2 = (v: EventFormValues, now: Date): FieldErrors => {
   return e;
 };
 
+/** Maximum paid-event fee (₹); the server enforces the same limit. */
+export const MAX_EVENT_FEE = 50000;
+export const EVENT_FEE_MAX_MESSAGE = "Event price cannot exceed ₹50,000.";
+
+/** Fee text -> error message (null when fine or empty). Digits with up to 2 decimals only; no negatives / exponents. */
+export function eventFeeError(text: string): string | null {
+  const t = text.trim();
+  if (!t) return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return "Enter a valid participation fee";
+  const n = Number(t);
+  if (n > MAX_EVENT_FEE) return EVENT_FEE_MAX_MESSAGE;
+  if (!(n > 0)) return "Enter a valid participation fee";
+  return null;
+}
+
 const validateStep3 = (v: EventFormValues, now: Date): FieldErrors => {
   const e: FieldErrors = {};
-  if (v.participationType === "paid" && (!v.feeAmount.trim() || !(Number(v.feeAmount) > 0))) {
-    e.feeAmount = "Enter a valid participation fee";
+  if (v.participationType === "paid") {
+    const feeError = eventFeeError(v.feeAmount);
+    if (!v.feeAmount.trim()) e.feeAmount = "Enter a valid participation fee";
+    else if (feeError) e.feeAmount = feeError;
   }
 
   const { minParticipants: min, maxParticipants: max } = v;

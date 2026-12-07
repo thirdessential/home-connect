@@ -1,11 +1,10 @@
 // My Deals: the deals I created, filtered by status chips. Chips come from the server `counts`
-// (All always; every other chip only when its count is greater than zero). Cards carry the same
-// management actions (Manage Orders, Edit, Broadcast, Extend, Cancel) as everywhere else.
+// (All always; every other chip only when its count is greater than zero). Rows are compact
+// Events-style; tapping one opens that deal's management dashboard.
 
-import DealCard from "@/components/deals/DealCard";
+import MyDealRow from "@/components/deals/MyDealRow";
 import { ChipRow, DealSkeletonList, ListEmpty, ListError, ListFooter } from "@/components/deals/ListStates";
 import { DealsHeader } from "@/components/deals/Primitives";
-import { useDealActions } from "@/hooks/useDealActions";
 import { useDealList } from "@/hooks/useDealList";
 import { dealRoutes } from "@/lib/dealRoutes";
 import { MY_DEAL_CHIPS, effectiveChip, visibleChips } from "@/lib/dealUi";
@@ -20,7 +19,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function MyDealsScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const actions = useDealActions();
   const counts = useDealsStore((s) => s.myDealCounts);
   const loadMyDeals = useDealsStore((s) => s.loadMyDeals);
   const [selected, setSelected] = useState("all");
@@ -29,13 +27,9 @@ export default function MyDealsScreen() {
   const status = effectiveChip(selected, MY_DEAL_CHIPS, counts);
   const { list, refresh, more, retry } = useDealList<DealCardData>(myDealsKey(status), (mode) => loadMyDeals(status, mode));
 
-  const { openDetails, openMenu, openManage, openMyOrder, toggleLike, openComments } = actions;
-  const renderItem = useCallback(
-    ({ item }: { item: DealCardData }) => (
-      <DealCard deal={item} onOpen={openDetails} onMenu={openMenu} onManage={openManage} onViewOrder={openMyOrder} onLike={toggleLike} onComment={openComments} />
-    ),
-    [openDetails, openMenu, openManage, openMyOrder, toggleLike, openComments],
-  );
+  // Tapping a deal opens its management dashboard (route param = the server deal id).
+  const openManage = useCallback((deal: DealCardData) => router.push(dealRoutes.manage(deal.id)), []);
+  const renderItem = useCallback(({ item }: { item: DealCardData }) => <MyDealRow deal={item} onPress={openManage} />, [openManage]);
 
   const loading = list.status === "loading" || (list.status === "idle" && !list.items.length);
 
@@ -60,12 +54,11 @@ export default function MyDealsScreen() {
         onEndReached={more}
         onEndReachedThreshold={0.5}
         refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={refresh} tintColor={t.colors.brandDark} />}
-        contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 16, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 16, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
         windowSize={7}
         removeClippedSubviews
       />
-      {actions.element}
     </View>
   );
 }

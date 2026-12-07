@@ -378,3 +378,15 @@ test("paid events send a numeric fee; free events never carry one; empty rules a
   assert.equal("participationfeeamount" in free, false);
   assert.equal("rulesthingstobring" in free, false);
 });
+
+test("event fee: up to ₹50,000 ok; above, negative, exponent or 3 decimals rejected", async () => {
+  const { eventFeeError, EVENT_FEE_MAX_MESSAGE } = await import("../createEventForm");
+  assert.equal(eventFeeError("50000"), null);
+  assert.equal(eventFeeError("499.5"), null);
+  assert.equal(eventFeeError(""), null);
+  assert.equal(eventFeeError("50000.01"), EVENT_FEE_MAX_MESSAGE);
+  assert.notEqual(eventFeeError("-1"), null);
+  assert.notEqual(eventFeeError("1e3"), null);
+  assert.notEqual(eventFeeError("1.234"), null);
+  assert.notEqual(eventFeeError("0"), null);
+});

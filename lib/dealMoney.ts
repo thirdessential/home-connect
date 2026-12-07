@@ -4,6 +4,10 @@
 
 /** Max price a seller may enter (server MAX_MONEY_PAISE: ₹ 9,99,999.99). */
 export const MAX_PRICE_CENTS = 99_999_999;
+/** Deal MRP ceiling: ₹1,00,000 (server DEAL_LIMITS.MAX_MARKET_PAISE). */
+export const MAX_MARKET_CENTS = 10_000_000;
+/** Deal sale price ceiling: ₹50,000 (server DEAL_LIMITS.MAX_DEAL_PAISE). */
+export const MAX_DEAL_CENTS = 5_000_000;
 /** Display ceiling: order totals (price x up to 50 units) legitimately exceed MAX_PRICE_CENTS. */
 const MAX_DISPLAY_CENTS = 99_999_999_999_999;
 

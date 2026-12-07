@@ -8,7 +8,7 @@ import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { AuthStore, User } from "./auth.type";
+import { AuthStore, SendOtpResult, User } from "./auth.type";
 import { useAdminStore } from "./useAdminStore";
 import { useBusinessRegistrationStore } from "./useBusinessRegistrationStore";
 import { useProductStore } from "./useBusinessStore";
@@ -187,7 +187,7 @@ export const useAuthStore = create<AuthStore>()(
       sendOtp: async (phone: string) => {
         set({ isSendingOtp: true });
         try {
-          await PostPublic<{ success: boolean; status: string }>("/api/auth/send-otp", { phone });
+          return await PostPublic<SendOtpResult>("/api/auth/send-otp", { phone });
         } catch (err) {
           console.error("Send OTP failed:", err);
           throw err;

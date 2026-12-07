@@ -35,3 +35,21 @@ const DELETED_TEXT: Record<string, string> = {
   USER: "This user account has been deleted.", BUSINESS: "This business account has been deleted.",
 };
 export const deletedContentMessage = (type: string) => DELETED_TEXT[type] ?? "This content has been deleted.";
+
+export type ReportActionKey = "CONTACT" | "REVIEWING" | "RESOLVED" | "REJECTED" | "DELETE";
+const DELETABLE_TARGETS = ["POST", "POLL", "EVENT", "COMMENT", "BUSINESS", "DEAL", "DAILY_SERVICE"];
+
+/**
+ * Take Action sheet entries, in display order (Contact Reporter first), limited to what the server's transition
+ * rules allow. Empty for final reports (resolved / rejected / deleted), which hides the Take Action button.
+ */
+export function reportActionKeys(status: string, targetType: string, hasEntity: boolean): ReportActionKey[] {
+  const next = allowedReportTransitions(status);
+  if (!next.length) return [];
+  const keys: ReportActionKey[] = ["CONTACT"];
+  if (next.includes("REVIEWING")) keys.push("REVIEWING");
+  if (next.includes("RESOLVED")) keys.push("RESOLVED");
+  if (next.includes("REJECTED")) keys.push("REJECTED");
+  if (next.includes("DELETED") && hasEntity && DELETABLE_TARGETS.includes(targetType)) keys.push("DELETE");
+  return keys;
+}
